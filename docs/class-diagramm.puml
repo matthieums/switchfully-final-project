@@ -9,52 +9,49 @@ skinparam ClassBorderColor #495057
 skinparam ArrowColor #495057
 
 class User {
-    - userId: Long
+    - id: Long
     - displayName: String
     - email: String
-    - password: String
 }
 
 class Student {
-    - studentId: Long
 }
 
 class Coach {
-    - coachId: Long
 }
 
 class Class {
-    - classId: Long
+    - id: Long
     - name: String
 }
 
 class Course {
-    - courseId: Long
+    - id: Long
     - name: String
 }
 
 class Module {
-    - moduleId: Long
+    - id: Long
     - name: String
 }
 
 class SubModule {
-    - subModuleId: Long
+    - id: Long
     - name: String
 }
 
 class Codelab {
-    - codelabId: Long
+    - id: Long
     - name: String
 }
 
 class Progress {
-    - progressId: Long
+    - id: Long
     - status: ProgressStatus
 }
 
 class Comment {
-    - commentId: Long
+    - id: Long
     - text: String
 }
 
