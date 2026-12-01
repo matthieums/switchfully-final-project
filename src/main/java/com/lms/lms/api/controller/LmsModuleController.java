@@ -25,8 +25,8 @@ public class LmsModuleController {
             path = "/{moduleId}/submodules",
             consumes = "application/json")
     public LmsSubModuleResponse createSubModule(
-            @Valid
             @PathVariable long moduleId,
+            @Valid
             @RequestBody LmsCreateSubModuleRequest lmsCreateSubModuleRequest) {
 
         return lmsModuleService.createSubModule(moduleId, lmsCreateSubModuleRequest);
