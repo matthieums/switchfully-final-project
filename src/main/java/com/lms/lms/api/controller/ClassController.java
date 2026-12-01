@@ -1,6 +1,6 @@
 package com.lms.lms.api.controller;
 
-import com.lms.lms.api.dto.ClassRequest;
+import com.lms.lms.api.dto.ClassCreateRequest;
 import com.lms.lms.api.dto.ClassResponse;
 import com.lms.lms.service.LmsClassService;
 import jakarta.validation.Valid;
@@ -19,10 +19,10 @@ public class ClassController {
         this.lmsClassService = lmsClassService;
     }
 
-    @PreAuthorize("hasAuthority('CREATE_CLASS')")
+    @PreAuthorize("hasRole('COACH')")
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public ClassResponse createClass(@Valid @RequestBody ClassRequest dto) {
+    public ClassResponse createClass(@Valid @RequestBody ClassCreateRequest dto) {
         return lmsClassService.createClass(dto);
     }
 }
