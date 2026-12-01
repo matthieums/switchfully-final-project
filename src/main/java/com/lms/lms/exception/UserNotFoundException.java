@@ -1,6 +1,6 @@
 package com.lms.lms.exception;
 
-public class UserNotFoundException extends RuntimeException{
+public class UserNotFoundException extends NotFoundException{
     public UserNotFoundException() {
         super("User not found");
     }
