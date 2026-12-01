@@ -1,6 +1,6 @@
 package com.lms.lms.service;
 
-import com.lms.lms.api.dto.ClassRequest;
+import com.lms.lms.api.dto.ClassCreateRequest;
 import com.lms.lms.api.dto.ClassResponse;
 import com.lms.lms.domain.LmsClass;
 import com.lms.lms.domain.LmsCourse;
@@ -13,23 +13,22 @@ import org.springframework.stereotype.Service;
 @Service
 public class LmsClassService {
     private final LmsClassRepository classRepository;
-    private final LmsCourseRepository courseRepository;
+    private final LmsCourseService courseService;
 
-    public LmsClassService(LmsClassRepository classRepository, LmsCourseRepository courseRepository) {
+    public LmsClassService(LmsClassRepository classRepository, LmsCourseService courseService) {
         this.classRepository = classRepository;
-        this.courseRepository = courseRepository;
+        this.courseService = courseService;
     }
 
-    public ClassResponse createClass(ClassRequest dto) {
-        LmsCourse course = courseRepository.findById(dto.courseId())
-                .orElseThrow(() -> new CourseNotFoundException("Course not found."));
+    public ClassResponse createClass(ClassCreateRequest dto) {
+        LmsCourse course = courseService.findById(dto.courseId());
 
         LmsClass newClass = new LmsClass(
                 dto.name(),
                 course
         );
 
-        return LmsClassMapper.toDto(classRepository.save(newClass));
+        return LmsClassMapper.toResponse(classRepository.save(newClass));
 
     }
 }
