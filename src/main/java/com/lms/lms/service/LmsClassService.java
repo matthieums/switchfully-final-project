@@ -21,7 +21,7 @@ public class LmsClassService {
     }
 
     public ClassResponse createClass(ClassRequest dto) {
-        LmsCourse course = courseRepository.findById(dto.course_id())
+        LmsCourse course = courseRepository.findById(dto.courseId())
                 .orElseThrow(() -> new CourseNotFoundException("Course not found."));
 
         LmsClass newClass = new LmsClass(

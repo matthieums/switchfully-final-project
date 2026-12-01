@@ -6,5 +6,5 @@ public record ClassRequest(
         @NotNull
         String name,
         @NotNull
-        Long course_id
+        Long courseId
 ) {}
