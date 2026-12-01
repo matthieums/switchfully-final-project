@@ -2,7 +2,7 @@ package com.lms.lms.api.dto;
 
 import jakarta.validation.constraints.NotNull;
 
-public record ClassRequest(
+public record CreateClassRequest(
         @NotNull
         String name,
         @NotNull

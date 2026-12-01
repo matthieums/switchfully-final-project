@@ -2,6 +2,8 @@ package com.lms.lms.domain;
 
 import jakarta.persistence.*;
 
+import java.util.Optional;
+
 @Entity
 @Table(name = "LMS_CLASSES")
 public class LmsClass {
@@ -37,6 +39,12 @@ public class LmsClass {
 
     public LmsCourse getCourse() {
         return course;
+    }
+
+    public Long getCourseId() {
+        return Optional.ofNullable(this.getCourse())
+                .map(LmsCourse::getId)
+                .orElse(null);
     }
 
     @Override
