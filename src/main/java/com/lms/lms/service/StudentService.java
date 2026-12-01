@@ -10,13 +10,16 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class StudentService {
 
+    UserService userService;
     StudentRepository studentRepository;
 
-    public StudentService(StudentRepository studentRepository) {
+    public StudentService(UserService userService, StudentRepository studentRepository) {
+        this.userService = userService;
         this.studentRepository = studentRepository;
     }
 
-    public Student findById(Long id) {
+    public Student findById() {
+        Long id = userService.currentUserId();
         return studentRepository.findById(id)
                 .orElseThrow(UserNotFoundException::new);
     }

@@ -12,20 +12,17 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/students")
 public class StudentController {
 
-    UserService userService;
     StudentService studentService;
     StudentMapper studentMapper;
 
-    public StudentController(UserService userService, StudentService studentService, StudentMapper studentMapper) {
-        this.userService = userService;
+    public StudentController(StudentService studentService, StudentMapper studentMapper) {
         this.studentService = studentService;
         this.studentMapper = studentMapper;
     }
 
     @GetMapping("/me")
     public StudentResponse getMyProfile() {
-        Long id = userService.currentUserId();
-        return studentMapper.mapToStudentResponse(studentService.findById(id));
+        return studentMapper.mapToStudentResponse(studentService.findById());
     }
 
 
