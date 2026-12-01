@@ -1,13 +1,12 @@
 package com.lms.lms.service;
 
-import com.lms.lms.api.dto.ClassRequest;
+import com.lms.lms.api.dto.ClassCreateRequest;
 import com.lms.lms.api.dto.ClassResponse;
 import com.lms.lms.domain.LmsClass;
 import com.lms.lms.domain.LmsCourse;
 import com.lms.lms.exception.CourseNotFoundException;
 import com.lms.lms.repository.LmsClassRepository;
 import com.lms.lms.repository.LmsCourseRepository;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -30,6 +29,9 @@ class LmsClassServiceTest {
     @Mock
     private LmsCourseRepository courseRepository;
 
+    @Mock
+    private LmsCourseService courseService;
+
     @InjectMocks
     private LmsClassService classService;
 
@@ -42,10 +44,11 @@ class LmsClassServiceTest {
         LmsCourse course = mock(LmsCourse.class);
         when(course.getId()).thenReturn(courseId);
 
-        ClassRequest request = new ClassRequest(className, courseId);
+        ClassCreateRequest request =
+                new ClassCreateRequest(className, courseId);
 
-        when(courseRepository.findById(courseId))
-                .thenReturn(Optional.of(course));
+        when(courseService.findById(courseId))
+                .thenReturn(course);
 
         when(classRepository.save(any(LmsClass.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
@@ -57,18 +60,20 @@ class LmsClassServiceTest {
         assertThat(response.getName()).isEqualTo(className);
         assertThat(response.getCourseId()).isEqualTo(courseId);
 
-        verify(courseRepository).findById(courseId);
+        verify(courseService).findById(courseId);
         verify(classRepository).save(any(LmsClass.class));
     }
 
     @Test
-    void shouldThrowExceptionWhenCourseDoesNotExist() {
+    void shouldPropagateExceptionWhenCourseDoesNotExist() {
         // Arrange
         Long courseId = 1L;
-        ClassRequest request = new ClassRequest("Java", courseId);
 
-        when(courseRepository.findById(courseId))
-                .thenReturn(Optional.empty());
+        ClassCreateRequest request =
+                new ClassCreateRequest("Java", courseId);
+
+        when(courseService.findById(courseId))
+                .thenThrow(new CourseNotFoundException());
 
         // Act & Assert
         assertThatThrownBy(() -> classService.createClass(request))
@@ -85,13 +90,15 @@ class LmsClassServiceTest {
         String className = "Java";
 
         LmsCourse course = mock(LmsCourse.class);
-        when(courseRepository.findById(courseId))
-                .thenReturn(Optional.of(course));
+
+        when(courseService.findById(courseId))
+                .thenReturn(course);
 
         when(classRepository.save(any(LmsClass.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
-        ClassRequest request = new ClassRequest(className, courseId);
+        ClassCreateRequest request =
+                new ClassCreateRequest(className, courseId);
 
         // Act
         classService.createClass(request);

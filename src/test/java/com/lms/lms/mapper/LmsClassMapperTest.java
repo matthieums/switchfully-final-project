@@ -16,7 +16,7 @@ class LmsClassMapperTest {
         LmsClass lmsClass = new LmsClass("Java", course);
 
         // Act
-        ClassResponse response = LmsClassMapper.toDto(lmsClass);
+        ClassResponse response = LmsClassMapper.toResponse(lmsClass);
 
         // Assert
         assertThat(response.getName()).isEqualTo("Java");
@@ -29,7 +29,7 @@ class LmsClassMapperTest {
         LmsClass lmsClass = new LmsClass("Java", null);
 
         // Act
-        ClassResponse response = LmsClassMapper.toDto(lmsClass);
+        ClassResponse response = LmsClassMapper.toResponse(lmsClass);
 
         // Assert
         assertThat(response.getName()).isEqualTo("Java");

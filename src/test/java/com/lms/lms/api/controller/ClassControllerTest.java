@@ -1,7 +1,7 @@
 
 package com.lms.lms.api.controller;
 
-import com.lms.lms.api.dto.ClassRequest;
+import com.lms.lms.api.dto.ClassCreateRequest;
 import com.lms.lms.api.dto.ClassResponse;
 import com.lms.lms.service.LmsClassService;
 import io.restassured.http.ContentType;
@@ -27,7 +27,7 @@ class ClassControllerTest {
     @Test
     void shouldRejectInvalidRequest() {
 
-        ClassRequest request = new ClassRequest(null, null);
+        ClassCreateRequest request = new ClassCreateRequest(null, null);
 
         given()
                 .port(port)
@@ -44,7 +44,7 @@ class ClassControllerTest {
     @Test
     void shouldCreateClass() {
 
-        ClassRequest request = new ClassRequest(
+        ClassCreateRequest request = new ClassCreateRequest(
                 "Java Fundamentals",
                 10L
         );
@@ -54,7 +54,7 @@ class ClassControllerTest {
                 .withName(request.name())
                 .withCourseId(request.courseId());
 
-        when(lmsClassService.createClass(any(ClassRequest.class)))
+        when(lmsClassService.createClass(any(ClassCreateRequest.class)))
                 .thenReturn(response);
 
         given()
@@ -70,6 +70,6 @@ class ClassControllerTest {
                 .body("courseId", equalTo(10));
 
         verify(lmsClassService, times(1))
-                .createClass(any(ClassRequest.class));
+                .createClass(any(ClassCreateRequest.class));
     }
 }
