@@ -6,5 +6,4 @@ public record StudentResponse(
     String lastname,
     String displayName,
     String email
-) {
-}
+) {}
