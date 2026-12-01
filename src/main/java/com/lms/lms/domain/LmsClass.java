@@ -1,44 +1,50 @@
 package com.lms.lms.domain;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.util.Optional;
 
 @Entity
-@Table(name = "LMS_CLASSES")
+@Table(name = "lms_classes", schema = "lms")
 public class LmsClass {
-
     @Id
-    @Column(name = "ID")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id", nullable = false)
     private Long id;
 
-    @Column(name = "NAME", nullable = false)
+    @Size(max = 100)
+    @NotNull
+    @Column(name = "name", nullable = false, length = 100)
     private String name;
 
-    @ManyToOne
-    @JoinColumn(name = "COURSE_ID")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "course_id")
     private LmsCourse course;
-
-
-    public LmsClass() {
-    }
-
-    public LmsClass(String name, LmsCourse course) {
-        this.name = name;
-        this.course = course;
-    }
 
     public Long getId() {
         return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getName() {
         return name;
     }
 
+    public void setName(String name) {
+        this.name = name;
+    }
+
     public LmsCourse getCourse() {
         return course;
+    }
+
+    public void setCourse(LmsCourse course) {
+        this.course = course;
     }
 
     public Long getCourseId() {
