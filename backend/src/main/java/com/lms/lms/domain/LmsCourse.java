@@ -8,6 +8,7 @@ import jakarta.validation.constraints.Size;
 @Entity
 @Table(name = "lms_courses", schema = "lms")
 public class LmsCourse {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
@@ -18,6 +19,14 @@ public class LmsCourse {
     @NotBlank
     @Column(name = "name", nullable = false, length = 100)
     private String name;
+
+    public LmsCourse(String name) {
+        this.name = name;
+    }
+
+    public LmsCourse() {
+    }
+
 
     public Long getId() {
         return id;

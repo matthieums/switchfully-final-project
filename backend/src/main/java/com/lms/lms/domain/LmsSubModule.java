@@ -4,6 +4,9 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+import java.util.HashSet;
+import java.util.Set;
+
 @Entity
 @Table(name = "lms_sub_modules", schema = "lms")
 public class LmsSubModule {
@@ -16,6 +19,16 @@ public class LmsSubModule {
     @NotNull
     @Column(name = "name", nullable = false, length = 100)
     private String name;
+
+    @ManyToMany
+    @JoinTable(
+            name = "lms_sub_module_codelabs",
+            schema = "lms",
+            joinColumns = @JoinColumn(name = "sub_module_id"),
+            inverseJoinColumns = @JoinColumn(name = "codelab_id")
+    )
+    private Set<LmsCodelab> codelabs = new HashSet<>();
+
 
     public Long getId() {
         return id;
