@@ -17,7 +17,7 @@ public class LmsCodelab {
     @Column(name = "name", nullable = false, length = 100)
     private String name;
 
-    @Column(name = "description", length = Integer.MAX_VALUE)
+    @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
     public LmsCodelab(String name, String description) {

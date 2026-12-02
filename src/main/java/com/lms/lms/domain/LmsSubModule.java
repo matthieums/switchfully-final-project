@@ -29,7 +29,6 @@ public class LmsSubModule {
     )
     private Set<LmsCodelab> codelabs = new HashSet<>();
 
-
     public Long getId() {
         return id;
     }

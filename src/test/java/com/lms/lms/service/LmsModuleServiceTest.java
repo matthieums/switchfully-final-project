@@ -70,7 +70,7 @@ class LmsModuleServiceTest {
         RuntimeException exception = assertThrows(RuntimeException.class,
                 () -> lmsModuleService.createSubModule(99L, request));
 
-        assertEquals("Module not found", exception.getMessage());
+        assertEquals("Module not found.", exception.getMessage());
         verifyNoInteractions(lmsSubModuleService);
     }
 

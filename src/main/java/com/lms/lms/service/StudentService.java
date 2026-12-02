@@ -1,5 +1,6 @@
 package com.lms.lms.service;
 
+import com.lms.lms.domain.Student;
 import com.lms.lms.exception.UserNotFoundException;
 import com.lms.lms.repository.StudentRepository;
 import org.springframework.stereotype.Service;
