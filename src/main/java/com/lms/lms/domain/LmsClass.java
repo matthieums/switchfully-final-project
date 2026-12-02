@@ -9,6 +9,7 @@ import java.util.Optional;
 @Entity
 @Table(name = "lms_classes", schema = "lms")
 public class LmsClass {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
@@ -22,6 +23,14 @@ public class LmsClass {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "course_id")
     private LmsCourse course;
+
+    public LmsClass() {
+    }
+
+    public LmsClass(String name, LmsCourse course) {
+        this.name = name;
+        this.course = course;
+    }
 
     public Long getId() {
         return id;

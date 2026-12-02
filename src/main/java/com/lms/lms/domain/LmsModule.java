@@ -49,4 +49,8 @@ public class LmsModule {
     public Set<LmsSubModule> getSubModules() {
         return subModules;
     }
+
+    public void add(LmsSubModule subModule) {
+        this.subModules.add(subModule);
+    }
 }

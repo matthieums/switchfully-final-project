@@ -4,6 +4,8 @@ import com.lms.lms.api.dto.LmsCreateSubModuleRequest;
 import com.lms.lms.api.dto.LmsSubModuleResponse;
 import com.lms.lms.domain.LmsModule;
 import com.lms.lms.domain.LmsSubModule;
+import com.lms.lms.exception.ModuleNotFoundException;
+import com.lms.lms.exception.NotFoundException;
 import com.lms.lms.mapper.LmsSubModuleMapper;
 import com.lms.lms.repository.LmsModuleRepository;
 import jakarta.transaction.Transactional;
@@ -31,13 +33,13 @@ public class LmsModuleService {
 
         LmsModule module = lmsModuleRepository
                 .findById(moduleId)
-                .orElseThrow(() -> new RuntimeException("Module not found"));
+                .orElseThrow(ModuleNotFoundException::new);
 
         LmsSubModule subModule = LmsSubModuleMapper.toEntity(request);
 
         LmsSubModuleService.save(subModule);
 
-        module.getSubModules().add(subModule);
+        module.add(subModule);
 
         return LmsSubModuleMapper.toResponse(subModule, moduleId);
 

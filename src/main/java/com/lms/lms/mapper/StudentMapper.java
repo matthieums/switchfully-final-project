@@ -1,7 +1,6 @@
 package com.lms.lms.mapper;
 
 import com.lms.lms.api.dto.StudentResponse;
-import com.lms.lms.domain.Student;
 import org.springframework.stereotype.Component;
 
 @Component
