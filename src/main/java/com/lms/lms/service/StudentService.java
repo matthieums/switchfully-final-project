@@ -1,8 +1,8 @@
 package com.lms.lms.service;
 
-import com.lms.lms.domain.Student;
+import com.lms.lms.domain.LmsStudent;
 import com.lms.lms.exception.UserNotFoundException;
-import com.lms.lms.repository.StudentRepository;
+import com.lms.lms.repository.LmsStudentRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -11,16 +11,16 @@ import org.springframework.transaction.annotation.Transactional;
 public class StudentService {
 
     UserService userService;
-    StudentRepository studentRepository;
+    LmsStudentRepository lmsStudentRepository;
 
-    public StudentService(UserService userService, StudentRepository studentRepository) {
+    public StudentService(UserService userService, LmsStudentRepository lmsStudentRepository) {
         this.userService = userService;
-        this.studentRepository = studentRepository;
+        this.lmsStudentRepository = lmsStudentRepository;
     }
 
-    public Student findById() {
+    public LmsStudent findById() {
         Long id = userService.currentUserId();
-        return studentRepository.findById(id)
+        return lmsStudentRepository.findById(id)
                 .orElseThrow(UserNotFoundException::new);
     }
 }

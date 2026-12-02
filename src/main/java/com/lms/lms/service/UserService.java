@@ -1,7 +1,9 @@
 package com.lms.lms.service;
 
+import com.lms.lms.exception.ForbiddenException;
 import com.lms.lms.exception.UserNotFoundException;
-import com.lms.lms.repository.UserRepository;
+import com.lms.lms.repository.LmsUserRepository;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
@@ -11,15 +13,22 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class UserService {
 
-    UserRepository userRepository;
+    LmsUserRepository lmsUserRepository;
 
-    public UserService(UserRepository userRepository) {
-        this.userRepository = userRepository;
+    public UserService(LmsUserRepository lmsUserRepository) {
+        this.lmsUserRepository = lmsUserRepository;
     }
 
     public Long currentUserId() {
-        Jwt jwt = (Jwt) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        return userRepository.findIdByKeycloakId(jwt.getSubject())
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if(authentication == null){
+            throw new ForbiddenException("Invalid Authentication");
+        }
+        Jwt jwt = (Jwt) authentication.getPrincipal();
+        if(jwt == null){
+            throw new ForbiddenException("Invalid Authentication");
+        }
+        return lmsUserRepository.findIdByKeycloakId(jwt.getSubject())
                 .orElseThrow(UserNotFoundException::new);
     }
 }
