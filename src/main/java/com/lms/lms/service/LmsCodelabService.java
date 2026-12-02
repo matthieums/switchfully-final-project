@@ -14,8 +14,8 @@ public class LmsCodelabService {
     private final LmsCodelabRepository codeLabRepositoryLms;
     private final LmsCodelabMapper lmsCodelabMapper;
 
-    public LmsCodelabService(LmsCodelabRepository codeLabRepositoryLms, LmsCodelabMapper lmsCodelabMapper) {
-        this.codeLabRepositoryLms = codeLabRepositoryLms;
+    public LmsCodelabService(LmsCodelabRepository lmsCodelabRepository, LmsCodelabMapper lmsCodelabMapper) {
+        this.codeLabRepositoryLms = lmsCodelabRepository;
         this.lmsCodelabMapper = lmsCodelabMapper;
     }
 
@@ -25,9 +25,6 @@ public class LmsCodelabService {
         return lmsCodelabMapper.toResponse(codelab);
     }
 
-    private void verifyCodelabNameIsUnique(String name) {
-      //if (codeLabRepository.existsByName(name)) throw codelabConflictException.duplicateDivisionException(name);
-        if (codeLabRepositoryLms.existsByName(name)) throw new IllegalArgumentException(name);
-    }
+
 
 }

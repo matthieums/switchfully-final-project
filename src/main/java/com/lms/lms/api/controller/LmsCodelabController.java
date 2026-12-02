@@ -6,6 +6,7 @@ import com.lms.lms.service.LmsCodelabService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -18,6 +19,7 @@ public class LmsCodelabController {
         this.lmsCodelabService = lmsCodelabService;
     }
 
+    @PreAuthorize("hasRole('COACH')")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Create a LmsCodelab")

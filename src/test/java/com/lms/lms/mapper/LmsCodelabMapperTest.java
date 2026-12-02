@@ -19,5 +19,4 @@ class LmsCodelabMapperTest {
         assertThat(response.name()).isEqualTo("Java");
         assertThat(response.description()).isEqualTo("An introduction to Java");
     }
-
 }
