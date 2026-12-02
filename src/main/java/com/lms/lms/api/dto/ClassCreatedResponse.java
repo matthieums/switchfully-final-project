@@ -31,7 +31,7 @@ public class ClassCreatedResponse {
 
     public ClassCreatedResponse withCoachId(Long coachId) {
         this.coachId = coachId;
-        return null;
+        return this;
     }
 
     public Long getId() {
