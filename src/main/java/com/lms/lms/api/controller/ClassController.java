@@ -1,7 +1,7 @@
 package com.lms.lms.api.controller;
 
 import com.lms.lms.api.dto.ClassCreateRequest;
-import com.lms.lms.api.dto.ClassResponse;
+import com.lms.lms.api.dto.ClassCreatedResponse;
 import com.lms.lms.service.LmsClassService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -22,7 +22,7 @@ public class ClassController {
     @PreAuthorize("hasRole('COACH')")
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public ClassResponse createClass(@Valid @RequestBody ClassCreateRequest dto) {
+    public ClassCreatedResponse createClass(@Valid @RequestBody ClassCreateRequest dto) {
         return lmsClassService.createClass(dto);
     }
 }

@@ -14,6 +14,14 @@ public class LmsCoach {
     @JoinColumn(name = "user_id", nullable = false)
     private LmsUser lmsUsers;
 
+    public LmsCoach(CoachBuilder builder) {
+        this.id = builder.id;
+        this.lmsUsers = builder.lmsUsers;
+    }
+
+    public LmsCoach() {
+    }
+
     public Long getId() {
         return id;
     }
@@ -30,4 +38,20 @@ public class LmsCoach {
         this.lmsUsers = lmsUsers;
     }
 
+    public static class CoachBuilder {
+        private Long id;
+        private LmsUser lmsUsers;
+        
+        public LmsCoach build() { return new LmsCoach(this); }
+
+        public CoachBuilder withId(Long id) {
+            this.id = id;
+            return this;
+        }
+
+        public CoachBuilder withUser(LmsUser user) {
+            this.lmsUsers = user;
+            return this;
+        }
+    }
 }

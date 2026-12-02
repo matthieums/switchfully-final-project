@@ -1,19 +1,21 @@
 package com.lms.lms.service;
 
 import com.lms.lms.api.dto.ClassCreateRequest;
-import com.lms.lms.api.dto.ClassResponse;
+import com.lms.lms.api.dto.ClassCreatedResponse;
 import com.lms.lms.domain.LmsClass;
+import com.lms.lms.domain.LmsCoach;
 import com.lms.lms.domain.LmsCourse;
+import com.lms.lms.domain.LmsUser;
 import com.lms.lms.exception.CourseNotFoundException;
 import com.lms.lms.repository.LmsClassRepository;
 import com.lms.lms.repository.LmsCourseRepository;
+import com.lms.lms.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.util.Optional;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -31,6 +33,12 @@ class LmsClassServiceTest {
 
     @Mock
     private LmsCourseService courseService;
+
+    @Mock
+    private UserService userService;
+
+    @Mock
+    private UserRepository userRepository;
 
     @InjectMocks
     private LmsClassService classService;
@@ -54,7 +62,7 @@ class LmsClassServiceTest {
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
         // Act
-        ClassResponse response = classService.createClass(request);
+        ClassCreatedResponse response = classService.createClass(request);
 
         // Assert
         assertThat(response.getName()).isEqualTo(className);
@@ -93,6 +101,16 @@ class LmsClassServiceTest {
 
         when(courseService.findById(courseId))
                 .thenReturn(course);
+
+        when(userService.currentUserId())
+                .thenReturn(1L);
+
+        LmsCoach coach = new LmsCoach.CoachBuilder()
+                .withId(1L)
+                .build();
+
+        when(userRepository.findById(1L))
+                .thenReturn(coach);
 
         when(classRepository.save(any(LmsClass.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));

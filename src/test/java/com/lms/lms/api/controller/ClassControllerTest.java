@@ -2,7 +2,7 @@
 package com.lms.lms.api.controller;
 
 import com.lms.lms.api.dto.ClassCreateRequest;
-import com.lms.lms.api.dto.ClassResponse;
+import com.lms.lms.api.dto.ClassCreatedResponse;
 import com.lms.lms.service.LmsClassService;
 import io.restassured.http.ContentType;
 import org.junit.jupiter.api.Test;
@@ -49,7 +49,7 @@ class ClassControllerTest {
                 10L
         );
 
-        ClassResponse response = new ClassResponse()
+        ClassCreatedResponse response = new ClassCreatedResponse()
                 .withId(1L)
                 .withName(request.name())
                 .withCourseId(request.courseId());

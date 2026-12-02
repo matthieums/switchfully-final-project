@@ -1,35 +1,36 @@
 package com.lms.lms.api.dto;
 
-public class ClassResponse {
+public class ClassCreatedResponse {
     private Long id;
     private String name;
     private Long courseId;
     private Long coachId;
 
-    public ClassResponse() {
+    public ClassCreatedResponse() {
     }
 
-    public ClassResponse withId(Long id) {
+    public ClassCreatedResponse withId(Long id) {
         this.id = id;
         return this;
     }
 
-    public ClassResponse withoutId() {
+    public ClassCreatedResponse withoutId() {
             this.id = null;
             return this;
     }
 
-    public ClassResponse withName(String name) {
+    public ClassCreatedResponse withName(String name) {
         this.name = name;
         return this;
     }
 
-    public ClassResponse withCourseId(Long id) {
+    public ClassCreatedResponse withCourseId(Long id) {
             this.courseId = id;
             return this;
     }
 
-    public ClassResponse withCoach(Long coachId) {
+    public ClassCreatedResponse withCoachId(Long coachId) {
+        this.coachId = coachId;
         return null;
     }
 
@@ -45,4 +46,7 @@ public class ClassResponse {
         return courseId;
     }
 
+    public Long getCoachId() {
+        return coachId;
+    }
 }

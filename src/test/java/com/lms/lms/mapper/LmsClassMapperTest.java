@@ -1,6 +1,6 @@
 package com.lms.lms.mapper;
 
-import com.lms.lms.api.dto.ClassResponse;
+import com.lms.lms.api.dto.ClassCreatedResponse;
 import com.lms.lms.domain.LmsClass;
 import com.lms.lms.domain.LmsCourse;
 import org.junit.jupiter.api.Test;
@@ -16,7 +16,7 @@ class LmsClassMapperTest {
         LmsClass lmsClass = new LmsClass("Java", course);
 
         // Act
-        ClassResponse response = LmsClassMapper.toResponse(lmsClass);
+        ClassCreatedResponse response = LmsClassMapper.toResponse(lmsClass);
 
         // Assert
         assertThat(response.getName()).isEqualTo("Java");
@@ -29,7 +29,7 @@ class LmsClassMapperTest {
         LmsClass lmsClass = new LmsClass("Java", null);
 
         // Act
-        ClassResponse response = LmsClassMapper.toResponse(lmsClass);
+        ClassCreatedResponse response = LmsClassMapper.toResponse(lmsClass);
 
         // Assert
         assertThat(response.getName()).isEqualTo("Java");
