@@ -2,6 +2,7 @@ package com.lms.lms.api.controller;
 
 import com.lms.lms.api.dto.CodelabResponse;
 import com.lms.lms.api.dto.CodelabCreateRequest;
+import com.lms.lms.api.dto.CodelabUpdateRequest;
 import com.lms.lms.service.LmsCodelabService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
@@ -26,4 +27,12 @@ public class LmsCodelabController {
     public CodelabResponse createLmsCodelab(@RequestBody @Valid CodelabCreateRequest request) {
         return lmsCodelabService.createCodelab(request);
     }
+
+    @PutMapping(path = "/{id}", consumes = "application/json", produces = "application/json")
+    @ResponseStatus(HttpStatus.OK)
+    @Operation(summary = "Update a LmsCodelab")
+    public CodelabResponse updateLmsCodelab(@PathVariable("id") Long id, @RequestBody CodelabUpdateRequest request) {
+        return lmsCodelabService.update(id, request);
+    }
+
 }
