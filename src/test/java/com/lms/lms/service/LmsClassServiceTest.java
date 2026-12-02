@@ -5,17 +5,13 @@ import com.lms.lms.api.dto.ClassCreatedResponse;
 import com.lms.lms.domain.LmsClass;
 import com.lms.lms.domain.LmsCoach;
 import com.lms.lms.domain.LmsCourse;
-import com.lms.lms.domain.LmsUser;
 import com.lms.lms.exception.CourseNotFoundException;
 import com.lms.lms.repository.LmsClassRepository;
-import com.lms.lms.repository.LmsCourseRepository;
-import com.lms.lms.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -29,16 +25,13 @@ class LmsClassServiceTest {
     private LmsClassRepository classRepository;
 
     @Mock
-    private LmsCourseRepository courseRepository;
-
-    @Mock
     private LmsCourseService courseService;
 
     @Mock
     private UserService userService;
 
     @Mock
-    private UserRepository userRepository;
+    private LmsCoachService lmsCoachService;
 
     @InjectMocks
     private LmsClassService classService;
@@ -46,17 +39,19 @@ class LmsClassServiceTest {
     @Test
     void shouldCreateClass() {
         // Arrange
-        Long courseId = 1L;
         String className = "Java";
-
-        LmsCourse course = mock(LmsCourse.class);
-        when(course.getId()).thenReturn(courseId);
+        LmsCoach coach = new LmsCoach.CoachBuilder()
+                .withId(1L)
+                .build();
 
         ClassCreateRequest request =
-                new ClassCreateRequest(className, courseId);
+                new ClassCreateRequest(className, null);
 
-        when(courseService.findById(courseId))
-                .thenReturn(course);
+        when(userService.currentUserId())
+                .thenReturn(1L);
+
+        when(lmsCoachService.findById(1L))
+                .thenReturn(coach);
 
         when(classRepository.save(any(LmsClass.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
@@ -66,9 +61,6 @@ class LmsClassServiceTest {
 
         // Assert
         assertThat(response.getName()).isEqualTo(className);
-        assertThat(response.getCourseId()).isEqualTo(courseId);
-
-        verify(courseService).findById(courseId);
         verify(classRepository).save(any(LmsClass.class));
     }
 
@@ -96,6 +88,9 @@ class LmsClassServiceTest {
         // Arrange
         Long courseId = 1L;
         String className = "Java";
+        LmsCoach coach = new LmsCoach.CoachBuilder()
+                .withId(1L)
+                .build();
 
         LmsCourse course = mock(LmsCourse.class);
 
@@ -105,11 +100,7 @@ class LmsClassServiceTest {
         when(userService.currentUserId())
                 .thenReturn(1L);
 
-        LmsCoach coach = new LmsCoach.CoachBuilder()
-                .withId(1L)
-                .build();
-
-        when(userRepository.findById(1L))
+        when(lmsCoachService.findById(1L))
                 .thenReturn(coach);
 
         when(classRepository.save(any(LmsClass.class)))

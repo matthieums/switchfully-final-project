@@ -28,7 +28,10 @@ public class LmsClassService {
 
     @Transactional
     public ClassCreatedResponse createClass(ClassCreateRequest dto) {
-        LmsCourse course = courseService.findById(dto.courseId());
+        LmsCourse course = dto.courseId() == null
+            ? null
+            : courseService.findById(dto.courseId());
+
         Long currentUserId = userService.currentUserId();
         LmsCoach coach = lmsCoachService.findById(currentUserId);
 

@@ -15,6 +15,6 @@ public class LmsCourseService {
 
     public LmsCourse findById(Long id) {
         return courseRepository.findById(id)
-                .orElse(null);
+                .orElseThrow(CourseNotFoundException::new);
     }
 }

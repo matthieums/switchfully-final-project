@@ -17,4 +17,8 @@ public class LmsCoachService {
         return lmsCoachRepository.findById(id)
                 .orElseThrow(CoachNotFoundException::new);
     }
+
+    public void addCoach(LmsCoach coach) {
+        lmsCoachRepository.save(coach);
+    }
 }

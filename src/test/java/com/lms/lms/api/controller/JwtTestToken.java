@@ -12,10 +12,12 @@ import static org.mockito.Mockito.when;
 
 public class JwtTestToken {
 
-    public static String getToken(JwtDecoder jwtDecoder, String clientId, String username, String... roles){
+    public static String getToken(JwtDecoder jwtDecoder, String clientId, String keycloakId,
+                                  String username, String... roles) {
         String tokenValue = "token-" + UUID.randomUUID();
         Jwt jwt = Jwt.withTokenValue(tokenValue)
                 .header("alg", "none")
+                .subject(keycloakId)                       // the "sub" claim
                 .claim("preferred_username", username)
                 .claim("resource_access", Map.of(clientId, Map.of("roles", List.of(roles))))
                 .issuedAt(Instant.now())

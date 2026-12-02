@@ -1,7 +1,7 @@
 package com.lms.lms.repository;
 
-import com.lms.lms.domain.Student;
+import com.lms.lms.domain.LmsStudent;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface StudentRepository extends JpaRepository<Student,Long> {
+public interface LmsStudentRepository extends JpaRepository<LmsStudent,Long> {
 }
