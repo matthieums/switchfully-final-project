@@ -18,9 +18,9 @@ import static org.mockito.Mockito.*;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class ClassControllerTest {
 
+
     @LocalServerPort
     private int port;
-
     @MockitoBean
     private LmsClassService lmsClassService;
 

@@ -8,8 +8,8 @@ class LmsCodelabTest {
 
     @Test
     void constructor_ShouldSetNameAndDescription_AndLeaveIdNull() {
-        String expectedName = "Spring Boot Basics";
-        String expectedDescription = "Learn how to build REST APIs.";
+        String expectedName = "Java Basics";
+        String expectedDescription = "Introduction to Java";
         LmsCodelab codelab = new LmsCodelab(expectedName, expectedDescription);
         assertNull(codelab.getId(), "ID should be null before persistence");
         assertEquals(expectedName, codelab.getName());

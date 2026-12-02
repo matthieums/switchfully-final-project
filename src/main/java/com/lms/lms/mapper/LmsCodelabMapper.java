@@ -15,7 +15,7 @@ public class LmsCodelabMapper {
         );
     }
 
-    public CodelabResponse toResponse(LmsCodelab codelab) {
+    public static CodelabResponse toResponse(LmsCodelab codelab) {
         return new CodelabResponse(
                 codelab.getId(),
                 codelab.getName(),
