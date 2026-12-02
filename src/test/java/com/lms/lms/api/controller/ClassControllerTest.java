@@ -3,61 +3,77 @@ package com.lms.lms.api.controller;
 
 import com.lms.lms.api.dto.ClassCreateRequest;
 import com.lms.lms.api.dto.ClassResponse;
-import com.lms.lms.service.LmsClassService;
+import com.lms.lms.domain.LmsClass;
+import com.lms.lms.domain.LmsCourse;
+import com.lms.lms.repository.LmsClassRepository;
+import com.lms.lms.repository.LmsCourseRepository;
 import io.restassured.http.ContentType;
+import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import static io.restassured.RestAssured.given;
-import static org.hamcrest.Matchers.equalTo;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("test")
 class ClassControllerTest {
 
     @LocalServerPort
     private int port;
 
-    @MockitoBean
-    private LmsClassService lmsClassService;
+    @MockitoBean(name = "jwtDecoderByIssuerUri")               // org.springframework.test.context.bean.override.mockito
+    private JwtDecoder jwtDecoder;
+
+    @Value("${petinder.keycloak.client-id}")
+    private String clientId;
+
+    @Autowired
+    private LmsClassRepository classRepository;
+    @Autowired
+    private LmsCourseRepository courseRepository;
 
     @Test
-    void shouldRejectInvalidRequest() {
+    void shouldRejectForStudent() {
+        LmsCourse course = new LmsCourse("coursexyz");
+        Long courseId = courseRepository.save(course).getId();
 
-        ClassCreateRequest request = new ClassCreateRequest(null, null);
+        String token = JwtTestToken.getToken(jwtDecoder, clientId, "coach@lms.com", "ROLE_STUDENT");
+        ClassCreateRequest request = new ClassCreateRequest(
+                "Java Fundamentals Class 2027",
+                courseId
+        );
 
         given()
+                .auth().oauth2(token)
                 .port(port)
                 .contentType(ContentType.JSON)
                 .body(request)
                 .when()
                 .post("/class")
                 .then()
-                .statusCode(400);
+                .statusCode(403);
 
-        verifyNoInteractions(lmsClassService);
     }
 
     @Test
     void shouldCreateClass() {
+        LmsCourse course = new LmsCourse("coursexyz");
+        Long courseId = courseRepository.save(course).getId();
+        String token = JwtTestToken.getToken(jwtDecoder, clientId, "coach@lms.com", "ROLE_COACH");
 
         ClassCreateRequest request = new ClassCreateRequest(
-                "Java Fundamentals",
-                10L
+                "Java Fundamentals Class 2027",
+                courseId
         );
 
-        ClassResponse response = new ClassResponse()
-                .withId(1L)
-                .withName(request.name())
-                .withCourseId(request.courseId());
-
-        when(lmsClassService.createClass(any(ClassCreateRequest.class)))
-                .thenReturn(response);
-
-        given()
+        ClassResponse response = given()
+                .auth().oauth2(token)
                 .port(port)
                 .contentType(ContentType.JSON)
                 .body(request)
@@ -65,11 +81,40 @@ class ClassControllerTest {
                 .post("/class")
                 .then()
                 .statusCode(201)
-                .body("id", equalTo(1))
-                .body("name", equalTo("Java Fundamentals"))
-                .body("courseId", equalTo(10));
+                .extract()
+                .as(ClassResponse.class);
 
-        verify(lmsClassService, times(1))
-                .createClass(any(ClassCreateRequest.class));
+        LmsClass lmsClass = classRepository.findById(response.getId()).orElseThrow();
+        Assertions.assertThat(lmsClass.getCourse().getId()).isEqualTo(courseId);
+        Assertions.assertThat(lmsClass.getName()).isEqualTo(response.getName());
+        Assertions.assertThat(lmsClass.getName()).isEqualTo("Java Fundamentals Class 2027");
+    }
+
+    @Test
+    void shouldCreateClassWithNullCourse() {
+        Long courseId = null;
+        String token = JwtTestToken.getToken(jwtDecoder, clientId, "coach@lms.com", "ROLE_COACH");
+
+        ClassCreateRequest request = new ClassCreateRequest(
+                "Java Fundamentals Class 2027",
+                courseId
+        );
+
+        ClassResponse response = given()
+                .auth().oauth2(token)
+                .port(port)
+                .contentType(ContentType.JSON)
+                .body(request)
+                .when()
+                .post("/class")
+                .then()
+                .statusCode(201)
+                .extract()
+                .as(ClassResponse.class);
+
+        LmsClass lmsClass = classRepository.findById(response.getId()).orElseThrow();
+        Assertions.assertThat(lmsClass.getName()).isEqualTo(response.getName());
+        Assertions.assertThat(lmsClass.getName()).isEqualTo("Java Fundamentals Class 2027");
+        Assertions.assertThat(lmsClass.getCourseId()).isNull();
     }
 }

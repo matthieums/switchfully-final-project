@@ -16,6 +16,13 @@ public class LmsCourse {
     @Column(name = "NAME", nullable = false)
     private String name;
 
+    public LmsCourse(String name) {
+        this.name = name;
+    }
+
+    public LmsCourse() {
+    }
+
     public Long getId() {
         return id;
     }
