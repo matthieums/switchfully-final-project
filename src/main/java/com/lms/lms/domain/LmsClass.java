@@ -65,16 +65,6 @@ public class LmsClass {
         return coaches;
     }
 
-    public LmsCoach getPrimaryCoach() {
-//        "Primary coach" refers to the coach used during the creation
-//        of the class
-        return coaches.stream()
-                .findFirst()
-                .orElseThrow(() ->
-                        new IllegalStateException("Class has no assigned coach")
-                );
-    }
-
     @Override
     public String toString() {
         return "LmsClass{" +

@@ -4,7 +4,6 @@ public class ClassCreatedResponse {
     private Long id;
     private String name;
     private Long courseId;
-    private Long coachId;
 
     public ClassCreatedResponse() {
     }
@@ -29,11 +28,6 @@ public class ClassCreatedResponse {
             return this;
     }
 
-    public ClassCreatedResponse withCoachId(Long coachId) {
-        this.coachId = coachId;
-        return this;
-    }
-
     public Long getId() {
         return id;
     }
@@ -44,9 +38,5 @@ public class ClassCreatedResponse {
 
     public Long getCourseId() {
         return courseId;
-    }
-
-    public Long getCoachId() {
-        return coachId;
     }
 }
