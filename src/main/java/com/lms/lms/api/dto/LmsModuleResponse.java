@@ -1,13 +1,11 @@
 package com.lms.lms.api.dto;
 
-import com.lms.lms.domain.LmsSubmodule;
-
 import java.util.List;
 
 public class LmsModuleResponse{
     private Long id;
     private String name;
-    private List<LmsSubmoduleResponse> submodules;
+    private List<LmsSubModuleResponse> submodules;
 
     public LmsModuleResponse(){}
 
@@ -21,7 +19,7 @@ public class LmsModuleResponse{
         return this;
     }
 
-    public LmsModuleResponse withSubmoduleResponseList(List<LmsSubmoduleResponse> submodules){
+    public LmsModuleResponse withSubmoduleResponseList(List<LmsSubModuleResponse> submodules){
         this.submodules = submodules;
         return this;
     }

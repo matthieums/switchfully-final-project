@@ -1,16 +1,12 @@
-package com.lms.lms;
+package com.lms.lms.domain;
 
-import com.lms.lms.domain.LmsSubmodule;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-import java.util.HashSet;
-import java.util.Set;
-
 @Entity
-@Table(name = "lms_modules", schema = "lms")
-public class LmsModule {
+@Table(name = "lms_sub_modules", schema = "lms")
+public class LmsSubModule {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
@@ -20,17 +16,6 @@ public class LmsModule {
     @NotNull
     @Column(name = "name", nullable = false, length = 100)
     private String name;
-
-    @ManyToMany
-    @JoinTable(
-            schema = "lms",
-            name = "lms_module_sub_modules",
-            joinColumns = @JoinColumn(name = "lms_module_id"),
-            inverseJoinColumns = @JoinColumn(name = "lms_sub_module_id")
-    )
-    private Set<LmsSubmodule> subModules = new HashSet<>();
-
-    protected LmsModule(){}
 
     public Long getId() {
         return id;
