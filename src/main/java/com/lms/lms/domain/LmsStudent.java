@@ -10,7 +10,7 @@ public class LmsStudent {
     private Long id;
 
     @MapsId
-    @OneToOne(optional = false, cascade = CascadeType.PERSIST)
+    @OneToOne(fetch = FetchType.EAGER, optional = false, cascade = CascadeType.PERSIST)
     @JoinColumn(name = "user_id", nullable = false)
     private LmsUser lmsUsers;
 
@@ -41,5 +41,6 @@ public class LmsStudent {
     public void setClassField(LmsClass classField) {
         this.classField = classField;
     }
+
 
 }

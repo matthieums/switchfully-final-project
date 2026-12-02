@@ -10,7 +10,7 @@ public class LmsCoach {
     private Long id;
 
     @MapsId
-    @OneToOne(optional = false, cascade = CascadeType.PERSIST)
+    @OneToOne(fetch = FetchType.EAGER, optional = false, cascade = CascadeType.PERSIST)
     @JoinColumn(name = "user_id", nullable = false)
     private LmsUser lmsUsers;
 
