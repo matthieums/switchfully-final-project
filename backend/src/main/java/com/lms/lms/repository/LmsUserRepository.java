@@ -10,4 +10,6 @@ public interface LmsUserRepository extends JpaRepository<LmsUser,Long> {
 
     @Query("select u.id from LmsUser u where u.keycloakId = :keycloakId")
     Optional<Long> findIdByKeycloakId(String keycloakId);
+
+    boolean existsByEmailAndIdNot(String email, Long id);
 }

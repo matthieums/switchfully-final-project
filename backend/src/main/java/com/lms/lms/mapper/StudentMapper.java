@@ -12,7 +12,9 @@ public class StudentMapper {
                 student.getLmsUser().getFirstname(),
                 student.getLmsUser().getLastname(),
                 student.getLmsUser().getDisplayName(),
-                student.getLmsUser().getEmail()
+                student.getLmsUser().getEmail(),
+                student.getLmsClass() == null ? null :
+                        student.getLmsClass().getName()
         );
     }
 }
