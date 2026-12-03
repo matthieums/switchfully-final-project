@@ -29,9 +29,9 @@ public class LmsCourse {
             joinColumns = @JoinColumn(name = "course_id"),
             inverseJoinColumns = @JoinColumn(name = "module_id")
     )
-    private Set<LmsModule> modules = new HashSet<>();
+    private final Set<LmsModule> modules = new HashSet<>();
 
-    protected LmsCourse() {
+    public LmsCourse() {
         // required by JPA
     }
 

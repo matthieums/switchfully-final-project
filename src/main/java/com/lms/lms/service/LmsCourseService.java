@@ -1,14 +1,14 @@
 package com.lms.lms.service;
 
 import com.lms.lms.domain.LmsCourse;
-import com.lms.lms.domain.LmsModule;
-import com.lms.lms.exception.CourseNotFoundException;
 import com.lms.lms.exception.NotFoundException;
 import com.lms.lms.repository.LmsCourseRepository;
 import com.lms.lms.repository.LmsModuleRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Transactional
 public class LmsCourseService {
     private final LmsCourseRepository courseRepository;
 

@@ -7,8 +7,10 @@ import com.lms.lms.domain.LmsCourse;
 import com.lms.lms.mapper.LmsClassMapper;
 import com.lms.lms.repository.LmsClassRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Transactional
 public class LmsClassService {
     private final LmsClassRepository classRepository;
     private final LmsCourseService courseService;

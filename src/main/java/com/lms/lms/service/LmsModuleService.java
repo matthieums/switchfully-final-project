@@ -5,13 +5,12 @@ import com.lms.lms.api.dto.LmsModuleResponse;
 import com.lms.lms.domain.LmsCourse;
 import com.lms.lms.domain.LmsModule;
 import com.lms.lms.mapper.LmsModuleMapper;
-import com.lms.lms.repository.LmsCourseRepository;
 import com.lms.lms.repository.LmsModuleRepository;
-import jakarta.validation.Valid;
-import org.springframework.data.crossstore.ChangeSetPersister;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Transactional
 public class LmsModuleService {
     private final LmsModuleRepository lmsModuleRepository;
     private final LmsCourseService lmsCourseService;

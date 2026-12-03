@@ -23,4 +23,16 @@ public class LmsModuleResponse{
         this.submodules = submodules;
         return this;
     }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public List<LmsSubModuleResponse> getSubmodules() {
+        return submodules;
+    }
 }

@@ -12,7 +12,7 @@ public class LmsCoach {
     @MapsId
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
-    private LmsUser lmsUsers;
+    private LmsUser lmsUser;
 
     public Long getId() {
         return id;
@@ -22,12 +22,12 @@ public class LmsCoach {
         this.id = id;
     }
 
-    public LmsUser getLmsUsers() {
-        return lmsUsers;
+    public LmsUser getLmsUser() {
+        return lmsUser;
     }
 
-    public void setLmsUsers(LmsUser lmsUsers) {
-        this.lmsUsers = lmsUsers;
+    public void setLmsUser(LmsUser lmsUser) {
+        this.lmsUser = lmsUser  ;
     }
 
 }
