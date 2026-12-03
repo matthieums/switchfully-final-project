@@ -1,0 +1,9 @@
+com\lms\lms\mapper\LmsCodelabMapperTest.class
+com\lms\lms\api\controller\JwtTestToken.class
+com\lms\lms\service\LmsClassServiceTest.class
+com\lms\lms\mapper\LmsClassMapperTest.class
+com\lms\lms\api\controller\ClassControllerTest.class
+com\lms\lms\service\LmsCodelabServiceTest.class
+com\lms\lms\domain\LmsCodelabTest.class
+com\lms\lms\api\controller\LmsCodelabControllerTest.class
+com\lms\lms\LmsApplicationTests.class

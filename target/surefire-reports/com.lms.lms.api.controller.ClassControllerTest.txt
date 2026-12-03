@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.lms.lms.api.controller.ClassControllerTest
+-------------------------------------------------------------------------------
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.887 s -- in com.lms.lms.api.controller.ClassControllerTest
