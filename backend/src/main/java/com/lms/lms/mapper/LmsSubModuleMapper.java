@@ -3,7 +3,9 @@ package com.lms.lms.mapper;
 import com.lms.lms.api.dto.LmsCreateSubModuleRequest;
 import com.lms.lms.api.dto.LmsSubModuleResponse;
 import com.lms.lms.domain.LmsSubModule;
+import org.springframework.stereotype.Component;
 
+@Component
 public class LmsSubModuleMapper {
 
     public LmsSubModuleMapper() {
