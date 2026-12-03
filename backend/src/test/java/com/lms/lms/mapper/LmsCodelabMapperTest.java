@@ -1,6 +1,6 @@
 package com.lms.lms.mapper;
 
-import com.lms.lms.api.dto.CodelabResponse;
+import com.lms.lms.api.dto.CodelabCreatedResponse;
 import com.lms.lms.domain.LmsCodelab;
 import org.junit.jupiter.api.Test;
 
@@ -13,7 +13,7 @@ class LmsCodelabMapperTest {
         LmsCodelab lmsCodelab = new LmsCodelab("Java", "An introduction to Java");
 
         // Act
-        CodelabResponse response = LmsCodelabMapper.toResponse(lmsCodelab);
+        CodelabCreatedResponse response = LmsCodelabMapper.toResponse(lmsCodelab);
 
         // Assert
         assertThat(response.name()).isEqualTo("Java");

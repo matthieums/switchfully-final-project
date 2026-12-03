@@ -1,6 +1,6 @@
 package com.lms.lms.service;
 
-import com.lms.lms.api.dto.CodelabResponse;
+import com.lms.lms.api.dto.CodelabCreatedResponse;
 import com.lms.lms.api.dto.CodelabCreateRequest;
 import com.lms.lms.api.dto.CodelabUpdateRequest;
 import com.lms.lms.domain.LmsCodelab;
@@ -21,13 +21,13 @@ public class LmsCodelabService {
         this.lmsCodelabMapper = lmsCodelabMapper;
     }
 
-    public CodelabResponse createCodelab(CodelabCreateRequest request) {
+    public CodelabCreatedResponse createCodelab(CodelabCreateRequest request) {
         LmsCodelab codelab = lmsCodelabRepository.save(
                 lmsCodelabMapper.toEntity(request));
         return lmsCodelabMapper.toResponse(codelab);
     }
 
-    public CodelabResponse update(Long id, CodelabUpdateRequest request) {
+    public CodelabCreatedResponse update(Long id, CodelabUpdateRequest request) {
         LmsCodelab codelabToupdate = lmsCodelabRepository.findById(id)
                 .orElseThrow(CodelabNotFoundException::new);
         codelabToupdate.setName(request.name());

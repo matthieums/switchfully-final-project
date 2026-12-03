@@ -1,7 +1,7 @@
 package com.lms.lms.service;
 
 import com.lms.lms.api.dto.CodelabCreateRequest;
-import com.lms.lms.api.dto.CodelabResponse;
+import com.lms.lms.api.dto.CodelabCreatedResponse;
 import com.lms.lms.api.dto.CodelabUpdateRequest;
 import com.lms.lms.domain.LmsCodelab;
 import com.lms.lms.exception.CodelabNotFoundException;
@@ -45,7 +45,7 @@ class LmsCodelabServiceTest {
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
         // Act
-        CodelabResponse response = codelabService.createCodelab(request);
+        CodelabCreatedResponse response = codelabService.createCodelab(request);
 
         // Assert
         assertThat(response.name()).isEqualTo(codelabName);
@@ -86,7 +86,7 @@ class LmsCodelabServiceTest {
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
         // Act
-        CodelabResponse response = codelabService.update(codelabId, request);
+        CodelabCreatedResponse response = codelabService.update(codelabId, request);
 
         // Assert
         assertThat(response.name()).isEqualTo("Updated Java");

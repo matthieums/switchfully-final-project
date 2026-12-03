@@ -1,7 +1,7 @@
 package com.lms.lms.mapper;
 
 import com.lms.lms.api.dto.CodelabCreateRequest;
-import com.lms.lms.api.dto.CodelabResponse;
+import com.lms.lms.api.dto.CodelabCreatedResponse;
 import com.lms.lms.domain.LmsCodelab;
 import org.springframework.stereotype.Component;
 
@@ -15,8 +15,8 @@ public class LmsCodelabMapper {
         );
     }
 
-    public static CodelabResponse toResponse(LmsCodelab codelab) {
-        return new CodelabResponse(
+    public static CodelabCreatedResponse toResponse(LmsCodelab codelab) {
+        return new CodelabCreatedResponse(
                 codelab.getId(),
                 codelab.getName(),
                 codelab.getDescription()
