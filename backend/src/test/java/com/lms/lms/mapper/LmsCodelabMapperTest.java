@@ -7,13 +7,20 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class LmsCodelabMapperTest {
+
+    LmsCodelabMapper lmsCodelabMapper;
+
+    public LmsCodelabMapperTest(LmsCodelabMapper lmsCodelabMapper) {
+        this.lmsCodelabMapper = lmsCodelabMapper;
+    }
+
     @Test
     void shouldMapCodelabToDto() {
         // Arrange
         LmsCodelab lmsCodelab = new LmsCodelab("Java", "An introduction to Java");
 
         // Act
-        CodelabCreatedResponse response = LmsCodelabMapper.toResponse(lmsCodelab);
+        CodelabCreatedResponse response = lmsCodelabMapper.toCreatedResponse(lmsCodelab);
 
         // Assert
         assertThat(response.name()).isEqualTo("Java");
