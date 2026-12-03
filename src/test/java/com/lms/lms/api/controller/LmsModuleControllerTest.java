@@ -97,7 +97,7 @@ class LmsModuleControllerTest {
     }
 
     @Test
-    void givenNonExistingCourse_shouldReturn401() {
+    void givenNonExistingCourse_shouldReturn404() {
         String token = JwtTestToken.getToken(jwtDecoder, clientId, "coach@lms.com", "ROLE_COACH");
 
         LmsModuleCreateRequest request = new LmsModuleCreateRequest("Java Fundamentals Module");
