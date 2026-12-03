@@ -26,8 +26,6 @@ public class LmsClass {
     @JoinColumn(name = "course_id")
     private LmsCourse course;
 
-<<<<<<< HEAD:backend/src/main/java/com/lms/lms/domain/LmsClass.java
-<<<<<<< HEAD:backend/src/main/java/com/lms/lms/domain/LmsClass.java
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "lms_class_coaches",
@@ -37,8 +35,6 @@ public class LmsClass {
     )
     private Set<LmsCoach> coaches = new HashSet<>();
 
-=======
->>>>>>> 8616a71 (commit before rebase):src/main/java/com/lms/lms/domain/LmsClass.java
     public LmsClass() {
     }
 
@@ -47,11 +43,6 @@ public class LmsClass {
         this.course = course;
     }
 
-<<<<<<< HEAD:backend/src/main/java/com/lms/lms/domain/LmsClass.java
-=======
->>>>>>> ec975bf (finished backend):src/main/java/com/lms/lms/domain/LmsClass.java
-=======
->>>>>>> 8616a71 (commit before rebase):src/main/java/com/lms/lms/domain/LmsClass.java
     public Long getId() {
         return id;
     }

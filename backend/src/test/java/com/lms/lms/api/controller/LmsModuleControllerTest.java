@@ -80,7 +80,7 @@ class LmsModuleControllerTest {
     }
 
     private RequestSpecification authenticated(String... roles) {
-        String token = JwtTestToken.getToken(jwtDecoder, clientId, "test@lms.com", roles);
+        String token = JwtTestToken.getToken(jwtDecoder, clientId, "test@lms.com", "tester",roles);
         return request().auth().oauth2(token);
     }
 
