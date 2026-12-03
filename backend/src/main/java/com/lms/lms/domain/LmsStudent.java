@@ -16,7 +16,7 @@ public class LmsStudent {
 
     @ManyToOne
     @JoinColumn(name = "class_id")
-    private LmsClass classField;
+    private LmsClass lmsClass;
 
     public Long getId() {
         return id;
@@ -26,21 +26,8 @@ public class LmsStudent {
         this.id = id;
     }
 
-    public LmsUser getLmsUsers() {
+    public LmsUser getLmsUser() {
         return lmsUsers;
     }
-
-    public void setLmsUsers(LmsUser lmsUsers) {
-        this.lmsUsers = lmsUsers;
-    }
-
-    public LmsClass getClassField() {
-        return classField;
-    }
-
-    public void setClassField(LmsClass classField) {
-        this.classField = classField;
-    }
-
 
 }
