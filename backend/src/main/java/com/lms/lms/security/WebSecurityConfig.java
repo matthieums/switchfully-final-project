@@ -28,7 +28,8 @@ public class WebSecurityConfig {
                         .requestMatchers(
                                 "/swagger-ui.html",
                                 "/swagger-ui/**",
-                                "/v3/api-docs/**"
+                                "/v3/api-docs/**",
+                                "/api/register"
                         ).permitAll()
                         .requestMatchers("/error").permitAll() // allow us to see the error types, otherwise we would get always 401 when any error occurs
                         .anyRequest().authenticated()
