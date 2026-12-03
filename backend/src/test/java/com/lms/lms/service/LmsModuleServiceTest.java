@@ -4,6 +4,7 @@ import com.lms.lms.api.dto.LmsCreateSubModuleRequest;
 import com.lms.lms.api.dto.LmsSubModuleResponse;
 import com.lms.lms.domain.LmsModule;
 import com.lms.lms.domain.LmsSubModule;
+import com.lms.lms.mapper.LmsModuleMapper;
 import com.lms.lms.repository.LmsModuleRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,11 +28,17 @@ class LmsModuleServiceTest {
     @Mock
     private LmsSubModuleService lmsSubModuleService;
 
+    @Mock
+    private LmsCourseService lmsCourseService;
+
+    @Mock
+    private LmsModuleMapper lmsModuleMapper;
+
     private LmsModuleService lmsModuleService;
 
     @BeforeEach
     void setUp() {
-        lmsModuleService = new LmsModuleService(lmsModuleRepository, lmsSubModuleService);
+        lmsModuleService = new LmsModuleService(lmsModuleRepository, lmsSubModuleService, lmsCourseService, lmsModuleMapper);
     }
 
     @Test
