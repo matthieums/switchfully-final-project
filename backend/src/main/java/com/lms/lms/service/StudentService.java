@@ -32,6 +32,5 @@ public class StudentService {
 //        Which repository should I be saving to?
 //        As we're using composition, do I need to associate the student with its credentials?
 //    -> I create the credentials, then the student, then link both?'
-        throw new NotImplementedException();
     }
 }

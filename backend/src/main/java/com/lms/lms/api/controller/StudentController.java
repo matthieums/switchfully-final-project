@@ -1,17 +1,17 @@
 package com.lms.lms.api.controller;
 
+import com.lms.lms.api.dto.StudentRegisterRequest;
 import com.lms.lms.api.dto.StudentResponse;
 import com.lms.lms.mapper.StudentMapper;
 import com.lms.lms.service.StudentService;
 import com.lms.lms.service.UserService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/students")
 public class StudentController {
-
     StudentService studentService;
     StudentMapper studentMapper;
 
@@ -25,5 +25,10 @@ public class StudentController {
         return studentMapper.mapToStudentResponse(studentService.findById());
     }
 
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    public StudentResponse register(StudentRegisterRequest dto) {
+        return studentService.register(dto);
+    }
 
 }

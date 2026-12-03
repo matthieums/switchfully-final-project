@@ -1,21 +1,33 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 import { AuthService } from './auth.service';
 
+vi.mock('keycloak-js', () => ({
+  default: vi.fn().mockImplementation(function () {
+    return {
+      init: vi.fn().mockResolvedValue(false),
+      register: vi.fn(),
+      login: vi.fn(),
+      logout: vi.fn(),
+      authenticated: false,
+      token: undefined,
+    };
+  }),
+}));
+
 describe('AuthService', () => {
-  let component: AuthService;
-  let fixture: ComponentFixture<AuthService>;
+  let service: AuthService;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [AuthService],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(AuthService);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(AuthService);
   });
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(service).toBeTruthy();
+  });
+
+  it('is not authenticated by default', () => {
+    expect(service.isAuthenticated).toBe(false);
   });
 });
