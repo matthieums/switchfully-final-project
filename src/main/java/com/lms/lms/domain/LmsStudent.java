@@ -12,7 +12,7 @@ public class LmsStudent {
     @MapsId
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
-    private LmsUser lmsUsers;
+    private LmsUser lmsUser;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "class_id")
@@ -26,12 +26,12 @@ public class LmsStudent {
         this.id = id;
     }
 
-    public LmsUser getLmsUsers() {
-        return lmsUsers;
+    public LmsUser getLmsUser() {
+        return lmsUser;
     }
 
-    public void setLmsUsers(LmsUser lmsUsers) {
-        this.lmsUsers = lmsUsers;
+    public void setLmsUser(LmsUser lmsUsers) {
+        this.lmsUser = lmsUsers;
     }
 
     public LmsClass getClassField() {
