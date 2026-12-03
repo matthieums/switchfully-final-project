@@ -28,6 +28,7 @@ public class LmsCodelabController {
         return lmsCodelabService.createCodelab(request);
     }
 
+    @PreAuthorize("hasRole('COACH')")
     @PutMapping(path = "/{id}", consumes = "application/json", produces = "application/json")
     @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "Update a LmsCodelab")
