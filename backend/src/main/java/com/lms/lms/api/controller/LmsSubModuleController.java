@@ -10,16 +10,9 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import com.lms.lms.api.dto.LmsCreateSubModuleRequest;
 import com.lms.lms.api.dto.LmsSubModuleResponse;
 import com.lms.lms.service.LmsModuleService;
-import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
-import com.lms.lms.service.LmsSubModuleService;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-
-@RequestMapping("submodules")
 public class LmsSubModuleController {
     public static final String RESOURCE_NAME = "submodules";
 
@@ -34,7 +27,7 @@ public class LmsSubModuleController {
     @PreAuthorize("hasRole('COACH')")
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(
-            path = "modules/{moduleId}/" + RESOURCE_NAME,
+            path = "/modules/{moduleId}/" + RESOURCE_NAME,
             consumes = "application/json")
     public LmsSubModuleResponse createSubModule(
             @PathVariable long moduleId,
@@ -49,7 +42,7 @@ public class LmsSubModuleController {
 
     @PreAuthorize("hasRole('COACH')")
     @ResponseStatus(HttpStatus.OK)
-    @PutMapping("/{subModuleId}")
+    @PutMapping("/submodules/{subModuleId}")
     public UpdatedLmsSubModuleResponse updateSubmodule(
             @PathVariable long subModuleId,
             @Valid @RequestBody UpdateLmsSubModuleRequest request
@@ -58,8 +51,8 @@ public class LmsSubModuleController {
     }
 
     @PreAuthorize("hasRole('STUDENT')")
-    @ResponseStatus(HttpStatus.FOUND)
-    @GetMapping("overview")
+    @ResponseStatus(HttpStatus.OK)
+    @GetMapping("/submodules/overview")
     public ListOverviewLmsSubModulesResponse getOverviewLmsSubModules(){
 
         return lmsSubModuleService.getOverviewLmsSubModules();
