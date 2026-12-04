@@ -2,6 +2,7 @@ package com.lms.lms.api.controller;
 
 import com.lms.lms.api.dto.LmsCourseCreatedResponse;
 import com.lms.lms.api.dto.LmsCourseCreateRequest;
+import com.lms.lms.api.dto.LmsCourseUpdateRequest;
 import com.lms.lms.mapper.LmsCourseMapper;
 import com.lms.lms.service.LmsCourseService;
 import jakarta.validation.Valid;
@@ -27,5 +28,12 @@ public class LmsCourseController {
     @ResponseStatus(HttpStatus.CREATED)
     public LmsCourseCreatedResponse createCourse(@Valid @RequestBody LmsCourseCreateRequest request){
         return lmsCourseMapper.toResponse(lmsCourseService.createCourse(request));
+    }
+
+    @PreAuthorize("hasRole('COACH')")
+    @PutMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.OK)
+    public LmsCourseCreatedResponse updateCourse(@Valid @RequestBody LmsCourseUpdateRequest request){
+        return lmsCourseMapper.toResponse(lmsCourseService.updateCourse(request));
     }
 }

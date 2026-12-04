@@ -9,8 +9,7 @@ public class LmsCourseMapper {
     public LmsCourseCreatedResponse toResponse(LmsCourse course) {
         return new LmsCourseCreatedResponse(
                 course.getId(),
-                course.getName(),
-                course.getModules()
+                course.getName()
         );
     }
 }
