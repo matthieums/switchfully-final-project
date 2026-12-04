@@ -45,4 +45,7 @@ public class LmsSubModule {
         this.name = name;
     }
 
+    public Set<LmsCodelab> getCodelabs() {
+        return codelabs;
+    }
 }
