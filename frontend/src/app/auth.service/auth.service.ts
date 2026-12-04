@@ -21,4 +21,7 @@ export class AuthService {
   logout()   { return this.keycloak.logout({ redirectUri: window.location.origin }); }
   get isAuthenticated() { return !!this.keycloak.authenticated; }
   get token() { return this.keycloak.token; }
+  get username(): string | undefined {
+    return this.keycloak.tokenParsed?.['preferred_username'];
+  }
 }
