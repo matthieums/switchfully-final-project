@@ -2,9 +2,13 @@ package com.lms.lms.api.controller;
 
 import com.lms.lms.api.dto.LmsCourseCreateRequest;
 import com.lms.lms.api.dto.LmsCourseCreatedResponse;
+import com.lms.lms.api.dto.LmsCourseUpdateRequest;
+import com.lms.lms.domain.LmsCourse;
+import com.lms.lms.repository.LmsCourseRepository;
 import io.restassured.http.ContentType;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -28,6 +32,9 @@ class LmsCourseControllerTest {
 
     @Value("${petinder.keycloak.client-id}")
     private String clientId;
+
+    @Autowired
+    private LmsCourseRepository courseRepository;
 
     private final String keycloakId = UUID.randomUUID().toString();
 
@@ -102,5 +109,102 @@ class LmsCourseControllerTest {
                 .then()
                 .statusCode(400);
     }
+
+    @Test
+    void givenExistingCourse_whenUpdateCourseName_shouldGet200AndUpdatedName() {
+        String token = getTokenForRoleCoach();
+
+        // Given: an existing course
+        LmsCourseCreatedResponse created = given()
+                .auth().oauth2(token)
+                .port(port)
+                .contentType(ContentType.JSON)
+                .body(new LmsCourseCreateRequest("Java Course"))
+                .when()
+                .post("/courses")
+                .then()
+                .statusCode(201)
+                .extract()
+                .as(LmsCourseCreatedResponse.class);
+
+        LmsCourseUpdateRequest updateRequest =
+                new LmsCourseUpdateRequest(created.id(), "Advanced Java Course");
+
+        // When: the coach renames it
+        LmsCourseCreatedResponse response = given()
+                .auth().oauth2(token)
+                .port(port)
+                .contentType(ContentType.JSON)
+                .body(updateRequest)
+                .when()
+                .put("/courses")
+                .then()
+                .statusCode(200)
+                .extract()
+                .as(LmsCourseCreatedResponse.class);
+
+        // Then: the response reflects the new name
+        Assertions.assertThat(response.id()).isEqualTo(created.id());
+        Assertions.assertThat(response.name()).isEqualTo("Advanced Java Course");
+
+        // And: the change is saved in the database
+        Assertions.assertThat(courseRepository.findById(created.id()))
+                .get()
+                .extracting(LmsCourse::getName)
+                .isEqualTo("Advanced Java Course");
+    }
+
+    @Test
+    void givenNonExistingCourse_whenUpdateCourse_shouldGet404() {
+        String token = getTokenForRoleCoach();
+        LmsCourseUpdateRequest request =
+                new LmsCourseUpdateRequest(Long.MAX_VALUE, "Advanced Java Course");
+
+        given()
+                .auth().oauth2(token)
+                .port(port)
+                .contentType(ContentType.JSON)
+                .body(request)
+                .when()
+                .put("/courses")
+                .then()
+                .statusCode(404);
+    }
+
+    @Test
+    void givenExistingCourse_whenUpdateByStudent_shouldGet403() {
+        String token = getTokenForRoleCoach();
+
+
+        // Given: an existing course
+        LmsCourseCreatedResponse created = given()
+                .auth().oauth2(token)
+                .port(port)
+                .contentType(ContentType.JSON)
+                .body(new LmsCourseCreateRequest("Java Course"))
+                .when()
+                .post("/courses")
+                .then()
+                .statusCode(201)
+                .extract()
+                .as(LmsCourseCreatedResponse.class);
+
+        LmsCourseUpdateRequest updateRequest =
+                new LmsCourseUpdateRequest(created.id(), "Advanced Java Course");
+
+        String tokenStudent = getTokenForRoleStudent();
+        // When: the coach renames it
+        given()
+                .auth().oauth2(tokenStudent)
+                .port(port)
+                .contentType(ContentType.JSON)
+                .body(updateRequest)
+                .when()
+                .put("/courses")
+                .then()
+                .statusCode(403);
+    }
+
+
 }
 
