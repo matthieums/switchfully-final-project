@@ -8,11 +8,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class LmsCodelabMapperTest {
 
-    LmsCodelabMapper lmsCodelabMapper;
+    private final LmsCodelabMapper lmsCodelabMapper = new LmsCodelabMapper();
 
-    public LmsCodelabMapperTest(LmsCodelabMapper lmsCodelabMapper) {
-        this.lmsCodelabMapper = lmsCodelabMapper;
-    }
 
     @Test
     void shouldMapCodelabToDto() {
