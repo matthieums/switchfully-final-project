@@ -42,7 +42,7 @@ public class WebSecurityConfig {
 
     @Bean
     public JwtAuthenticationConverter jwtAuthenticationConverter(
-            @Value("${petinder.keycloak.client-id}") String clientId) {
+            @Value("${keycloak.admin.client-id}") String clientId) {
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(new KeycloakGrantedAuthoritiesConverter(clientId));
         converter.setPrincipalClaimName("preferred_username");
