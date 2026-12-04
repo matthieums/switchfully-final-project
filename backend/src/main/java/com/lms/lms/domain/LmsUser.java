@@ -37,6 +37,17 @@ public class LmsUser {
     @Column(name = "email", nullable = false)
     private String email;
 
+    public LmsUser(String keycloakId, String firstname, String lastname, String displayName, String email) {
+        this.keycloakId = keycloakId;
+        this.firstname = firstname;
+        this.lastname = lastname;
+        this.displayName = displayName;
+        this.email = email;
+    }
+
+    public LmsUser() {
+    }
+
     public Long getId() {
         return id;
     }
