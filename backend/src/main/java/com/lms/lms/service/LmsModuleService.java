@@ -1,31 +1,42 @@
 package com.lms.lms.service;
 
 import com.lms.lms.api.dto.LmsCreateSubModuleRequest;
+import com.lms.lms.api.dto.LmsModuleCreateRequest;
+import com.lms.lms.api.dto.LmsModuleResponse;
 import com.lms.lms.api.dto.LmsSubModuleResponse;
+import com.lms.lms.domain.LmsCourse;
 import com.lms.lms.domain.LmsModule;
 import com.lms.lms.domain.LmsSubModule;
 import com.lms.lms.exception.ModuleNotFoundException;
-import com.lms.lms.exception.NotFoundException;
+import com.lms.lms.mapper.LmsModuleMapper;
 import com.lms.lms.mapper.LmsSubModuleMapper;
 import com.lms.lms.repository.LmsModuleRepository;
 import jakarta.transaction.Transactional;
-import jakarta.validation.Valid;
 import org.springframework.stereotype.Service;
 
 @Service
+@Transactional
 public class LmsModuleService {
 
 
     private final LmsModuleRepository lmsModuleRepository;
-    private final LmsSubModuleService LmsSubModuleService;
+    private final LmsSubModuleService lmsSubModuleService;
+    private final LmsCourseService lmsCourseService;
+    private final LmsModuleMapper lmsModuleMapper;
 
 
-    public LmsModuleService(LmsModuleRepository lmsModuleRepository, LmsSubModuleService lmsSubModuleService) {
+    public LmsModuleService(LmsModuleRepository lmsModuleRepository,
+                            LmsSubModuleService lmsSubModuleService,
+                            LmsCourseService lmsCourseService,
+                            LmsModuleMapper lmsModuleMapper)
+    {
         this.lmsModuleRepository = lmsModuleRepository;
-        LmsSubModuleService = lmsSubModuleService;
+        this.lmsSubModuleService = lmsSubModuleService;
+        this.lmsCourseService = lmsCourseService;
+        this.lmsModuleMapper = lmsModuleMapper;
     }
 
-    @Transactional
+
     public LmsSubModuleResponse createSubModule(
             long moduleId,
             LmsCreateSubModuleRequest request) {
@@ -37,11 +48,18 @@ public class LmsModuleService {
 
         LmsSubModule subModule = LmsSubModuleMapper.toEntity(request);
 
-        LmsSubModuleService.save(subModule);
+        lmsSubModuleService.save(subModule);
 
         module.add(subModule);
 
         return LmsSubModuleMapper.toResponse(subModule, moduleId);
 
+    }
+
+    public LmsModuleResponse createModule(Long courseId, LmsModuleCreateRequest request) {
+        LmsCourse course = lmsCourseService.findById(courseId);
+        LmsModule module = lmsModuleRepository.save(lmsModuleMapper.toEntity(request));
+        course.addModule(module);
+        return lmsModuleMapper.toResponse(module);
     }
 }

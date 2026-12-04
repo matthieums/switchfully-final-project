@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -28,7 +27,14 @@ public class LmsModule {
             joinColumns = @JoinColumn(name = "module_id"),
             inverseJoinColumns = @JoinColumn(name = "sub_module_id")
     )
-    private Set<LmsSubModule> subModules = new HashSet<>();
+    private final Set<LmsSubModule> subModules = new HashSet<>();
+
+    public LmsModule() {
+    }
+
+    public LmsModule(String name) {
+        this.name = name;
+    }
 
     public Long getId() {
         return id;

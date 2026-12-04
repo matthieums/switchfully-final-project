@@ -9,7 +9,6 @@ import com.lms.lms.domain.LmsCourse;
 import com.lms.lms.domain.LmsUser;
 import com.lms.lms.repository.LmsClassRepository;
 import com.lms.lms.repository.LmsCourseRepository;
-import com.lms.lms.repository.UserRepository;
 import com.lms.lms.service.LmsCoachService;
 import io.restassured.http.ContentType;
 import org.assertj.core.api.Assertions;
