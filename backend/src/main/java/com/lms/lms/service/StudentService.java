@@ -2,7 +2,6 @@ package com.lms.lms.service;
 
 import com.lms.lms.api.dto.StudentRegisterRequest;
 import com.lms.lms.api.dto.StudentResponse;
-import com.lms.lms.domain.Student;
 import com.lms.lms.api.dto.LmsStudentUpdateRequest;
 import com.lms.lms.domain.LmsClass;
 import com.lms.lms.domain.LmsStudent;
@@ -10,7 +9,6 @@ import com.lms.lms.domain.LmsUser;
 import com.lms.lms.exception.ConflictException;
 import com.lms.lms.exception.NotFoundException;
 import com.lms.lms.exception.UserNotFoundException;
-import com.lms.lms.repository.StudentRepository;
 import org.apache.commons.lang3.NotImplementedException;
 import com.lms.lms.repository.LmsClassRepository;
 import com.lms.lms.repository.LmsStudentRepository;
