@@ -8,4 +8,5 @@ import { AuthService } from '../../auth.service/auth.service';
 })
 export class Header {
   auth = inject(AuthService);
+  protected readonly username = this.auth.username;
 }
