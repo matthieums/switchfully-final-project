@@ -53,4 +53,23 @@ describe('Home', () => {
     el().querySelector<HTMLElement>('p a')!.click();
     expect(authMock.login).toHaveBeenCalledTimes(1);
   });
+
+  it('shows the tagline', async () => {
+    await setup(false);
+    expect(el().querySelector('p.lead')?.textContent).toContain('Follow courses');
+  });
+
+  it('shows the title and tagline when logged in', async () => {
+    await setup(true);
+    expect(el().querySelector('h1')?.textContent).toContain('Welcome to LMS');
+    expect(el().querySelector('p.lead')).not.toBeNull();
+  });
+
+  it('prevents the default navigation on the login link', async () => {
+    await setup(false);
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+    el().querySelector('p a')!.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+  });
+
 });
