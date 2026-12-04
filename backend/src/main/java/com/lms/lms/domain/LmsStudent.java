@@ -1,5 +1,6 @@
 package com.lms.lms.domain;
 
+import jakarta.annotation.Nullable;
 import jakarta.persistence.*;
 
 @Entity
@@ -12,11 +13,20 @@ public class LmsStudent {
     @MapsId
     @OneToOne(fetch = FetchType.EAGER, optional = false, cascade = CascadeType.PERSIST)
     @JoinColumn(name = "user_id", nullable = false)
-    private LmsUser lmsUsers;
+    private LmsUser lmsUser;
 
     @ManyToOne
     @JoinColumn(name = "class_id")
+    @Nullable
     private LmsClass lmsClass;
+
+    public LmsStudent(LmsUser lmsUser) {
+        this.lmsUser = lmsUser;
+    }
+
+    public LmsStudent() {
+
+    }
 
     public Long getId() {
         return id;
@@ -27,7 +37,15 @@ public class LmsStudent {
     }
 
     public LmsUser getLmsUser() {
-        return lmsUsers;
+        return lmsUser;
     }
 
+    @Nullable
+    public LmsClass getLmsClass() {
+        return lmsClass;
+    }
+
+    public void setLmsClass(@Nullable LmsClass lmsClass) {
+        this.lmsClass = lmsClass;
+    }
 }
