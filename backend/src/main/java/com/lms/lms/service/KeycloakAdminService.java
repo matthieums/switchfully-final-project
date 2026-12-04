@@ -25,7 +25,7 @@ public class KeycloakAdminService {
             @Value("${keycloak.admin.base-url}") String baseUrl,
             @Value("${keycloak.admin.realm}") String realm,
             @Value("${keycloak.admin.client-id}") String clientId,
-            @Value("${keycloak.admin.client-secret}") String clientSecret) {
+            @Value("${BACKEND_CLIENT_SECRET}") String clientSecret) {
         this.baseUrl = baseUrl;
         this.realm = realm;
         this.clientId = clientId;
