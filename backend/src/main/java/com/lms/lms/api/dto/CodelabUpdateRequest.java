@@ -8,8 +8,8 @@ import jakarta.validation.constraints.Size;
 import java.util.Set;
 
 public record CodelabUpdateRequest(
-        @NotBlank(message = "Naam mag niet leeg zijn")
-        @Size(max = 100, message = "Naam mag maximaal 100 tekens bevatten")
+        @NotBlank(message = "Name is required")
+        @Size(max = 100, message = "Description name must be at most 100 characters")
         String name,
 
         @NotBlank(message = "Description is required")
@@ -17,7 +17,7 @@ public record CodelabUpdateRequest(
         @Schema(description = "Description of the codelab", example = "A basic introduction to Javascript")
         String description,
 
-        @NotNull(message = "Submodule ID's mogen niet null zijn (gebruik een lege lijst indien geen)")
+        @NotNull(message = "Submodule ID should not be null (empty list if there are none)")
         Set<Long> subModuleIds
 ) {
 }

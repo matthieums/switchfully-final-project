@@ -27,7 +27,7 @@ public class LmsCodelabMapper {
 
     public CodelabUpdatedResponse toUpdatedResponse(LmsCodelab codelab) {
         Set<LmsSubModuleSummaryResponse> subModuleDtos = codelab.getSubModules().stream()
-                .map(subModule -> new LmsSubModuleSummaryResponse(subModule.getId(), subModule.getName()))
+                .map(LmsSubModuleMapper::toSummaryResponse)
                 .collect(Collectors.toSet());
 
         return new CodelabUpdatedResponse(

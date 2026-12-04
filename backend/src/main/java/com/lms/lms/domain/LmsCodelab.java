@@ -44,12 +44,12 @@ public class LmsCodelab {
 
     public void addSubModule(LmsSubModule subModule) {
         this.subModules.add(subModule);
-        //TODO  subModule.getCodelabs().add(this);
+        //subModule.getCodelabs().add(this);
     }
 
     public void removeSubModule(LmsSubModule subModule) {
         this.subModules.remove(subModule);
-        //TODO   subModule.getCodelabs().remove(this);
+        //subModule.getCodelabs().remove(this);
     }
 
 

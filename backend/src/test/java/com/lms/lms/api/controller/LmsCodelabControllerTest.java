@@ -110,14 +110,14 @@ class LmsCodelabControllerTest {
         LmsSubModule subModule2 = subModuleRepository.save(createSubModule("Submodule 2"));
         LmsSubModule subModule3 = subModuleRepository.save(createSubModule("Submodule 3"));
 
-        LmsCodelab existingCodelab = new LmsCodelab("Oude naam", "Oude beschrijving");
+        LmsCodelab existingCodelab = new LmsCodelab("Old name", "Ool description");
         existingCodelab.addSubModule(subModule1);
         existingCodelab = codelabRepository.save(existingCodelab);
 
         // We vervangen subModule1 door subModule2 en subModule3
         CodelabUpdateRequest updateRequest = new CodelabUpdateRequest(
-                "Nieuwe naam",
-                "Nieuwe beschrijving",
+                "New name",
+                "New description",
                 Set.of(subModule2.getId(), subModule3.getId())
         );
 
@@ -136,8 +136,8 @@ class LmsCodelabControllerTest {
 
         // 3. Assert: Controleer zowel de HTTP-response als de database
         Assertions.assertThat(response.id()).isEqualTo(existingCodelab.getId());
-        Assertions.assertThat(response.name()).isEqualTo("Nieuwe naam");
-        Assertions.assertThat(response.description()).isEqualTo("Nieuwe beschrijving");
+        Assertions.assertThat(response.name()).isEqualTo("New name");
+        Assertions.assertThat(response.description()).isEqualTo("New description");
         Assertions.assertThat(response.subModules())
                 .extracting(LmsSubModuleSummaryResponse::subModuleId)
                 .containsExactlyInAnyOrder(subModule2.getId(), subModule3.getId());
@@ -146,11 +146,11 @@ class LmsCodelabControllerTest {
     @Test
     void shouldRejectUpdateForStudent() {
         String token = JwtTestToken.getToken(jwtDecoder, clientId, keycloakId, "student@lms.com", "ROLE_STUDENT");
-        LmsCodelab existingCodelab = codelabRepository.save(new LmsCodelab("Test codelab", "Beschrijving"));
+        LmsCodelab existingCodelab = codelabRepository.save(new LmsCodelab("Test codelab", "Description"));
 
         CodelabUpdateRequest updateRequest = new CodelabUpdateRequest(
-                "Gehackte naam",
-                "Nieuwe beschrijving",
+                "New name",
+                "New description",
                 Set.of()
         );
 
@@ -171,8 +171,8 @@ class LmsCodelabControllerTest {
         Long nonExistentId = 999999L;
 
         CodelabUpdateRequest updateRequest = new CodelabUpdateRequest(
-                "Nieuwe naam",
-                "Nieuwe beschrijving",
+                "New name",
+                "New description",
                 Set.of()
         );
 
@@ -190,12 +190,12 @@ class LmsCodelabControllerTest {
     @Test
     void shouldRejectUpdateForInvalidSubModuleId() {
         String token = JwtTestToken.getToken(jwtDecoder, clientId, keycloakId, "coach@lms.com", "ROLE_COACH");
-        LmsCodelab existingCodelab = codelabRepository.save(new LmsCodelab("Test codelab", "Beschrijving"));
+        LmsCodelab existingCodelab = codelabRepository.save(new LmsCodelab("Test codelab", "Description"));
         Long nonExistentSubModuleId = 888888L;
 
         CodelabUpdateRequest updateRequest = new CodelabUpdateRequest(
-                "Nieuwe naam",
-                "Nieuwe beschrijving",
+                "New name",
+                "New description",
                 Set.of(nonExistentSubModuleId)
         );
 
