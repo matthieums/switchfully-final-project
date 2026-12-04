@@ -3,8 +3,12 @@ package com.lms.lms.mapper;
 import com.lms.lms.api.dto.LmsCreateSubModuleRequest;
 import com.lms.lms.api.dto.LmsSubModuleResponse;
 import com.lms.lms.api.dto.LmsSubModuleSummaryResponse;
+import com.lms.lms.api.dto.*;
 import com.lms.lms.domain.LmsSubModule;
 import org.springframework.stereotype.Component;
+
+import java.util.List;
+
 
 @Component
 public class LmsSubModuleMapper {
@@ -29,9 +33,33 @@ public class LmsSubModuleMapper {
 
     public static LmsSubModuleSummaryResponse toSummaryResponse(LmsSubModule subModule) {
         return new LmsSubModuleSummaryResponse(
+           subModule.getId(),
+                subModule.getName()
+        );
+    }
+          
+    public static OverviewLmsSubModuleResponse toOverviewResponse(LmsSubModule subModule){
+        return new OverviewLmsSubModuleResponse(
                 subModule.getId(),
                 subModule.getName()
         );
     }
+
+    public static UpdatedLmsSubModuleResponse toUpdateResponse(String oldName, String newName){
+        return new UpdatedLmsSubModuleResponse(
+                oldName,
+                newName
+        );
+    }
+
+    public static ListOverviewLmsSubModulesResponse toListOverviewResponse(List<LmsSubModule> subModules){
+        return new ListOverviewLmsSubModulesResponse(
+                subModules.stream()
+                        .map(LmsSubModuleMapper::toOverviewResponse)
+                        .toList()
+        );
+    }
+
+
 
 }
