@@ -1,7 +1,5 @@
 package com.lms.lms.service;
 
-import com.lms.lms.api.dto.StudentRegisterRequest;
-import com.lms.lms.api.dto.StudentResponse;
 import com.lms.lms.api.dto.LmsStudentUpdateRequest;
 import com.lms.lms.domain.LmsClass;
 import com.lms.lms.domain.LmsStudent;
@@ -21,20 +19,23 @@ public class StudentService {
 
     private final LmsClassRepository lmsClassRepository;
     private final LmsUserRepository lmsUserRepository;
-    UserService userService;
     LmsStudentRepository lmsStudentRepository;
 
-    public StudentService(UserService userService, LmsStudentRepository lmsStudentRepository, LmsClassRepository lmsClassRepository, LmsUserRepository lmsUserRepository) {
-        this.userService = userService;
+    public StudentService(LmsStudentRepository lmsStudentRepository, LmsClassRepository lmsClassRepository, LmsUserRepository lmsUserRepository) {
         this.lmsStudentRepository = lmsStudentRepository;
         this.lmsClassRepository = lmsClassRepository;
         this.lmsUserRepository = lmsUserRepository;
     }
 
-    public LmsStudent findById() {
-        Long id = userService.currentUserId();
+    public LmsStudent findById(Long id) {
         return lmsStudentRepository.findById(id)
                 .orElseThrow(UserNotFoundException::new);
+    }
+
+    public void ensureStudent(LmsUser user) {
+        if (!lmsStudentRepository.existsById(user.getId())) {
+            lmsStudentRepository.save(new LmsStudent(user));
+        }
     }
 
     public LmsStudent update(LmsStudentUpdateRequest request) {
@@ -61,10 +62,4 @@ public class StudentService {
         return student;
     }
 
-    public StudentResponse register(StudentRegisterRequest dto) {
-        //        Save new user to the database
-//        Which repository should I be saving to?
-//        As we're using composition, do I need to associate the student with its credentials?
-//    -> I create the credentials, then the student, then link both?'
-    }
 }
