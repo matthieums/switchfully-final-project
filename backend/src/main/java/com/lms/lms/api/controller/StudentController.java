@@ -6,6 +6,8 @@ import com.lms.lms.api.dto.StudentResponse;
 import com.lms.lms.mapper.StudentMapper;
 import com.lms.lms.service.StudentService;
 import com.lms.lms.service.UserService;
+import org.apache.catalina.User;
+import org.apache.commons.lang3.NotImplementedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
@@ -17,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/students")
 public class StudentController {
+    UserService userService;
     StudentService studentService;
     StudentMapper studentMapper;
 
@@ -30,7 +33,14 @@ public class StudentController {
     @ResponseStatus(HttpStatus.OK)
     @GetMapping("/me")
     public StudentResponse getMyProfile() {
-        return studentMapper.mapToStudentResponse(studentService.findById());
+        Long id = userService.currentUserId();
+        return studentMapper.mapToStudentResponse(studentService.findById(id));
+    }
+
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    public StudentResponse register(StudentRegisterRequest dto) {
+        throw new NotImplementedException();
     }
 
     @PreAuthorize("hasRole('STUDENT')")
@@ -40,10 +50,5 @@ public class StudentController {
         return studentMapper.mapToStudentResponse(studentService.update(request));
     }
 
-    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseStatus(HttpStatus.CREATED)
-    public StudentResponse register(StudentRegisterRequest dto) {
-        return studentService.register(dto);
-    }
 
 }
