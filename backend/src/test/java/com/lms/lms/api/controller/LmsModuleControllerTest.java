@@ -31,7 +31,7 @@ class LmsModuleControllerTest {
     private int port;
     @MockitoBean(name = "jwtDecoderByIssuerUri")
     private JwtDecoder jwtDecoder;
-    @Value("${petinder.keycloak.client-id}")
+    @Value("${keycloak.admin.client-id}")
     private String clientId;
     @Autowired
     private LmsModuleRepository moduleRepository;

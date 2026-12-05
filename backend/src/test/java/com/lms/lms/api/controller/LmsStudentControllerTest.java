@@ -6,6 +6,7 @@ import com.lms.lms.domain.LmsClass;
 import com.lms.lms.domain.LmsStudent;
 import com.lms.lms.domain.LmsUser;
 import com.lms.lms.repository.LmsClassRepository;
+import com.lms.lms.repository.LmsCoachRepository;
 import com.lms.lms.repository.LmsStudentRepository;
 import com.lms.lms.repository.LmsUserRepository;
 import io.restassured.http.ContentType;
@@ -34,7 +35,7 @@ public class LmsStudentControllerTest {
     @MockitoBean(name = "jwtDecoderByIssuerUri")
     private JwtDecoder jwtDecoder;
 
-    @Value("${petinder.keycloak.client-id}")
+    @Value("${keycloak.admin.client-id}")
     private String clientId;
 
     @Autowired
@@ -45,6 +46,8 @@ public class LmsStudentControllerTest {
     private LmsClassRepository lmsClassRepository;
 
     private final String keycloakId = UUID.randomUUID().toString();
+    @Autowired
+    private LmsCoachRepository lmsCoachRepository;
 
     private String getTokenForRoleStudent(String email) {
         return JwtTestToken.getToken(
@@ -72,6 +75,7 @@ public class LmsStudentControllerTest {
     @BeforeEach
     void clean() {
         lmsStudentRepository.deleteAll();
+        lmsCoachRepository.deleteAll();
         lmsUserRepository.deleteAll();
     }
 

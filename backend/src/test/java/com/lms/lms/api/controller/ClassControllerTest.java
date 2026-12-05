@@ -36,7 +36,7 @@ class ClassControllerTest {
     @MockitoBean(name = "jwtDecoderByIssuerUri")               // org.springframework.test.context.bean.override.mockito
     private JwtDecoder jwtDecoder;
 
-    @Value("${petinder.keycloak.client-id}")
+    @Value("${keycloak.admin.client-id}")
     private String clientId;
 
     @Autowired
