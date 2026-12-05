@@ -2,6 +2,7 @@ package com.lms.lms.service;
 
 import com.lms.lms.domain.LmsUser;
 import com.lms.lms.exception.ForbiddenException;
+import com.lms.lms.exception.UserNotFoundException;
 import com.lms.lms.repository.LmsUserRepository;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -25,11 +26,10 @@ public class UserService {
         this.studentService = studentService;
     }
 
-    public Long currentUserId() {
+
+    public void provisionCurrentUser() {
+        Jwt jwt = currentJwt();
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || !(auth.getPrincipal() instanceof Jwt jwt)) {
-            throw new ForbiddenException("Invalid Authentication");
-        }
 
         Long id = users.findIdByKeycloakId(jwt.getSubject())
                 .orElseGet(() -> createFromJwt(jwt).getId());
@@ -37,7 +37,20 @@ public class UserService {
 
         if (hasRole(auth, "ROLE_COACH"))   coachService.ensureCoach(user);
         if (hasRole(auth, "ROLE_STUDENT")) studentService.ensureStudent(user);
-        return user.getId();
+    }
+
+    public Long currentUserId() {
+        Jwt jwt = currentJwt();
+        return users.findIdByKeycloakId(jwt.getSubject())
+                .orElseThrow(UserNotFoundException::new);
+    }
+
+    private Jwt currentJwt() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !(authentication.getPrincipal() instanceof Jwt jwt)) {
+            throw new ForbiddenException("Invalid Authentication");
+        }
+        return jwt;
     }
 
     private LmsUser createFromJwt(Jwt jwt) {
