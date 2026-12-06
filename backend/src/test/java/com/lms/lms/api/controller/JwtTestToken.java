@@ -19,6 +19,10 @@ public class JwtTestToken {
                 .header("alg", "none")
                 .subject(keycloakId)                       // the "sub" claim
                 .claim("preferred_username", username)
+                .claim("email", username.contains("@") ? username : username + "@test.com")
+                .claim("given_name", "Test")
+                .claim("family_name", "User")
+                .claim("name", "Test User")
                 .claim("resource_access", Map.of(clientId, Map.of("roles", List.of(roles))))
                 .issuedAt(Instant.now())
                 .expiresAt(Instant.now().plusSeconds(300))
