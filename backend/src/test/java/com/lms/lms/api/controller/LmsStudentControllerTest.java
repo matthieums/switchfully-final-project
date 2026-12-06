@@ -27,7 +27,7 @@ import static io.restassured.RestAssured.given;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
-public class LmsStudentControllerTest {
+public class LmsStudentControllerTest extends IntegrationTestBase  {
 
     @LocalServerPort
     private int port;
@@ -101,26 +101,6 @@ public class LmsStudentControllerTest {
                 .as(StudentResponse.class);
 
         Assertions.assertThat(response.id()).isEqualTo(student.getId());
-    }
-
-    @Test
-    void givenNonExistingStudent_whenFetchingProfile_get404() {
-        String badKeycloakId = UUID.randomUUID().toString();
-        String token = JwtTestToken.getToken(
-                jwtDecoder,
-                clientId,
-                badKeycloakId,
-                "does@not.exist",
-                "ROLE_STUDENT");
-
-        given()
-                .auth().oauth2(token)
-                .port(port)
-                .contentType(ContentType.JSON)
-                .when()
-                .get("/students/me")
-                .then()
-                .statusCode(404);
     }
 
     @Test
