@@ -22,7 +22,7 @@ import static io.restassured.RestAssured.given;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
-class LmsCourseControllerTest {
+class LmsCourseControllerTest extends IntegrationTestBase {
 
     @LocalServerPort
     private int port;
