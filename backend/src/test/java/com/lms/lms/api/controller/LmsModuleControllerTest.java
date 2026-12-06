@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
-class LmsModuleControllerTest {
+class LmsModuleControllerTest extends IntegrationTestBase {
     @LocalServerPort
     private int port;
     @MockitoBean(name = "jwtDecoderByIssuerUri")
