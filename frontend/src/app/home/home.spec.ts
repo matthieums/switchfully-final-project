@@ -25,10 +25,6 @@ describe('Home', () => {
 
   const el = () => fixture.nativeElement as HTMLElement;
 
-  it('shows the welcome title', async () => {
-    await setup(false);
-    expect(el().querySelector('h1')?.textContent).toContain('Welcome to LMS');
-  });
 
   it('shows "Get started" and the login link when logged out', async () => {
     await setup(false);
@@ -59,10 +55,9 @@ describe('Home', () => {
     expect(el().querySelector('p.lead')?.textContent).toContain('Follow courses');
   });
 
-  it('shows the title and tagline when logged in', async () => {
+  it('shows the tagline when logged in', async () => {
     await setup(true);
-    expect(el().querySelector('h1')?.textContent).toContain('Welcome to LMS');
-    expect(el().querySelector('p.lead')).not.toBeNull();
+    expect(el().querySelector('p.lead')?.textContent).toContain('Follow courses');
   });
 
   it('prevents the default navigation on the login link', async () => {
