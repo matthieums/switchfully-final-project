@@ -1,0 +1,13 @@
+<div>
+  <form [formRoot]="classForm">
+    <input class="form-control" type="text" [formField]="classForm.name"
+           [class.is-invalid]="classForm.name().touched() && classForm.name().invalid()">
+
+    @if (classForm.name().touched()) {
+      @for (error of classForm.name().errors(); track error) {
+        <div class="invalid-feedback d-block">{{ error.message }}</div>
+      }
+    }
+    <button class="btn btn-primary mt-2" type="submit">Create class</button>
+  </form>
+</div>
