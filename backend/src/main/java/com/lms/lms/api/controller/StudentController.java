@@ -28,9 +28,10 @@ public class StudentController {
     StudentMapper studentMapper;
 
 
-    public StudentController(StudentService studentService, StudentMapper studentMapper) {
+    public StudentController(StudentService studentService, StudentMapper studentMapper, UserService userService) {
         this.studentService = studentService;
         this.studentMapper = studentMapper;
+        this.userService = userService;
     }
 
     @PreAuthorize("hasRole('STUDENT')")
