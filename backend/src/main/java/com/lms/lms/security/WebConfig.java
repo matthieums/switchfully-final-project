@@ -1,6 +1,5 @@
-package com.lms.lms.config;
+package com.lms.lms.security;
 
-import com.lms.lms.security.ProvisioningInterceptor;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;

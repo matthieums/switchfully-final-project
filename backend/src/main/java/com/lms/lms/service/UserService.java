@@ -7,6 +7,7 @@ import com.lms.lms.repository.LmsUserRepository;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,10 +27,15 @@ public class UserService {
         this.studentService = studentService;
     }
 
+    public Long currentUserId() {
+        return users.findIdByKeycloakId(currentAuthentication().getToken().getSubject())
+                .orElseThrow(UserNotFoundException::new);
+    }
 
+    /** Creates the user (and coach/student rows) from the token if they are missing. */
     public void provisionCurrentUser() {
-        Jwt jwt = currentJwt();
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        JwtAuthenticationToken auth = currentAuthentication();
+        Jwt jwt = auth.getToken();
 
         Long id = users.findIdByKeycloakId(jwt.getSubject())
                 .orElseGet(() -> createFromJwt(jwt).getId());
@@ -39,33 +45,29 @@ public class UserService {
         if (hasRole(auth, "ROLE_STUDENT")) studentService.ensureStudent(user);
     }
 
-    public Long currentUserId() {
-        Jwt jwt = currentJwt();
-        return users.findIdByKeycloakId(jwt.getSubject())
-                .orElseThrow(UserNotFoundException::new);
-    }
-
-    private Jwt currentJwt() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || !(authentication.getPrincipal() instanceof Jwt jwt)) {
+    private JwtAuthenticationToken currentAuthentication() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (!(auth instanceof JwtAuthenticationToken token)) {
             throw new ForbiddenException("Invalid Authentication");
         }
-        return jwt;
+        return token;
     }
 
     private LmsUser createFromJwt(Jwt jwt) {
-        String username = jwt.getClaimAsString("preferred_username");
-        String first = jwt.getClaimAsString("given_name");
-        String last = jwt.getClaimAsString("family_name");
-        String email = jwt.getClaimAsString("email");
-
-        LmsUser user = new LmsUser(
+        return users.save(new LmsUser(
                 jwt.getSubject(),
-                first != null ? first : username,
-                last != null ? last : "",
-                username != null ? username : email,
-                email);
-        return users.save(user);
+                requiredClaim(jwt, "given_name"),
+                requiredClaim(jwt, "family_name"),
+                requiredClaim(jwt, "preferred_username"),
+                requiredClaim(jwt, "email")));
+    }
+
+    private String requiredClaim(Jwt jwt, String claim) {
+        String value = jwt.getClaimAsString(claim);
+        if (value == null || value.isBlank()) {
+            throw new ForbiddenException("Token is missing required claim: " + claim);
+        }
+        return value;
     }
 
     private boolean hasRole(Authentication auth, String role) {

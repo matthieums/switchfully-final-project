@@ -22,7 +22,7 @@ public class ProvisioningInterceptor implements HandlerInterceptor {
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth instanceof JwtAuthenticationToken) {
-            userService.provisionCurrentUser();   // creates user and role rows if missing
+            userService.provisionCurrentUser();   // creates user and role rows for the current user
         }
         return true;
     }
