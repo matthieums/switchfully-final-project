@@ -2,6 +2,7 @@ import { Component, signal, inject } from '@angular/core';
 import { required, form, FormField, FormRoot } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
 import { CourseService, CourseCreateRequest } from '../service/courseService';
+import { Router, RouterLink } from '@angular/router';
 
 
 @Component({
@@ -12,6 +13,7 @@ import { CourseService, CourseCreateRequest } from '../service/courseService';
 })
 export class CreateCourse {
   private courseService = inject(CourseService);
+  private router = inject(Router);
   private title = 'Create a course';
   protected readonly newCourse = signal<CourseCreateRequest>({ name: '' });
 
@@ -23,7 +25,8 @@ export class CreateCourse {
     {
       submission: {
         action: async () => {
-          await firstValueFrom(this.courseService.create(this.newCourse()));
+          const created = await firstValueFrom(this.courseService.create(this.newCourse()));
+          await this.router.navigate(['/courses', created.id]);
         },
       },
     },

@@ -36,4 +36,11 @@ public class LmsCourseController {
     public LmsCourseCreatedResponse updateCourse(@Valid @RequestBody LmsCourseUpdateRequest request){
         return lmsCourseMapper.toResponse(lmsCourseService.updateCourse(request));
     }
+
+    @PreAuthorize("hasRole('STUDENT')")
+    @GetMapping(path = "/{courseId}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.OK)
+    public LmsCourseCreatedResponse getCourse(@PathVariable long courseId){
+        return lmsCourseMapper.toResponse(lmsCourseService.getCourse(courseId));
+    }
 }

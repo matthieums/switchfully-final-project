@@ -18,4 +18,8 @@ export class CourseService {
   create(request: CourseCreateRequest): Observable<CourseCreatedResponse> {
     return this.http.post<CourseCreatedResponse>('http://localhost:8080/courses', request);
   }
+
+  getById(id: number): Observable<CourseCreatedResponse> {
+    return this.http.get<CourseCreatedResponse>(`http://localhost:8080/courses/${id}`);
+  }
 }

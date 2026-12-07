@@ -36,4 +36,9 @@ public class LmsCourseService {
 
         return course;
     }
+
+    public LmsCourse getCourse(long courseId) {
+        return courseRepository.findById(courseId)
+                .orElseThrow(() -> new NotFoundException("Course not found."));
+    }
 }
