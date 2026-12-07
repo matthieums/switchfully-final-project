@@ -5,8 +5,8 @@ import { Injectable } from '@angular/core';
 export class AuthService {
   private keycloak = new Keycloak({
     url: 'https://keycloak.switchfully.com',
-    realm: 'javafin-2026-09',
-    clientId: 'team5-frontend',
+    realm: 'endproject-team4',
+    clientId: 'lms-frontend',
   });
 
   init() {
@@ -16,12 +16,32 @@ export class AuthService {
       checkLoginIframe: false,
     });
   }
-  register() { return this.keycloak.register(); }
-  login()    { return this.keycloak.login(); }
-  logout()   { return this.keycloak.logout({ redirectUri: window.location.origin }); }
-  get isAuthenticated() { return !!this.keycloak.authenticated; }
-  get token() { return this.keycloak.token; }
+  register() {
+    return this.keycloak.register();
+  }
+  login() {
+    return this.keycloak.login();
+  }
+  logout() {
+    return this.keycloak.logout({ redirectUri: window.location.origin });
+  }
+  get isAuthenticated() {
+    return !!this.keycloak.authenticated;
+  }
+  get token() {
+    return this.keycloak.token;
+  }
   get username(): string | undefined {
     return this.keycloak.tokenParsed?.['preferred_username'];
+  }
+
+  async getValidToken(): Promise<string | undefined> {
+    if (!this.keycloak.authenticated) return undefined;
+    try {
+      await this.keycloak.updateToken(30); // refresh if it expires in < 30 s
+    } catch {
+      await this.keycloak.login(); // refresh token expired → log in again
+    }
+    return this.keycloak.token;
   }
 }
