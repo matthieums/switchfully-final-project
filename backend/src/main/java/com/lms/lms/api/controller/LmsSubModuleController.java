@@ -1,35 +1,66 @@
 package com.lms.lms.api.controller;
 
-import com.lms.lms.api.dto.LmsCreateSubModuleRequest;
-import com.lms.lms.api.dto.LmsSubModuleResponse;
-import com.lms.lms.service.LmsModuleService;
+import com.lms.lms.api.dto.ListOverviewLmsSubModulesResponse;
+import com.lms.lms.api.dto.UpdateLmsSubModuleRequest;
+import com.lms.lms.api.dto.UpdatedLmsSubModuleResponse;
+import com.lms.lms.service.LmsSubModuleService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
+import com.lms.lms.api.dto.LmsCreateSubModuleRequest;
+import com.lms.lms.api.dto.LmsSubModuleResponse;
+import com.lms.lms.service.LmsModuleService;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-
 public class LmsSubModuleController {
     public static final String RESOURCE_NAME = "submodules";
+
+    private final LmsSubModuleService lmsSubModuleService;
     private final LmsModuleService lmsModuleService;
 
-
-    public LmsSubModuleController(LmsModuleService lmsModuleService) {
+    public LmsSubModuleController(LmsSubModuleService lmsSubModuleService, LmsModuleService lmsModuleService) {
         this.lmsModuleService = lmsModuleService;
+        this.lmsSubModuleService = lmsSubModuleService;
     }
 
     @PreAuthorize("hasRole('COACH')")
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(
-            path = "modules/{moduleId}/" + RESOURCE_NAME,
+            path = "/modules/{moduleId}/" + RESOURCE_NAME,
             consumes = "application/json")
     public LmsSubModuleResponse createSubModule(
             @PathVariable long moduleId,
             @Valid
             @RequestBody LmsCreateSubModuleRequest lmsCreateSubModuleRequest) {
-
         return lmsModuleService.createSubModule(moduleId, lmsCreateSubModuleRequest);
 
     }
+
+
+
+
+    @PreAuthorize("hasRole('COACH')")
+    @ResponseStatus(HttpStatus.OK)
+    @PutMapping("/submodules/{subModuleId}")
+    public UpdatedLmsSubModuleResponse updateSubmodule(
+            @PathVariable long subModuleId,
+            @Valid @RequestBody UpdateLmsSubModuleRequest request
+    ){
+        return lmsSubModuleService.updateSubModule(subModuleId, request);
+    }
+
+    @PreAuthorize("hasRole('STUDENT')")
+    @ResponseStatus(HttpStatus.OK)
+    @GetMapping("/submodules/overview")
+    public ListOverviewLmsSubModulesResponse getOverviewLmsSubModules(){
+
+        return lmsSubModuleService.getOverviewLmsSubModules();
+
+    }
+
+
+
+
+
 }

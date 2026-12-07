@@ -9,7 +9,6 @@ import com.lms.lms.domain.LmsCourse;
 import com.lms.lms.domain.LmsUser;
 import com.lms.lms.repository.LmsClassRepository;
 import com.lms.lms.repository.LmsCourseRepository;
-import com.lms.lms.repository.UserRepository;
 import com.lms.lms.service.LmsCoachService;
 import io.restassured.http.ContentType;
 import org.assertj.core.api.Assertions;
@@ -29,7 +28,7 @@ import static io.restassured.RestAssured.given;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
-class ClassControllerTest {
+class ClassControllerTest extends IntegrationTestBase {
 
     @LocalServerPort
     private int port;
@@ -37,7 +36,7 @@ class ClassControllerTest {
     @MockitoBean(name = "jwtDecoderByIssuerUri")               // org.springframework.test.context.bean.override.mockito
     private JwtDecoder jwtDecoder;
 
-    @Value("${petinder.keycloak.client-id}")
+    @Value("${keycloak.admin.client-id}")
     private String clientId;
 
     @Autowired

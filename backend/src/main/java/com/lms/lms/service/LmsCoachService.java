@@ -1,6 +1,7 @@
 package com.lms.lms.service;
 
 import com.lms.lms.domain.LmsCoach;
+import com.lms.lms.domain.LmsUser;
 import com.lms.lms.exception.CoachNotFoundException;
 import com.lms.lms.repository.LmsCoachRepository;
 import org.springframework.stereotype.Service;
@@ -16,6 +17,12 @@ public class LmsCoachService {
     LmsCoach findById(Long id) {
         return lmsCoachRepository.findById(id)
                 .orElseThrow(CoachNotFoundException::new);
+    }
+
+    public void ensureCoach(LmsUser user) {
+        if (!lmsCoachRepository.existsById(user.getId())) {
+            lmsCoachRepository.save(new LmsCoach.CoachBuilder().withUser(user).build());
+        }
     }
 
     public void addCoach(LmsCoach coach) {

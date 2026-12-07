@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.http.MediaType;
 
 @RestController
+@CrossOrigin(origins = "http://localhost:4200")
 @RequestMapping("/" + ClassController.RESOURCE_NAME)
 public class ClassController {
     public static final String RESOURCE_NAME = "class";

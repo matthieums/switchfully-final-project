@@ -5,5 +5,6 @@ public record StudentResponse(
     String firstname,
     String lastname,
     String displayName,
-    String email
+    String email,
+    String lmsClassName
 ) {}

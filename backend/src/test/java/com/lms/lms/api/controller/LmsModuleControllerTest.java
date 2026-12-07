@@ -26,12 +26,12 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
-class LmsModuleControllerTest {
+class LmsModuleControllerTest extends IntegrationTestBase {
     @LocalServerPort
     private int port;
     @MockitoBean(name = "jwtDecoderByIssuerUri")
     private JwtDecoder jwtDecoder;
-    @Value("${petinder.keycloak.client-id}")
+    @Value("${keycloak.admin.client-id}")
     private String clientId;
     @Autowired
     private LmsModuleRepository moduleRepository;

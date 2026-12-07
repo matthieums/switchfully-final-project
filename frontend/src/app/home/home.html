@@ -1,0 +1,14 @@
+<div>
+  <p class="lead text-muted mt-3">
+    Follow courses, join classes and track your learning, all in one place.
+  </p>
+  @if (!auth.isAuthenticated) {
+    <div class="mt-4">
+      <button class="btn btn-primary btn-lg" (click)="auth.register()">Get started</button>
+      <p class="mt-3 text-muted">
+        Already registered?
+        <a href="#" (click)="auth.login(); $event.preventDefault()">Log in here</a>
+      </p>
+    </div>
+  }
+</div>
