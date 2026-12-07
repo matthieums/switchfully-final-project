@@ -1,5 +1,11 @@
 import { Component, signal, inject } from '@angular/core';
-import { required, form, FormField, FormRoot } from '@angular/forms/signals';
+import {
+  required,
+  form,
+  FormField,
+  FormRoot,
+  FieldTree, TreeValidationResult,
+} from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
 import { CourseService, CourseCreateRequest } from '../service/courseService';
 import { Router, RouterLink } from '@angular/router';
@@ -24,9 +30,15 @@ export class CreateCourse {
     },
     {
       submission: {
-        action: async () => {
-          const created = await firstValueFrom(this.courseService.create(this.newCourse()));
+        action: async (f: FieldTree<CourseCreateRequest>): Promise<TreeValidationResult> => {
+          let created;
+          try {
+            created = await firstValueFrom(this.courseService.create(f().value()));
+          } catch (err) {
+            return { kind: 'serverError', message: 'The form could not be submitted.' };
+          }
           await this.router.navigate(['/courses', created.id]);
+          return undefined;
         },
       },
     },
