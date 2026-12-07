@@ -38,8 +38,6 @@ public class LmsSubModuleController {
     }
 
 
-
-
     @PreAuthorize("hasRole('COACH')")
     @ResponseStatus(HttpStatus.OK)
     @PutMapping("/submodules/{subModuleId}")
