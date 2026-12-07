@@ -33,7 +33,7 @@
       <ul class="navbar-nav ms-lg-auto">
       @if (auth.isAuthenticated) {
         <li class="nav-item navbar-text me-lg-3">
-          Logged in as {{ username }}
+          Logged in as {{ auth.isCoach ? 'Coach' : 'Student' }} {{ username }}
         </li>
         <li class="nav-item">
           <button class="btn btn-outline-secondary" (click)="auth.logout()">Log out</button>
