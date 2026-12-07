@@ -1,4 +1,4 @@
-import { inject, Service } from '@angular/core';
+import { inject, Service, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
 export interface UserInfo {
@@ -10,7 +10,9 @@ export interface UserInfo {
   lmsClassName: string;
 }
 
-@Service()
+@Injectable({
+  providedIn: 'root',
+})
 export class UserService {
   private http = inject(HttpClient);
 
