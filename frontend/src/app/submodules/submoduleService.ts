@@ -17,7 +17,7 @@ export class SubmoduleService {
 
 
   getSubmoduleOverviews() {
-    return this.http.get<ListSubmoduleOverview[]>(`${this.baseUrl}/overview`);
+    return this.http.get<ListSubmoduleOverview>(`${this.baseUrl}/overview`);
   }
 
 
