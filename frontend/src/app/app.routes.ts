@@ -3,6 +3,7 @@ import { Home } from './home/home';
 import {CreateClass} from './create-class/create-class';
 import {CreateCourse} from './create-course/create-course';
 import { CourseDetail } from './course-detail/course-detail';
+import { Profile } from './profile/profile';
 
 export const routes: Routes = [
   {
@@ -14,6 +15,11 @@ export const routes: Routes = [
     path: 'create-class',
     component: CreateClass,
     title: 'Create a new class',
+  },
+  {
+    path: 'me',
+    component: Profile,
+    title: 'Your profile',
   },
   {
     path: 'create-course',
