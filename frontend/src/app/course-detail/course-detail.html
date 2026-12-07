@@ -1,0 +1,11 @@
+@if (course.isLoading()) {
+  <p>Loading…</p>
+} @else if (course.error()) {
+  <div class="alert alert-danger">Could not load this course.</div>
+} @else if (course.value(); as c) {
+  <h1>{{ c.name }}</h1>
+
+  <a class="btn btn-primary" [routerLink]="['/courses', c.id, 'modules', 'new']">
+    Create module
+  </a>
+}
