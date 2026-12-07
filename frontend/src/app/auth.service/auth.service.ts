@@ -34,6 +34,9 @@ export class AuthService {
   get username(): string | undefined {
     return this.keycloak.tokenParsed?.['preferred_username'];
   }
+  get isCoach(): boolean {
+    return this.keycloak.hasRealmRole('ROLE_COACH');
+  }
 
   async getValidToken(): Promise<string | undefined> {
     if (!this.keycloak.authenticated) return undefined;
