@@ -17,7 +17,9 @@ export class AuthService {
     });
   }
   register() {
-    return this.keycloak.register();
+    return this.keycloak.register({
+      redirectUri: window.location.origin + '/me'
+    });
   }
   login() {
     return this.keycloak.login();
