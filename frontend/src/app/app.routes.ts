@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { Home } from './home/home';
 import {CreateClass} from './create-class/create-class';
+import {CreateCourse} from './create-course/create-course';
 
 export const routes: Routes = [
   {
@@ -12,5 +13,10 @@ export const routes: Routes = [
     path: 'create-class',
     component: CreateClass,
     title: 'Create a new class',
-  }
+  },
+  {
+    path: 'create-course',
+    component: CreateCourse,
+    title: 'Create a new course',
+  },
 ];

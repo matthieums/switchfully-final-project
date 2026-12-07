@@ -1,1 +1,13 @@
-<p>create-course works!</p>
+<div>
+  <form [formRoot]="courseForm">
+    <input class="form-control" type="text" [formField]="courseForm.name"
+           [class.is-invalid]="courseForm.name().touched() && courseForm.name().invalid()">
+
+    @if (courseForm.name().touched()) {
+      @for (error of courseForm.name().errors(); track error) {
+        <div class="invalid-feedback d-block">{{ error.message }}</div>
+      }
+    }
+    <button class="btn btn-primary mt-2" type="submit">Create course</button>
+  </form>
+</div>
