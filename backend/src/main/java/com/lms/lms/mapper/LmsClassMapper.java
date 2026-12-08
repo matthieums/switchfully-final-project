@@ -20,12 +20,14 @@ public class LmsClassMapper {
     }
 
     public static ClassOverviewResponse toOverviewResponse(
-            LmsClass LmsClass,
+            LmsClass lmsClass,
             List<LmsStudent> students,
             List<LmsCoach> coaches
     ) {
         return new ClassOverviewResponse(
-                LmsClassMapper.toResponse(LmsClass),
+                lmsClass.getId(),
+                lmsClass.getName(),
+                lmsClass.getCourse() == null ? null : lmsClass.getCourse().getId(),
                 StudentMapper.mapToStudentResponse(students),
                 LmsCoachMapper.toDto(coaches)
         );

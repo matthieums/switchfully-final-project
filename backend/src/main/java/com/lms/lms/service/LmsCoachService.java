@@ -1,10 +1,14 @@
 package com.lms.lms.service;
 
+import com.lms.lms.api.dto.LmsCoachResponse;
 import com.lms.lms.domain.LmsCoach;
 import com.lms.lms.domain.LmsUser;
 import com.lms.lms.exception.CoachNotFoundException;
+import com.lms.lms.mapper.LmsCoachMapper;
 import com.lms.lms.repository.LmsCoachRepository;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public class LmsCoachService {
@@ -27,5 +31,9 @@ public class LmsCoachService {
 
     public void addCoach(LmsCoach coach) {
         lmsCoachRepository.save(coach);
+    }
+
+    public List<LmsCoach> getCoachesFromClass(Long classId) {
+        return lmsCoachRepository.findByLmsClasses_Id(classId);
     }
 }

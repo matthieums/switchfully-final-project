@@ -21,23 +21,29 @@ class LmsClassMapperTest {
 
     @Test
     void shouldMapClassToDto() {
+        // Arrange
         LmsCourse course = new LmsCourse();
         LmsClass lmsClass = new LmsClass("Java", course);
         lmsClass.addCoach(coach);
 
+        // Act
         ClassResponse response = LmsClassMapper.toResponse(lmsClass);
 
+        // Assert
         assertThat(response.getName()).isEqualTo("Java");
         assertThat(response.getCourseId()).isEqualTo(course.getId());
     }
 
     @Test
     void shouldReturnNullCourseIdWhenClassHasNoCourse() {
+        // Arrange
         LmsClass lmsClass = new LmsClass("Java", null);
         lmsClass.addCoach(coach);
 
+        // Act
         ClassResponse response = LmsClassMapper.toResponse(lmsClass);
 
+        // Assert
         assertThat(response.getName()).isEqualTo("Java");
         assertThat(response.getCourseId()).isNull();
     }
@@ -63,8 +69,8 @@ class LmsClassMapperTest {
         ClassOverviewResponse response =
                 LmsClassMapper.toOverviewResponse(lmsClass, List.of(), List.of());
 
-        assertThat(response.classDetails().getName()).isEqualTo("Java");
-        assertThat(response.classDetails().getCourseId()).isNull();
+        assertThat(response.name()).isEqualTo("Java");
+        assertThat(response.courseId()).isNull();
     }
 
     @Test
@@ -112,6 +118,6 @@ class LmsClassMapperTest {
         ClassOverviewResponse response =
                 LmsClassMapper.toOverviewResponse(lmsClass, List.of(), List.of());
 
-        assertThat(response.classDetails().getCourseId()).isEqualTo(course.getId());
+        assertThat(response.courseId()).isEqualTo(course.getId());
     }
 }
