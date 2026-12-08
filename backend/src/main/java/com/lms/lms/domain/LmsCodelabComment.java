@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import org.hibernate.annotations.ColumnDefault;
 
+import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 
 @Entity
@@ -25,7 +26,7 @@ public class LmsCodelabComment {
     private LmsCodelab codelab;
 
     @NotNull
-    @Column(name = "comment", nullable = false, length = Integer.MAX_VALUE)
+    @Column(name = "comment", nullable = false)
     private String comment;
 
     @NotNull
@@ -34,6 +35,13 @@ public class LmsCodelabComment {
     private OffsetDateTime createdAt;
 
     public LmsCodelabComment() {
+    }
+
+    public LmsCodelabComment(LmsStudent student, LmsCodelab codelab, String comment) {
+        this.student = student;
+        this.codelab = codelab;
+        this.comment = comment;
+        this.createdAt = OffsetDateTime.now();
     }
 
     public Long getId() {
@@ -75,5 +83,4 @@ public class LmsCodelabComment {
     public void setCreatedAt(OffsetDateTime createdAt) {
         this.createdAt = createdAt;
     }
-
 }
