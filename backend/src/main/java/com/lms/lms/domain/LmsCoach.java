@@ -2,6 +2,9 @@ package com.lms.lms.domain;
 
 import jakarta.persistence.*;
 
+import java.util.HashSet;
+import java.util.Set;
+
 @Entity
 @Table(name = "lms_coaches", schema = "lms")
 public class LmsCoach {
@@ -13,6 +16,9 @@ public class LmsCoach {
     @OneToOne(fetch = FetchType.EAGER, optional = false, cascade = CascadeType.PERSIST)
     @JoinColumn(name = "user_id", nullable = false)
     private LmsUser lmsUsers;
+
+    @ManyToMany(mappedBy = "coaches")
+    private Set<LmsClass> lmsClasses = new HashSet<>();
 
     public LmsCoach(CoachBuilder builder) {
         this.id = builder.id;
