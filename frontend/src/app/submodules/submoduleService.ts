@@ -7,6 +7,7 @@ import {
   UpdateSubmoduleRequest,
   UpdateSubmoduleResponse,
 } from './submodule.model';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -19,8 +20,8 @@ export class SubmoduleService {
   private baseUrl = 'http://localhost:8080';
 
 
-  getSubmoduleOverviews() {
-    return this.http.get<ListSubmoduleOverview>(`${this.baseUrl}/submodules/overview`);
+  getSubmoduleOverviews(moduleId: number): Observable<ListSubmoduleOverview> {
+    return this.http.get<ListSubmoduleOverview>(`${this.baseUrl}/modules/${moduleId}/submodules`);
   }
 
   createSubmodule(moduleId: number, request: CreateSubmoduleRequest) {

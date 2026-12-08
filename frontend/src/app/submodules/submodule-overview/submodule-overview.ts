@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { SubmoduleService } from '../submoduleService'
 
@@ -12,8 +12,11 @@ import { SubmoduleService } from '../submoduleService'
 export class SubmoduleOverview {
   private submoduleService = inject(SubmoduleService);
 
-  submodulesResource = rxResource({
-    stream: () => this.submoduleService.getSubmoduleOverviews()
-    });
+  moduleId = input.required<number>();
 
+  submodulesResource = rxResource({
+    params: () => this.moduleId(),
+    stream: ({ params }) =>
+      this.submoduleService.getSubmoduleOverviews(params)
+   });
 }
