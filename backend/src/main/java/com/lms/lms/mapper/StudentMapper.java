@@ -4,9 +4,11 @@ import com.lms.lms.api.dto.StudentResponse;
 import com.lms.lms.domain.LmsStudent;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+
 @Component
 public class StudentMapper {
-    public StudentResponse mapToStudentResponse(LmsStudent student){
+    public static StudentResponse mapToStudentResponse(LmsStudent student) {
         return new StudentResponse(
                 student.getId(),
                 student.getLmsUser().getFirstname(),
@@ -16,5 +18,10 @@ public class StudentMapper {
                 student.getLmsClass() == null ? null :
                         student.getLmsClass().getName()
         );
+    }
+    public static List<StudentResponse> mapToStudentResponse(List<LmsStudent> students){
+        return students.stream()
+                .map(StudentMapper::mapToStudentResponse)
+                .toList();
     }
 }

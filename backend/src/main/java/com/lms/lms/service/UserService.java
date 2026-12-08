@@ -74,4 +74,8 @@ public class UserService {
         return auth.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals(role));
     }
+
+    public boolean currentUserIsCoach() {
+        return hasRole(currentAuthentication(), "ROLE_COACH");
+    }
 }

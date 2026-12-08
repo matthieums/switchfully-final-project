@@ -1,17 +1,21 @@
 package com.lms.lms.service;
 
 import com.lms.lms.api.dto.LmsStudentUpdateRequest;
+import com.lms.lms.api.dto.StudentResponse;
 import com.lms.lms.domain.LmsClass;
 import com.lms.lms.domain.LmsStudent;
 import com.lms.lms.domain.LmsUser;
 import com.lms.lms.exception.ConflictException;
 import com.lms.lms.exception.NotFoundException;
 import com.lms.lms.exception.UserNotFoundException;
+import com.lms.lms.mapper.StudentMapper;
 import com.lms.lms.repository.LmsClassRepository;
 import com.lms.lms.repository.LmsStudentRepository;
 import com.lms.lms.repository.LmsUserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 @Transactional
@@ -61,4 +65,9 @@ public class StudentService {
 
         return student;
     }
+
+    public List<LmsStudent> getStudentsFromClass(Long id) {
+        return lmsStudentRepository.findLmsStudentsByLmsClassId(id);
+    }
+
 }
