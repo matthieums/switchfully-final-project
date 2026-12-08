@@ -7,6 +7,7 @@ import com.lms.lms.domain.LmsModule;
 import com.lms.lms.domain.LmsSubModule;
 import com.lms.lms.exception.ModuleNotFoundException;
 import com.lms.lms.mapper.LmsSubModuleMapper;
+import com.lms.lms.repository.LmsModuleRepository;
 import com.lms.lms.repository.LmsSubModuleRepository;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Service;
@@ -17,11 +18,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class LmsSubModuleService {
 
     private final LmsSubModuleRepository lmsSubModuleRepository;
-    private final LmsModuleService lmsModuleService;
+    private final LmsModuleRepository lmsModuleRepository;
 
-    public LmsSubModuleService(LmsSubModuleRepository lmsSubModuleRepository, LmsModuleService lmsModuleService) {
+    public LmsSubModuleService(LmsSubModuleRepository lmsSubModuleRepository, LmsModuleRepository lmsModuleRepository) {
         this.lmsSubModuleRepository = lmsSubModuleRepository;
-        this.lmsModuleService = lmsModuleService;
+
+        this.lmsModuleRepository = lmsModuleRepository;
     }
 
     public void save(LmsSubModule subModule){
@@ -42,8 +44,9 @@ public class LmsSubModuleService {
     @Transactional
     public ListOverviewLmsSubModulesResponse getOverviewLmsSubModules(long moduleId) {
 
-        LmsModule LmsModule = lmsModuleService.findModuleById(moduleId);
+        LmsModule module = lmsModuleRepository.findById(moduleId)
+                .orElseThrow(ModuleNotFoundException::new);
 
-        return LmsSubModuleMapper.toListOverviewResponse(LmsModule.getSubModules().stream().toList());
+        return LmsSubModuleMapper.toListOverviewResponse(module.getSubModules().stream().toList());
     }
 }
