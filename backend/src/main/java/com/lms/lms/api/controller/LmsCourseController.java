@@ -27,21 +27,22 @@ public class LmsCourseController {
     @PreAuthorize("hasRole('COACH')")
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public LmsCourseCreatedResponse createCourse(@Valid @RequestBody LmsCourseCreateRequest request){
+    public LmsCourseCreatedResponse createCourse(@Valid @RequestBody LmsCourseCreateRequest request) {
         return lmsCourseMapper.toResponse(lmsCourseService.createCourse(request));
     }
 
     @PreAuthorize("hasRole('COACH')")
-    @PutMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PutMapping(path = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.OK)
-    public LmsCourseCreatedResponse updateCourse(@Valid @RequestBody LmsCourseUpdateRequest request){
-        return lmsCourseMapper.toResponse(lmsCourseService.updateCourse(request));
+    public LmsCourseCreatedResponse updateCourse(@PathVariable Long id,
+                                                 @Valid @RequestBody LmsCourseUpdateRequest request) {
+        return lmsCourseMapper.toResponse(lmsCourseService.updateCourse(id, request));
     }
 
     @PreAuthorize("hasRole('STUDENT')")
     @GetMapping(path = "/me", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.OK)
-    public LmsCourseIncludeModulesResponse getCourseForStudent(){
+    public LmsCourseIncludeModulesResponse getCourseForStudent() {
         return lmsCourseMapper.toResponseIncludeModules(lmsCourseService.getCourseForStudent());
     }
 }

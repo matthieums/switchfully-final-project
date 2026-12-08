@@ -208,7 +208,7 @@ class LmsCourseControllerTest extends IntegrationTestBase {
                 .as(LmsCourseCreatedResponse.class);
 
         LmsCourseUpdateRequest updateRequest =
-                new LmsCourseUpdateRequest(created.id(), "Advanced Java Course");
+                new LmsCourseUpdateRequest("Advanced Java Course");
 
         LmsCourseCreatedResponse response = given()
                 .auth().oauth2(token)
@@ -216,7 +216,7 @@ class LmsCourseControllerTest extends IntegrationTestBase {
                 .contentType(ContentType.JSON)
                 .body(updateRequest)
                 .when()
-                .put("/courses")
+                .put("/courses/{id}", created.id())
                 .then()
                 .statusCode(200)
                 .extract()
@@ -235,7 +235,7 @@ class LmsCourseControllerTest extends IntegrationTestBase {
     void givenNonExistingCourse_whenUpdateCourse_shouldGet404() {
         String token = getTokenForRoleCoach();
         LmsCourseUpdateRequest request =
-                new LmsCourseUpdateRequest(Long.MAX_VALUE, "Advanced Java Course");
+                new LmsCourseUpdateRequest("Advanced Java Course");
 
         given()
                 .auth().oauth2(token)
@@ -243,7 +243,7 @@ class LmsCourseControllerTest extends IntegrationTestBase {
                 .contentType(ContentType.JSON)
                 .body(request)
                 .when()
-                .put("/courses")
+                .put("/courses/{id}", Long.MAX_VALUE)
                 .then()
                 .statusCode(404);
     }
@@ -265,7 +265,7 @@ class LmsCourseControllerTest extends IntegrationTestBase {
                 .as(LmsCourseCreatedResponse.class);
 
         LmsCourseUpdateRequest updateRequest =
-                new LmsCourseUpdateRequest(created.id(), "Advanced Java Course");
+                new LmsCourseUpdateRequest("Advanced Java Course");
 
         String tokenStudent = getTokenForRoleStudent();
 
@@ -275,11 +275,9 @@ class LmsCourseControllerTest extends IntegrationTestBase {
                 .contentType(ContentType.JSON)
                 .body(updateRequest)
                 .when()
-                .put("/courses")
+                .put("/courses/{id}", created.id())
                 .then()
                 .statusCode(403);
     }
-
-
 }
 

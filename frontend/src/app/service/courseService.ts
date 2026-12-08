@@ -6,7 +6,12 @@ export interface CourseCreateRequest {
   name: string;
 }
 
-export interface CourseCreatedResponse {
+export interface CourseResponse {
+  id: number;
+  name: string;
+}
+
+export interface CourseUpdateRequest {
   id: number;
   name: string;
 }
@@ -15,11 +20,15 @@ export interface CourseCreatedResponse {
 export class CourseService {
   private http = inject(HttpClient);
 
-  create(request: CourseCreateRequest): Observable<CourseCreatedResponse> {
-    return this.http.post<CourseCreatedResponse>('http://localhost:8080/courses', request);
+  create(request: CourseCreateRequest): Observable<CourseResponse> {
+    return this.http.post<CourseResponse>('http://localhost:8080/courses', request);
   }
 
-  getById(id: number): Observable<CourseCreatedResponse> {
-    return this.http.get<CourseCreatedResponse>(`http://localhost:8080/courses/${id}`);
+  getById(id: number): Observable<CourseResponse> {
+    return this.http.get<CourseResponse>(`http://localhost:8080/courses/${id}`);
+  }
+
+  update(request: CourseUpdateRequest): Observable<CourseResponse> {
+    return this.http.put<CourseResponse>(`http://localhost:8080/courses/${id}/edit`, request);
   }
 }

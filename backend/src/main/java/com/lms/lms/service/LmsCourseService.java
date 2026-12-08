@@ -35,8 +35,8 @@ public class LmsCourseService {
         return courseRepository.save(course);
     }
 
-    public LmsCourse updateCourse(LmsCourseUpdateRequest request) {
-        LmsCourse course = courseRepository.findById(request.id())
+    public LmsCourse updateCourse(Long id, LmsCourseUpdateRequest request) {
+        LmsCourse course = courseRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Course not found."));
 
         course.setName(request.name());
