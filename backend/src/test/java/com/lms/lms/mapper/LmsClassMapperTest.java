@@ -1,14 +1,13 @@
 package com.lms.lms.mapper;
 
-import com.lms.lms.api.dto.ClassCreatedResponse;
-import com.lms.lms.domain.LmsClass;
-import com.lms.lms.domain.LmsCoach;
-import com.lms.lms.domain.LmsCourse;
-import com.lms.lms.domain.LmsUser;
+import com.lms.lms.api.dto.ClassOverviewResponse;
+import com.lms.lms.api.dto.ClassResponse;
+import com.lms.lms.api.dto.StudentResponse;
+import com.lms.lms.domain.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.UUID;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -28,7 +27,7 @@ class LmsClassMapperTest {
         lmsClass.addCoach(coach);
 
         // Act
-        ClassCreatedResponse response = LmsClassMapper.toResponse(lmsClass);
+        ClassResponse response = LmsClassMapper.toResponse(lmsClass);
 
         // Assert
         assertThat(response.getName()).isEqualTo("Java");
@@ -42,10 +41,83 @@ class LmsClassMapperTest {
         lmsClass.addCoach(coach);
 
         // Act
-        ClassCreatedResponse response = LmsClassMapper.toResponse(lmsClass);
+        ClassResponse response = LmsClassMapper.toResponse(lmsClass);
 
         // Assert
         assertThat(response.getName()).isEqualTo("Java");
         assertThat(response.getCourseId()).isNull();
+    }
+
+    private LmsStudent student(Long id, String first, String last, String email) {
+        LmsStudent s = new LmsStudent(new LmsUser("kc-" + id, first, last, first, email));
+        s.setId(id);
+        return s;
+    }
+
+    private LmsCoach coachWithId(Long id) {
+        LmsUser user = new LmsUser("kc-coach-" + id, "Co", "Ach", "coach", "coach" + id + "@lms.com");
+        user.setId(id);
+        LmsCoach c = new LmsCoach.CoachBuilder().withUser(user).build();
+        c.setId(id);
+        return c;
+    }
+
+    @Test
+    void overview_containsTheClassFields() {
+        LmsClass lmsClass = new LmsClass("Java", null);
+
+        ClassOverviewResponse response =
+                LmsClassMapper.toOverviewResponse(lmsClass, List.of(), List.of());
+
+        assertThat(response.name()).isEqualTo("Java");
+        assertThat(response.courseId()).isNull();
+    }
+
+    @Test
+    void overview_mapsAllStudents() {
+        LmsClass lmsClass = new LmsClass("Java", null);
+        List<LmsStudent> students = List.of(
+                student(1L, "Ann", "Lee", "ann@lms.com"),
+                student(2L, "Bob", "Ray", "bob@lms.com"));
+
+        ClassOverviewResponse response =
+                LmsClassMapper.toOverviewResponse(lmsClass, students, List.of());
+
+        assertThat(response.students()).hasSize(2);
+        assertThat(response.students())
+                .extracting(StudentResponse::email)
+                .containsExactly("ann@lms.com", "bob@lms.com");
+    }
+
+    @Test
+    void overview_mapsAllCoaches() {
+        LmsClass lmsClass = new LmsClass("Java", null);
+
+        ClassOverviewResponse response = LmsClassMapper.toOverviewResponse(
+                lmsClass, List.of(), List.of(coachWithId(10L), coachWithId(11L)));
+
+        assertThat(response.coaches()).hasSize(2);
+    }
+
+    @Test
+    void overview_withNoMembersHasEmptyListsNotNull() {
+        LmsClass lmsClass = new LmsClass("Java", null);
+
+        ClassOverviewResponse response =
+                LmsClassMapper.toOverviewResponse(lmsClass, List.of(), List.of());
+
+        assertThat(response.students()).isNotNull().isEmpty();
+        assertThat(response.coaches()).isNotNull().isEmpty();
+    }
+
+    @Test
+    void overview_keepsCourseIdFromTheClass() {
+        LmsCourse course = new LmsCourse();
+        LmsClass lmsClass = new LmsClass("Java", course);
+
+        ClassOverviewResponse response =
+                LmsClassMapper.toOverviewResponse(lmsClass, List.of(), List.of());
+
+        assertThat(response.courseId()).isEqualTo(course.getId());
     }
 }
