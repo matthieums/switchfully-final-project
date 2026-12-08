@@ -2,14 +2,13 @@ import { Component, signal, inject } from '@angular/core';
 import {
   required,
   form,
+  validate,
   FormField,
   FormRoot,
-  FieldTree, TreeValidationResult,
 } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
 import { CourseService, CourseCreateRequest } from '../service/courseService';
 import { Router, RouterLink } from '@angular/router';
-
 
 @Component({
   imports: [FormField, FormRoot],
@@ -20,25 +19,28 @@ import { Router, RouterLink } from '@angular/router';
 export class CreateCourse {
   private courseService = inject(CourseService);
   private router = inject(Router);
-  private title = 'Create a course';
   protected readonly newCourse = signal<CourseCreateRequest>({ name: '' });
 
   courseForm = form(
     this.newCourse,
     (request) => {
       required(request.name, { message: 'You must enter a valid name.' });
+      validate(request.name, ({ value }) =>
+        value().trim().length === 0 && value().length > 0
+          ? { kind: 'blank', message: 'The name cannot be only spaces.' }
+          : undefined,
+      );
     },
     {
       submission: {
-        action: async (f: FieldTree<CourseCreateRequest>): Promise<TreeValidationResult> => {
-          let created;
+        action: async (f) => {
           try {
-            created = await firstValueFrom(this.courseService.create(f().value()));
-          } catch (err) {
+            const created = await firstValueFrom(this.courseService.create(f().value()));
+            await this.router.navigate(['/courses', created.id]);
+            return undefined;
+          } catch {
             return { kind: 'serverError', message: 'The form could not be submitted.' };
           }
-          await this.router.navigate(['/courses', created.id]);
-          return undefined;
         },
       },
     },

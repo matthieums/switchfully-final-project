@@ -1,5 +1,6 @@
 <form [formRoot]="courseForm">
-  <input class="form-control" type="text" [formField]="courseForm.name"
+  <label for="course-name" class="form-label">Course name</label>
+  <input id="course-name" class="form-control" type="text" [formField]="courseForm.name"
          [class.is-invalid]="courseForm.name().touched() && courseForm.name().invalid()">
 
   @if (courseForm.name().touched()) {
