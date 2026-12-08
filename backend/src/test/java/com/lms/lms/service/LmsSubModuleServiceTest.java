@@ -19,9 +19,11 @@ class LmsSubModuleServiceTest {
 
     private LmsSubModuleService lmsSubModuleService;
 
+    private LmsModuleService lmsModuleService;
+
     @BeforeEach
     void setUp() {
-        lmsSubModuleService = new LmsSubModuleService(lmsSubModuleRepository);
+        lmsSubModuleService = new LmsSubModuleService(lmsSubModuleRepository, lmsModuleService);
     }
 
     @Test

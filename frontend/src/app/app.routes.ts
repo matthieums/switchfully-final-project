@@ -4,6 +4,7 @@ import {CreateClass} from './create-class/create-class';
 import { Profile } from './profile/profile';
 import { SubmoduleOverview } from './submodules/submodule-overview/submodule-overview';
 
+
 export const routes: Routes = [
   {
     path: '',
@@ -24,7 +25,7 @@ export const routes: Routes = [
   {
     path: 'submodules/overview',
     component: SubmoduleOverview,
-    title: 'Sub-module overview'
-  }
+    title: 'Sub-module overview',
+  },
 
 ];

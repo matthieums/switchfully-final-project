@@ -50,10 +50,12 @@ public class LmsSubModuleController {
 
     @PreAuthorize("hasRole('STUDENT')")
     @ResponseStatus(HttpStatus.OK)
-    @GetMapping("/submodules/overview")
-    public ListOverviewLmsSubModulesResponse getOverviewLmsSubModules(){
+    @GetMapping("/modules/{moduleId}/submodules")
+    public ListOverviewLmsSubModulesResponse getOverviewLmsSubModules(
+            @PathVariable long moduleId
+    ){
 
-        return lmsSubModuleService.getOverviewLmsSubModules();
+        return lmsSubModuleService.getOverviewLmsSubModules(moduleId);
 
     }
 
