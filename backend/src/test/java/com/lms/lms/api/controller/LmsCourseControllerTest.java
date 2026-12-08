@@ -1,10 +1,8 @@
 package com.lms.lms.api.controller;
 
-import com.lms.lms.api.dto.LmsCourseCreateRequest;
-import com.lms.lms.api.dto.LmsCourseCreatedResponse;
-import com.lms.lms.api.dto.LmsCourseUpdateRequest;
-import com.lms.lms.domain.LmsCourse;
-import com.lms.lms.repository.LmsCourseRepository;
+import com.lms.lms.api.dto.*;
+import com.lms.lms.domain.*;
+import com.lms.lms.repository.*;
 import io.restassured.http.ContentType;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -15,6 +13,8 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.transaction.support.TransactionTemplate;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.UUID;
 
@@ -35,6 +35,16 @@ class LmsCourseControllerTest extends IntegrationTestBase {
 
     @Autowired
     private LmsCourseRepository courseRepository;
+    @Autowired
+    private LmsModuleRepository moduleRepository;
+    @Autowired
+    private LmsClassRepository classRepository;
+    @Autowired
+    private LmsUserRepository userRepository;
+    @Autowired
+    private LmsStudentRepository studentRepository;
+    @Autowired
+    private TransactionTemplate transactionTemplate;
 
     private final String keycloakId = UUID.randomUUID().toString();
 
@@ -52,8 +62,64 @@ class LmsCourseControllerTest extends IntegrationTestBase {
                 jwtDecoder,
                 clientId,
                 keycloakId,
-                "coach@lms.com",
+                "student@lms.com",
                 "ROLE_STUDENT");
+    }
+
+    private LmsCourse saveCourseWithModules(String name, String... moduleNames) {
+        return transactionTemplate.execute(status -> {
+            LmsCourse course = new LmsCourse(name);
+            for (String moduleName : moduleNames) {
+                LmsModule module = new LmsModule(moduleName);
+                course.addModule(moduleRepository.save(module));
+            }
+            return courseRepository.save(course);
+        });
+    }
+
+    private LmsClass saveClass(String name, LmsCourse course) {
+        return classRepository.save(new LmsClass(name, course));
+    }
+
+    private LmsUser createStudentUser() {
+        return new LmsUser(
+                keycloakId,
+                "student",
+                "lastname",
+                "stu",
+                "stu@student");
+    }
+
+    private LmsStudent saveStudent(LmsClass lmsClass) {
+        LmsUser user = createStudentUser();
+        return studentRepository.save(new LmsStudent(user, lmsClass));
+    }
+
+    @Test
+    void givenStudentWithAssignedClass_whenGettingCourseForStudent_getCorrectCourse() {
+        LmsCourse course1 = saveCourseWithModules("course1", "module1-1", "module1-2", "module1-3");
+        LmsCourse course2 = saveCourseWithModules("course2", "module2-1", "module2-2", "module2-3");
+        LmsCourse course3 = saveCourseWithModules("course3", "module3-1", "module3-2", "module3-3");
+        LmsClass class1 = saveClass("Class1", course1);
+        LmsClass class2 = saveClass("Class2", course2);
+        LmsClass class3 = saveClass("Class1", course3);
+        LmsStudent student = saveStudent(class2);
+        //student.setLmsClass(class2);
+
+        LmsCourseIncludeModulesResponse response = given()
+                .auth().oauth2(getTokenForRoleStudent())
+                .port(port)
+                .when()
+                .get("/courses/me")
+                .then()
+                .statusCode(200)
+                .extract()
+                .as(LmsCourseIncludeModulesResponse.class);
+
+        assertThat(response.name()).isEqualTo("Class2");
+        assertThat(response.modules()).hasSize(2)
+                .extracting(LmsModuleResponse::getName)
+                .contains("Module 1", "Module 2");
     }
 
     @Test

@@ -35,4 +35,10 @@ public class LmsModuleMapper {
     public LmsModule toEntity(LmsModuleCreateRequest request) {
         return new LmsModule(request.name());
     }
+
+    public List<LmsModuleResponse> moduleListToResponse(Set<LmsModule> modules) {
+        return modules.stream()
+                .map(this::toResponse)
+                .toList();
+    }
 }

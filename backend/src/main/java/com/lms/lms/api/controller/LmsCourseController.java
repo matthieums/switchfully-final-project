@@ -2,6 +2,7 @@ package com.lms.lms.api.controller;
 
 import com.lms.lms.api.dto.LmsCourseCreatedResponse;
 import com.lms.lms.api.dto.LmsCourseCreateRequest;
+import com.lms.lms.api.dto.LmsCourseIncludeModulesResponse;
 import com.lms.lms.api.dto.LmsCourseUpdateRequest;
 import com.lms.lms.mapper.LmsCourseMapper;
 import com.lms.lms.service.LmsCourseService;
@@ -38,9 +39,9 @@ public class LmsCourseController {
     }
 
     @PreAuthorize("hasRole('STUDENT')")
-    @GetMapping(path = "/{courseId}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(path = "/me", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.OK)
-    public LmsCourseCreatedResponse getCourse(@PathVariable long courseId){
-        return lmsCourseMapper.toResponse(lmsCourseService.getCourse(courseId));
+    public LmsCourseIncludeModulesResponse getCourseForStudent(){
+        return lmsCourseMapper.toResponseIncludeModules(lmsCourseService.getCourseForStudent());
     }
 }
