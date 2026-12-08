@@ -7,7 +7,7 @@ import {
   FormRoot,
 } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
-import { CourseService, CourseCreateRequest } from '../service/courseService';
+import { CourseService, CourseRequest } from '../service/courseService';
 import { Router, RouterLink } from '@angular/router';
 
 @Component({
@@ -19,7 +19,7 @@ import { Router, RouterLink } from '@angular/router';
 export class CreateCourse {
   private courseService = inject(CourseService);
   private router = inject(Router);
-  protected readonly newCourse = signal<CourseCreateRequest>({ name: '' });
+  protected readonly newCourse = signal<CourseRequest>({ name: '' });
 
   courseForm = form(
     this.newCourse,

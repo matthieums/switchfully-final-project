@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-export interface CourseCreateRequest {
+export interface CourseRequest {
   name: string;
 }
 
@@ -11,16 +11,11 @@ export interface CourseResponse {
   name: string;
 }
 
-export interface CourseUpdateRequest {
-  id: number;
-  name: string;
-}
-
 @Injectable({ providedIn: 'root' })
 export class CourseService {
   private http = inject(HttpClient);
 
-  create(request: CourseCreateRequest): Observable<CourseResponse> {
+  create(request: CourseRequest): Observable<CourseResponse> {
     return this.http.post<CourseResponse>('http://localhost:8080/courses', request);
   }
 
@@ -28,7 +23,7 @@ export class CourseService {
     return this.http.get<CourseResponse>(`http://localhost:8080/courses/${id}`);
   }
 
-  update(request: CourseUpdateRequest): Observable<CourseResponse> {
-    return this.http.put<CourseResponse>(`http://localhost:8080/courses/${id}/edit`, request);
+  update(id: number, request: CourseRequest): Observable<CourseResponse> {
+    return this.http.put<CourseResponse>(`http://localhost:8080/courses/${id}`, request);
   }
 }
