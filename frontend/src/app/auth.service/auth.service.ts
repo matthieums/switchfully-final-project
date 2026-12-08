@@ -18,7 +18,7 @@ export class AuthService {
   }
   register() {
     return this.keycloak.register({
-      redirectUri: window.location.origin + '/me'
+      redirectUri: window.location.origin + '/me',
     });
   }
   login() {
@@ -37,7 +37,10 @@ export class AuthService {
     return this.keycloak.tokenParsed?.['preferred_username'];
   }
   get isCoach(): boolean {
-    return this.keycloak.hasRealmRole('ROLE_COACH');
+    const token = this.keycloak.tokenParsed;
+    const roles = token?.resource_access?.['lms-backend']?.roles ?? [];
+
+    return roles.includes('ROLE_COACH');
   }
 
   async getValidToken(): Promise<string | undefined> {
