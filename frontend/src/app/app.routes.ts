@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { Home } from './home/home';
 import {CreateClass} from './create-class/create-class';
 import { Profile } from './profile/profile';
+import { SubmoduleOverview } from './submodules/submodule-overview/submodule-overview';
 
 export const routes: Routes = [
   {
@@ -19,4 +20,11 @@ export const routes: Routes = [
     component: Profile,
     title: 'Your profile',
   },
+
+  {
+    path: 'submodules/overview',
+    component: SubmoduleOverview,
+    title: 'Sub-module overview'
+  }
+
 ];

@@ -1,1 +1,28 @@
-<p>submodule-update works!</p>
+@if (!showForm()) {
+  <button type="button" (click)="startEditing()">
+    Edit
+  </button>
+}
+
+@if (showForm()) {
+
+<form [formGroup]="updateForm">
+
+  <label for="newName">Submodule name</label>
+
+  <input
+  id="newName"
+  type="text"
+  formControlName="newName">
+
+  <button type="button"
+          [disabled]="updateForm.invalid || updateForm.controls.newName.value === currentName()">
+    Save changes
+  </button>
+
+  <button type="button" (click)="cancelEditing()">
+    Cancel
+  </button>
+
+</form>
+}
