@@ -6,7 +6,7 @@ import {
   CreateSubmoduleResponse,
   UpdateSubmoduleRequest,
   UpdateSubmoduleResponse,
-} from './submodule.model';
+} from '../submodules/submodule.model';
 import { Observable } from 'rxjs';
 
 @Injectable({

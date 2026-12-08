@@ -1,5 +1,5 @@
 import { Component, inject, input, signal, output } from '@angular/core';
-import { SubmoduleService } from '../submoduleService';
+import { SubmoduleService } from '../../service/submoduleService';
 import { UpdateSubmoduleResponse, UpdateSubmoduleRequest } from '../submodule.model';
 
 import {

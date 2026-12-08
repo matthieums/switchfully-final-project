@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { SubmoduleService } from './submoduleService';
+import { SubmoduleService } from '../service/submoduleService';
 
 describe('Submodule', () => {
   let service: SubmoduleService;

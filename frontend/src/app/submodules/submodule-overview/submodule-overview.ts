@@ -1,6 +1,6 @@
 import { Component, inject, input } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { SubmoduleService } from '../submoduleService'
+import { SubmoduleService } from '../../service/submoduleService'
 
 
 @Component({
