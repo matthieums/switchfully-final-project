@@ -2,13 +2,11 @@ package com.lms.lms.service;
 
 import com.lms.lms.api.dto.LmsCourseCreateRequest;
 import com.lms.lms.api.dto.LmsCourseUpdateRequest;
-import com.lms.lms.domain.LmsClass;
 import com.lms.lms.domain.LmsCourse;
 import com.lms.lms.domain.LmsStudent;
 import com.lms.lms.exception.ConflictException;
 import com.lms.lms.exception.CourseNotFoundException;
 import com.lms.lms.exception.NotFoundException;
-import com.lms.lms.repository.LmsClassRepository;
 import com.lms.lms.repository.LmsCourseRepository;
 import com.lms.lms.repository.LmsStudentRepository;
 import org.springframework.stereotype.Service;
@@ -20,13 +18,11 @@ public class LmsCourseService {
     private final LmsCourseRepository courseRepository;
     private final UserService userService;
     private final LmsStudentRepository lmsStudentRepository;
-    private final LmsClassRepository lmsClassRepository;
 
-    public LmsCourseService(LmsCourseRepository courseRepository, UserService userService, LmsStudentRepository lmsStudentRepository, LmsClassRepository lmsClassRepository) {
+    public LmsCourseService(LmsCourseRepository courseRepository, UserService userService, LmsStudentRepository lmsStudentRepository) {
         this.courseRepository = courseRepository;
         this.userService = userService;
         this.lmsStudentRepository = lmsStudentRepository;
-        this.lmsClassRepository = lmsClassRepository;
     }
 
     public LmsCourse findById(Long id) {
@@ -56,10 +52,8 @@ public class LmsCourseService {
             throw new ConflictException("Student does not belong to a class");
         }
 
-        Long classId = student.getLmsClass().getId();
-        LmsClass lmsClass = lmsClassRepository.findById(classId)
-                .orElseThrow(() -> new NotFoundException("Class not found."));
+        Long courseId = student.getLmsClass().getCourseId();
 
-        return findById(lmsClass.getCourseId());
+        return courseRepository.findWithModulesById(courseId).orElseThrow(() -> new NotFoundException("Course not found.") );
     }
 }

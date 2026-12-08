@@ -22,8 +22,7 @@ public class LmsModuleMapper {
     public LmsModuleResponse toResponse(LmsModule entity){
         return new LmsModuleResponse()
                 .withId(entity.getId())
-                .withName(entity.getName())
-                .withSubmoduleResponseList(toSubmoduleResponse(entity.getSubModules(), entity.getId()));
+                .withName(entity.getName());
     }
 
     private List<LmsSubModuleResponse> toSubmoduleResponse(Set<LmsSubModule> subModules, Long moduleId) {
