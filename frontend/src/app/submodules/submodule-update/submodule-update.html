@@ -6,23 +6,56 @@
 
 @if (showForm()) {
 
-<form [formGroup]="updateForm">
+  <form [formGroup]="updateForm" (ngSubmit)="updateSubmodule()">
 
-  <label for="newName">Submodule name</label>
+    <label>
+      Submodule name
+      <input type="text" formControlName="newName">
+    </label>
 
-  <input
-  id="newName"
-  type="text"
-  formControlName="newName">
+    @if (updateForm.controls.newName.touched) {
 
-  <button type="button"
-          [disabled]="updateForm.invalid || updateForm.controls.newName.value === currentName()">
-    Save changes
-  </button>
+      @if (updateForm.controls.newName.hasError('required')) {
+        <p>Name is required.</p>
+      }
 
-  <button type="button" (click)="cancelEditing()">
-    Cancel
-  </button>
+      @if (updateForm.controls.newName.hasError('maxlength')) {
+        <p>Name cannot exceed 100 characters.</p>
+      }
 
-</form>
+      @if (updateForm.controls.newName.hasError('pattern')) {
+        <p>Name cannot contain only whitespace.</p>
+      }
+
+    }
+
+    <button type="submit"
+            [disabled]="updateForm.invalid ||
+            isSaving() ||
+            updateForm.controls.newName.value === currentName()">
+
+      @if (isSaving()) {
+        Saving...
+      } @else {
+        Save changes
+      }
+
+    </button>
+
+    <button type="button"
+            [disabled]="isSaving()"
+            (click)="cancelEditing()">
+      Cancel
+    </button>
+
+  </form>
+
+}
+
+@if (successMessage()) {
+  <p>{{ successMessage() }}</p>
+}
+
+@if (errorMessage()) {
+  <p>{{ errorMessage() }}</p>
 }
