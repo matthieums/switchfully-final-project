@@ -1,5 +1,5 @@
 import { Component, inject, input, numberAttribute, resource } from '@angular/core';
-import { CourseService, CourseResponse } from '../service/courseService';
+import { CourseService, CourseWithModulesResponse } from '../service/courseService';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { rxResource } from '@angular/core/rxjs-interop';

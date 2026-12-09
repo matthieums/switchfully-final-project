@@ -45,4 +45,11 @@ public class LmsCourseController {
     public LmsCourseIncludeModulesResponse getCourseForStudent() {
         return lmsCourseMapper.toResponseIncludeModules(lmsCourseService.getCourseForStudent());
     }
+
+    @PreAuthorize("hasRole('COACH')")
+    @GetMapping(path = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.OK)
+    public LmsCourseIncludeModulesResponse getCourse(@PathVariable Long id) {
+        return lmsCourseMapper.toResponseIncludeModules(lmsCourseService.findById(id));
+    }
 }
