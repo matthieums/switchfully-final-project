@@ -11,6 +11,7 @@ import org.springframework.test.context.ActiveProfiles;
 @ActiveProfiles("test")
 public abstract class IntegrationTestBase {
 
+    @Autowired LmsCodelabCommentRepository codelabCommentRepository;
     @Autowired LmsStudentRepository studentRepository;
     @Autowired LmsClassRepository classRepository;
     @Autowired LmsCourseRepository courseRepository;
@@ -21,6 +22,7 @@ public abstract class IntegrationTestBase {
     @BeforeEach
     @AfterEach
     void cleanDatabase() {
+        codelabCommentRepository.deleteAll();
         studentRepository.deleteAll();
         classRepository.deleteAll();
         courseRepository.deleteAll();

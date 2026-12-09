@@ -62,4 +62,9 @@ public class LmsModuleService {
         course.addModule(module);
         return lmsModuleMapper.toResponse(module);
     }
+
+    public LmsModule findModuleById(long id) {
+        return lmsModuleRepository.findById(id).orElseThrow(ModuleNotFoundException::new);
+    }
+
 }

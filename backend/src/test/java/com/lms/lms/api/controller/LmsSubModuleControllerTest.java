@@ -4,7 +4,9 @@ import com.lms.lms.api.dto.ListOverviewLmsSubModulesResponse;
 import com.lms.lms.api.dto.OverviewLmsSubModuleResponse;
 import com.lms.lms.api.dto.UpdateLmsSubModuleRequest;
 import com.lms.lms.api.dto.UpdatedLmsSubModuleResponse;
+import com.lms.lms.domain.LmsModule;
 import com.lms.lms.domain.LmsSubModule;
+import com.lms.lms.repository.LmsModuleRepository;
 import com.lms.lms.repository.LmsSubModuleRepository;
 import io.restassured.http.ContentType;
 import org.assertj.core.api.Assertions;
@@ -14,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -40,6 +43,13 @@ class LmsSubModuleControllerTest extends IntegrationTestBase  {
     @Autowired
     private LmsSubModuleRepository subModuleRepository;
 
+    @Autowired
+    private LmsModuleRepository moduleRepository;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    private final List<Long> moduleIds = new ArrayList<>();
     private final String keycloakId = UUID.randomUUID().toString();
     private final List<Long> subModuleIds = new ArrayList<>();
 
@@ -55,8 +65,25 @@ class LmsSubModuleControllerTest extends IntegrationTestBase  {
         return subModule;
     }
 
+    private LmsModule persistModule(String name, LmsSubModule... subModules) {
+        LmsModule module = moduleRepository.save(new LmsModule(name));
+        moduleIds.add(module.getId());
+
+        for (LmsSubModule subModule : subModules) {
+            jdbc.update("insert into lms.lms_module_sub_modules (module_id, sub_module_id) values (?, ?)",
+                    module.getId(), subModule.getId());
+        }
+
+        return module;
+    }
+
     @AfterEach
     void cleanUp() {
+        // Remove join-table rows before deleting the modules and submodules.
+        for (Long id : moduleIds) {
+            jdbc.update("delete from lms.lms_module_sub_modules where module_id = ?", id);
+            moduleRepository.deleteById(id);
+        }
         for (Long id : subModuleIds) {
             subModuleRepository.deleteById(id);
         }
@@ -175,9 +202,12 @@ class LmsSubModuleControllerTest extends IntegrationTestBase  {
     }
 
     @Test
-    void givenStudentRole_whenFetchingOverview_thenReturnsSubModules() {
+    void givenStudentRole_whenFetchingOverview_thenReturnsOnlySubModulesOfRequestedModule() {
         LmsSubModule firstSubModule = persistSubModule("Inheritance");
         LmsSubModule secondSubModule = persistSubModule("Polymorphism");
+        LmsSubModule unrelatedSubModule = persistSubModule("SQL Joins");
+        LmsModule module = persistModule("Java Fundamentals", firstSubModule, secondSubModule);
+        persistModule("SQL", unrelatedSubModule);
         String token = getTokenForRole("ROLE_STUDENT");
 
         ListOverviewLmsSubModulesResponse response = given()
@@ -185,36 +215,71 @@ class LmsSubModuleControllerTest extends IntegrationTestBase  {
                 .port(port)
                 .redirects().follow(false)
                 .when()
-                .get("/submodules/overview")
+                .get("/modules/{moduleId}/submodules", module.getId())
                 .then()
                 .statusCode(200)
                 .extract()
                 .as(ListOverviewLmsSubModulesResponse.class);
 
-        Assertions.assertThat(response.subModules()).contains(
+        Assertions.assertThat(response.subModules()).containsExactlyInAnyOrder(
                 new OverviewLmsSubModuleResponse(firstSubModule.getId(), "Inheritance"),
                 new OverviewLmsSubModuleResponse(secondSubModule.getId(), "Polymorphism"));
     }
 
     @Test
+    void givenModuleWithoutSubModules_whenFetchingOverview_thenReturnsEmptyList() {
+        LmsModule emptyModule = persistModule("Empty module");
+        persistModule("Other module", persistSubModule("Inheritance"));
+        String token = getTokenForRole("ROLE_STUDENT");
+
+        ListOverviewLmsSubModulesResponse response = given()
+                .auth().oauth2(token)
+                .port(port)
+                .when()
+                .get("/modules/{moduleId}/submodules", emptyModule.getId())
+                .then()
+                .statusCode(200)
+                .extract()
+                .as(ListOverviewLmsSubModulesResponse.class);
+
+        Assertions.assertThat(response.subModules()).isEmpty();
+    }
+
+    @Test
+    void givenNonExistingModule_whenFetchingOverview_thenReturns404() {
+        String token = getTokenForRole("ROLE_STUDENT");
+
+        given()
+                .auth().oauth2(token)
+                .port(port)
+                .when()
+                .get("/modules/{moduleId}/submodules", Long.MAX_VALUE)
+                .then()
+                .statusCode(404);
+    }
+
+    @Test
     void givenCoachRole_whenFetchingOverview_thenReturns403() {
+        LmsModule module = persistModule("Java Fundamentals");
         String token = getTokenForRole("ROLE_COACH");
 
         given()
                 .auth().oauth2(token)
                 .port(port)
                 .when()
-                .get("/submodules/overview")
+                .get("/modules/{moduleId}/submodules", module.getId())
                 .then()
                 .statusCode(403);
     }
 
     @Test
     void givenNoToken_whenFetchingOverview_thenReturns401() {
+        LmsModule module = persistModule("Java Fundamentals");
+
         given()
                 .port(port)
                 .when()
-                .get("/submodules/overview")
+                .get("/modules/{moduleId}/submodules", module.getId())
                 .then()
                 .statusCode(401);
     }
