@@ -1,6 +1,7 @@
 package com.lms.lms.service;
 
 import com.lms.lms.domain.LmsSubModule;
+import com.lms.lms.repository.LmsModuleRepository;
 import com.lms.lms.repository.LmsSubModuleRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,9 +20,11 @@ class LmsSubModuleServiceTest {
 
     private LmsSubModuleService lmsSubModuleService;
 
+    private LmsModuleRepository lmsModuleRepository;
+
     @BeforeEach
     void setUp() {
-        lmsSubModuleService = new LmsSubModuleService(lmsSubModuleRepository);
+        lmsSubModuleService = new LmsSubModuleService(lmsSubModuleRepository, lmsModuleRepository);
     }
 
     @Test
