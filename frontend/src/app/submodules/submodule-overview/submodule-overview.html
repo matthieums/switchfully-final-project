@@ -1,0 +1,16 @@
+<h1>Submodules overview</h1>
+
+@if (submodulesResource.isLoading()) {
+  <p>Loading submodules...</p>
+}
+@else if (submodulesResource.error()) {
+  <p>Something went wrong while loading submodules.</p>
+}
+@else if (submodulesResource.hasValue()) {
+  @for (submodule of submodulesResource.value().subModules; track submodule.id) {
+    <p>{{ submodule.name }}</p>
+  }
+}
+
+
+

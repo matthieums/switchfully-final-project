@@ -107,7 +107,7 @@ class LmsModuleControllerTest extends IntegrationTestBase {
                 .then().statusCode(201)
                 .contentType(ContentType.JSON)
                 .body("name", equalTo(name))
-                .body("ModuleId", equalTo((int) moduleId))
+                .body("moduleId", equalTo((int) moduleId))
                 .body("subModuleId", notNullValue())
                 .extract().jsonPath().getLong("subModuleId");
         assertEquals(name, jdbc.queryForObject("select name from lms.lms_sub_modules where id = ?", String.class, id));

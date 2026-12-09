@@ -1,0 +1,50 @@
+<button type="button" (click)="toggleForm()">
+  @if (showForm()){
+    Cancel
+  } @else {
+    + Create submodule
+  }
+</button>
+
+@if (showForm()) {
+<p>Create submodule</p>
+
+<form [formGroup]="createForm" (ngSubmit)="createSubmodule()">
+
+  <label for="name">Submodule name</label>
+
+  <input id="name" type="text" formControlName="name">
+
+  @if (createForm.controls.name.touched){
+
+    @if (createForm.controls.name.hasError('required')){
+      <p>Name is required.</p>
+    }
+
+    @if (createForm.controls.name.hasError('maxLength')){
+      <p>Name cannot exceed 100 characters.</p>
+    }
+
+    @if (createForm.controls.name.hasError('pattern')) {
+      <p>Name cannot contain only whitespace.</p>
+    }
+
+  }
+
+  <button type="submit" [disabled]="createForm.invalid  || isSaving()">
+    @if (isSaving()) {
+      creating...
+    } @else {
+      create submodule
+    }
+  </button>
+
+</form>
+}
+
+@if (successMessage()) {
+  <p>{{ successMessage() }}</p>
+}
+@if (errorMessage()) {
+  <p>{{ errorMessage() }}</p>
+}
