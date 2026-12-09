@@ -1,5 +1,6 @@
 package com.lms.lms.mapper;
 
+import com.lms.lms.api.dto.LmsStudentDetails;
 import com.lms.lms.api.dto.StudentResponse;
 import com.lms.lms.domain.LmsStudent;
 import org.springframework.stereotype.Component;
@@ -23,5 +24,17 @@ public class StudentMapper {
         return students.stream()
                 .map(StudentMapper::mapToStudentResponse)
                 .toList();
+    }
+
+    public static LmsStudentDetails toDetails(LmsStudent student) {
+        return new LmsStudentDetails(
+                student.getId(),
+                student.getLmsUser().getFirstname(),
+                student.getLmsUser().getLastname(),
+                student.getLmsUser().getDisplayName(),
+                student.getLmsUser().getEmail(),
+                student.getLmsClass() == null ? null :
+                        LmsClassMapper.toResponse(student.getLmsClass())
+        );
     }
 }

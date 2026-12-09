@@ -21,13 +21,16 @@ public class LmsClassService {
     private final UserService userService;
     private final LmsCoachService lmsCoachService;
     private final StudentService studentService;
+    private final AuthorizationService authorizationService;
 
-    public LmsClassService(LmsClassRepository classRepository, LmsCourseService courseService, UserService userService, LmsCoachService lmsCoachService, StudentService studentService) {
+
+    public LmsClassService(LmsClassRepository classRepository, LmsCourseService courseService, UserService userService, LmsCoachService lmsCoachService, StudentService studentService, AuthorizationService authorizationService) {
         this.classRepository = classRepository;
         this.courseService = courseService;
         this.userService = userService;
         this.lmsCoachService = lmsCoachService;
         this.studentService = studentService;
+        this.authorizationService = authorizationService;
     }
 
     @Transactional
@@ -56,17 +59,7 @@ public class LmsClassService {
         List<LmsStudent> students = studentService.getStudentsFromClass(lmsClass.getId());
         List<LmsCoach> coaches = lmsCoachService.getCoachesFromClass(lmsClass.getId());
 
-        Long userId = userService.currentUserId();
-
-        // Checks if a coach or student is listed in the classes users
-        //  If not, he shouldn't be able to see the class overview
-        boolean allowed = userService.currentUserIsCoach()
-                ? lmsCoachService.getCoachesFromClass(lmsClass.getId()).stream()
-                .anyMatch(c -> c.getId().equals(userId))
-                : studentService.getStudentsFromClass(lmsClass.getId()).stream()
-                .anyMatch(s -> s.getId().equals(userId));
-
-        if (!allowed) throw new ForbiddenException("You cannot view this class.");
+        authorizationService.assertCanViewClassDetails(lmsClass);
 
         return LmsClassMapper.toOverviewResponse(lmsClass, students, coaches);
     }
