@@ -7,6 +7,8 @@ import com.lms.lms.api.dto.CodelabUpdatedResponse;
 import com.lms.lms.service.LmsCodelabService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -14,6 +16,8 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/codelabs")
 public class LmsCodelabController {
+
+    private static final Logger logger = LoggerFactory.getLogger(LmsCodelabController.class);
 
     private final LmsCodelabService lmsCodelabService;
 
@@ -26,6 +30,7 @@ public class LmsCodelabController {
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Create a LmsCodelab")
     public CodelabCreatedResponse createLmsCodelab(@RequestBody @Valid CodelabCreateRequest request) {
+        logger.info("POST /codelabs endpoint hit with payload: {}", request);
         return lmsCodelabService.createCodelab(request);
     }
 
@@ -34,6 +39,7 @@ public class LmsCodelabController {
     @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "Update a LmsCodelab")
     public CodelabUpdatedResponse updateLmsCodelab(@PathVariable("id") Long id, @RequestBody @Valid CodelabUpdateRequest request) {
+        logger.info("PUT /codelabs/{} endpoint hit with payload: {}", id, request);
         return lmsCodelabService.update(id, request);
     }
 

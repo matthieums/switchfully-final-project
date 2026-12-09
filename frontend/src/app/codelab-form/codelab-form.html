@@ -1,0 +1,19 @@
+<div>
+  <form [formRoot]="codelabForm">
+    <input
+      class="form-control"
+      type="text"
+      placeholder="Codelab name"
+      [formField]="codelabForm.name"
+      [class.is-invalid]="codelabForm.name().touched() && codelabForm.name().invalid()"
+    />
+
+    @if (codelabForm.name().touched()) {
+      @for (error of codelabForm.name().errors(); track error) {
+        <div class="invalid-feedback d-block">{{ error.message }}</div>
+      }
+    }
+
+    <button class="btn btn-primary mt-2" type="submit">Create codelab</button>
+  </form>
+</div>
