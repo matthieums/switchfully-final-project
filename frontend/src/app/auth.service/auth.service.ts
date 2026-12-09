@@ -36,11 +36,17 @@ export class AuthService {
   get username(): string | undefined {
     return this.keycloak.tokenParsed?.['preferred_username'];
   }
-  get isCoach(): boolean {
-    const token = this.keycloak.tokenParsed;
-    const roles = token?.resource_access?.['lms-backend']?.roles ?? [];
 
-    return roles.includes('ROLE_COACH');
+  get roles(): string[] {
+    const access = this.keycloak.tokenParsed?.['lms-backend']?.roles ?? {};
+    return Object.values<any>(access).flatMap((c) => c.roles ?? []);
+  }
+
+  get isCoach() {
+    return this.roles.includes('COACH');
+  }
+  get isStudent() {
+    return this.roles.includes('STUDENT');
   }
 
   async getValidToken(): Promise<string | undefined> {
