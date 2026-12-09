@@ -1,0 +1,23 @@
+<form [formRoot]="courseForm">
+  <label for="course-name" class="form-label">Course name</label>
+  <input id="course-name" class="form-control" type="text" [formField]="courseForm.name"
+         [class.is-invalid]="courseForm.name().touched() && courseForm.name().invalid()">
+
+  @if (courseForm.name().touched()) {
+    @for (error of courseForm.name().errors(); track $index) {
+      <div class="invalid-feedback d-block">{{ error.message }}</div>
+    }
+  }
+
+  @if (courseForm().submitting()) {
+    <p>Saving…</p>
+  } @else if (courseForm().errors().length > 0) {
+    <div class="alert alert-danger mt-2" role="alert">
+      {{ courseForm().errors()[0].message }}
+    </div>
+  }
+
+  <button class="btn btn-primary mt-2" type="submit" [disabled]="courseForm().submitting()">
+    Create course
+  </button>
+</form>

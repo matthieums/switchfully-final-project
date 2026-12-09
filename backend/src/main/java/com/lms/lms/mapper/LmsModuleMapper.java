@@ -22,8 +22,7 @@ public class LmsModuleMapper {
     public LmsModuleResponse toResponse(LmsModule entity){
         return new LmsModuleResponse()
                 .withId(entity.getId())
-                .withName(entity.getName())
-                .withSubmoduleResponseList(toSubmoduleResponse(entity.getSubModules(), entity.getId()));
+                .withName(entity.getName());
     }
 
     private List<LmsSubModuleResponse> toSubmoduleResponse(Set<LmsSubModule> subModules, Long moduleId) {
@@ -34,5 +33,11 @@ public class LmsModuleMapper {
 
     public LmsModule toEntity(LmsModuleCreateRequest request) {
         return new LmsModule(request.name());
+    }
+
+    public List<LmsModuleResponse> moduleListToResponse(Set<LmsModule> modules) {
+        return modules.stream()
+                .map(this::toResponse)
+                .toList();
     }
 }

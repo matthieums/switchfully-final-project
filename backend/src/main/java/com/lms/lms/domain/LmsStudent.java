@@ -24,6 +24,11 @@ public class LmsStudent {
         this.lmsUser = lmsUser;
     }
 
+    public LmsStudent(LmsUser lmsUser, @Nullable LmsClass lmsClass) {
+        this.lmsUser = lmsUser;
+        this.lmsClass = lmsClass;
+    }
+
     public LmsStudent() {
 
     }
