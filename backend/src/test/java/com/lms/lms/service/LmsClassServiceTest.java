@@ -27,6 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.argThat;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -41,6 +42,7 @@ class LmsClassServiceTest {
     @Mock private UserService userService;
     @Mock private LmsCoachService lmsCoachService;
     @Mock private StudentService studentService;
+    @Mock private AuthorizationService authorizationService;   // new
 
     @InjectMocks
     private LmsClassService classService;
@@ -67,24 +69,14 @@ class LmsClassServiceTest {
         return c;
     }
 
-    private void actingAsCoach(Long userId) {
-        when(userService.currentUserId()).thenReturn(userId);
-        when(userService.currentUserIsCoach()).thenReturn(true);
-    }
-
-    private void actingAsStudent(Long userId) {
-        when(userService.currentUserId()).thenReturn(userId);
-        when(userService.currentUserIsCoach()).thenReturn(false);
-    }
-
-    /** Stubs the class and its members, as loaded by classOverview. */
+    /** Stubs the class and its members. The access check is a void mock: it allows by default. */
     private void givenClass(LmsClass c, List<LmsStudent> students, List<LmsCoach> coaches) {
         when(classRepository.findById(c.getId())).thenReturn(Optional.of(c));
         when(studentService.getStudentsFromClass(c.getId())).thenReturn(students);
         when(lmsCoachService.getCoachesFromClass(c.getId())).thenReturn(coaches);
     }
 
-    // ---------- createClass ----------
+    // ---------- createClass (unchanged) ----------
 
     @Nested
     @DisplayName("createClass")
@@ -149,8 +141,8 @@ class LmsClassServiceTest {
     class ClassOverview {
 
         @Nested
-        @DisplayName("as a coach of the class")
-        class AsCoachOfTheClass {
+        @DisplayName("when access is allowed")
+        class WhenAllowed {
 
             @Test
             void returnsClassWithItsStudentsAndCoaches() {
@@ -158,7 +150,6 @@ class LmsClassServiceTest {
                 givenClass(c,
                         List.of(student(1L, "ann@lms.com"), student(2L, "bob@lms.com")),
                         List.of(coach(10L)));
-                actingAsCoach(10L);
 
                 ClassOverviewResponse response = classService.classOverview(5L);
 
@@ -171,15 +162,14 @@ class LmsClassServiceTest {
             }
 
             @Test
-            void returnsEmptyListsWhenClassHasNoStudents() {
+            void returnsEmptyListsWhenClassHasNoMembers() {
                 LmsClass c = classWithId(5L, "Java", null);
-                givenClass(c, List.of(), List.of(coach(10L)));
-                actingAsCoach(10L);
+                givenClass(c, List.of(), List.of());
 
                 ClassOverviewResponse response = classService.classOverview(5L);
 
                 assertThat(response.students()).isEmpty();
-                assertThat(response.coaches()).hasSize(1);
+                assertThat(response.coaches()).isEmpty();
             }
 
             @Test
@@ -187,8 +177,7 @@ class LmsClassServiceTest {
                 LmsCourse course = mock(LmsCourse.class);
                 when(course.getId()).thenReturn(9L);
                 LmsClass c = classWithId(5L, "Java", course);
-                givenClass(c, List.of(), List.of(coach(10L)));
-                actingAsCoach(10L);
+                givenClass(c, List.of(), List.of());
 
                 assertThat(classService.classOverview(5L).courseId()).isEqualTo(9L);
             }
@@ -196,63 +185,38 @@ class LmsClassServiceTest {
             @Test
             void hasNullCourseIdWhenClassHasNoCourse() {
                 LmsClass c = classWithId(5L, "Java", null);
-                givenClass(c, List.of(), List.of(coach(10L)));
-                actingAsCoach(10L);
+                givenClass(c, List.of(), List.of());
 
                 assertThat(classService.classOverview(5L).courseId()).isNull();
             }
-        }
-
-        @Nested
-        @DisplayName("as a student")
-        class AsStudent {
 
             @Test
-            void inTheClassGetsTheOverview() {
+            void checksAccessForTheLoadedClass() {
                 LmsClass c = classWithId(5L, "Java", null);
-                givenClass(c, List.of(student(1L, "ann@lms.com")), List.of(coach(10L)));
-                actingAsStudent(1L);
+                givenClass(c, List.of(), List.of());
 
-                ClassOverviewResponse response = classService.classOverview(5L);
+                classService.classOverview(5L);
 
-                assertThat(response.name()).isEqualTo("Java");
-                assertThat(response.students()).hasSize(1);
-            }
-
-            @Test
-            void notInTheClassIsForbidden() {
-                LmsClass c = classWithId(5L, "Java", null);
-                givenClass(c, List.of(student(1L, "ann@lms.com")), List.of(coach(10L)));
-                actingAsStudent(2L);
-
-                assertThatThrownBy(() -> classService.classOverview(5L))
-                        .isInstanceOf(ForbiddenException.class);
-            }
-
-            @Test
-            void whoIsNotAStudentOfTheClassButHasACoachIdIsStillForbidden() {
-                // a student id that only matches a coach of the class must not grant access
-                LmsClass c = classWithId(5L, "Java", null);
-                givenClass(c, List.of(student(1L, "ann@lms.com")), List.of(coach(10L)));
-                actingAsStudent(10L);
-
-                assertThatThrownBy(() -> classService.classOverview(5L))
-                        .isInstanceOf(ForbiddenException.class);
+                verify(authorizationService).assertCanViewClassDetails(c);
             }
         }
 
         @Nested
-        @DisplayName("as a coach not teaching the class")
-        class AsOtherCoach {
+        @DisplayName("when access is denied")
+        class WhenDenied {
 
             @Test
-            void isForbidden() {
+            void propagatesForbiddenAndLoadsNoMembers() {
                 LmsClass c = classWithId(5L, "Java", null);
-                givenClass(c, List.of(student(1L, "ann@lms.com")), List.of(coach(10L)));
-                actingAsCoach(11L);
+                when(classRepository.findById(5L)).thenReturn(Optional.of(c));
+                doThrow(new ForbiddenException("You cannot view this class."))
+                        .when(authorizationService).assertCanViewClassDetails(c);
 
                 assertThatThrownBy(() -> classService.classOverview(5L))
-                        .isInstanceOf(ForbiddenException.class);
+                        .isInstanceOf(ForbiddenException.class)
+                        .hasMessage("You cannot view this class.");
+
+                verifyNoInteractions(studentService, lmsCoachService);
             }
         }
 
@@ -263,7 +227,7 @@ class LmsClassServiceTest {
             assertThatThrownBy(() -> classService.classOverview(99L))
                     .isInstanceOf(LmsClassNotFoundException.class);
 
-            verifyNoInteractions(studentService, lmsCoachService, userService);
+            verifyNoInteractions(authorizationService, studentService, lmsCoachService);
         }
     }
 }

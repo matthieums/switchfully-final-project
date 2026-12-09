@@ -56,10 +56,10 @@ public class LmsClassService {
 
     public ClassOverviewResponse classOverview(Long id) {
         LmsClass lmsClass = getClassById(id);
+        authorizationService.assertCanViewClassDetails(lmsClass);
         List<LmsStudent> students = studentService.getStudentsFromClass(lmsClass.getId());
         List<LmsCoach> coaches = lmsCoachService.getCoachesFromClass(lmsClass.getId());
 
-        authorizationService.assertCanViewClassDetails(lmsClass);
 
         return LmsClassMapper.toOverviewResponse(lmsClass, students, coaches);
     }

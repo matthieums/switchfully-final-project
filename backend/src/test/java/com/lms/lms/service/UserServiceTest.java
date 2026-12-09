@@ -2,6 +2,7 @@ package com.lms.lms.service;
 
 import com.lms.lms.domain.LmsUser;
 import com.lms.lms.exception.ForbiddenException;
+import com.lms.lms.exception.UserNotFoundException;
 import com.lms.lms.repository.LmsUserRepository;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
@@ -25,12 +26,12 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class AuthenticationServiceTest {
+class UserServiceTest {
 
     @Mock private LmsUserRepository users;
     @Mock private LmsCoachService coachService;
     @Mock private StudentService studentService;
-    @InjectMocks private AuthenticationService authenticationService;
+    @InjectMocks private UserService userService;
 
     @AfterEach
     void clearContext() {
@@ -69,12 +70,12 @@ class AuthenticationServiceTest {
         authenticateAs(fullJwt("kc-1"), "ROLE_STUDENT");
         when(users.findIdByKeycloakId("kc-1")).thenReturn(Optional.of(7L));
 
-        Assertions.assertThat(authenticationService.currentUserId()).isEqualTo(7L);
+        Assertions.assertThat(userService.currentUserId()).isEqualTo(7L);
     }
 
     @Test
     void currentUserId_throwsForbiddenWhenNotAuthenticated() {
-        Assertions.assertThatThrownBy(() -> authenticationService.currentUserId())
+        Assertions.assertThatThrownBy(() -> userService.currentUserId())
                 .isInstanceOf(ForbiddenException.class);
     }
 
@@ -85,7 +86,7 @@ class AuthenticationServiceTest {
         when(users.findIdByKeycloakId("kc-1")).thenReturn(Optional.of(7L));
         when(users.getReferenceById(7L)).thenReturn(existing);
 
-        authenticationService.provisionCurrentUser();
+        userService.provisionCurrentUser();
 
         verify(users, never()).save(any());
         verify(studentService).ensureStudent(existing);
@@ -102,7 +103,7 @@ class AuthenticationServiceTest {
         });
         when(users.getReferenceById(42L)).thenReturn(userWithId(42L));
 
-        authenticationService.provisionCurrentUser();
+        userService.provisionCurrentUser();
 
         ArgumentCaptor<LmsUser> saved = ArgumentCaptor.forClass(LmsUser.class);
         verify(users).save(saved.capture());
@@ -120,7 +121,7 @@ class AuthenticationServiceTest {
         when(users.findIdByKeycloakId("kc-1")).thenReturn(Optional.of(1L));
         when(users.getReferenceById(1L)).thenReturn(user);
 
-        authenticationService.provisionCurrentUser();
+        userService.provisionCurrentUser();
 
         verify(coachService).ensureCoach(user);
         verify(studentService, never()).ensureStudent(any());
@@ -133,7 +134,7 @@ class AuthenticationServiceTest {
         when(users.findIdByKeycloakId("kc-1")).thenReturn(Optional.of(1L));
         when(users.getReferenceById(1L)).thenReturn(user);
 
-        authenticationService.provisionCurrentUser();
+        userService.provisionCurrentUser();
 
         verify(studentService).ensureStudent(user);
         verify(coachService, never()).ensureCoach(any());
@@ -146,7 +147,7 @@ class AuthenticationServiceTest {
         when(users.findIdByKeycloakId("kc-1")).thenReturn(Optional.of(1L));
         when(users.getReferenceById(1L)).thenReturn(user);
 
-        authenticationService.provisionCurrentUser();
+        userService.provisionCurrentUser();
 
         verify(coachService).ensureCoach(user);
         verify(studentService).ensureStudent(user);
@@ -158,7 +159,7 @@ class AuthenticationServiceTest {
         when(users.findIdByKeycloakId("kc-1")).thenReturn(Optional.of(1L));
         when(users.getReferenceById(1L)).thenReturn(userWithId(1L));
 
-        authenticationService.provisionCurrentUser();
+        userService.provisionCurrentUser();
 
         verify(coachService, never()).ensureCoach(any());
         verify(studentService, never()).ensureStudent(any());
@@ -174,7 +175,7 @@ class AuthenticationServiceTest {
         authenticateAs(noEmail, "ROLE_STUDENT");
         when(users.findIdByKeycloakId("kc-2")).thenReturn(Optional.empty());
 
-        Assertions.assertThatThrownBy(() -> authenticationService.provisionCurrentUser())
+        Assertions.assertThatThrownBy(() -> userService.provisionCurrentUser())
                 .isInstanceOf(ForbiddenException.class)
                 .hasMessageContaining("email");
 
@@ -183,9 +184,41 @@ class AuthenticationServiceTest {
 
     @Test
     void provision_throwsForbiddenWhenNotAuthenticated() {
-        Assertions.assertThatThrownBy(() -> authenticationService.provisionCurrentUser())
+        Assertions.assertThatThrownBy(() -> userService.provisionCurrentUser())
                 .isInstanceOf(ForbiddenException.class);
 
         verify(users, never()).save(any());
+    }
+
+    @Test
+    void currentUserIsCoach_trueWithCoachAuthority() {
+        authenticateAs(fullJwt("kc-1"), "ROLE_COACH");
+        Assertions.assertThat(userService.currentUserIsCoach()).isTrue();
+    }
+
+    @Test
+    void currentUserIsCoach_falseWithStudentAuthority() {
+        authenticateAs(fullJwt("kc-1"), "ROLE_STUDENT");
+        Assertions.assertThat(userService.currentUserIsCoach()).isFalse();
+    }
+
+    @Test
+    void currentUserIsStudent_trueWithStudentAuthority() {
+        authenticateAs(fullJwt("kc-1"), "ROLE_STUDENT");
+        Assertions.assertThat(userService.currentUserIsStudent()).isTrue();
+    }
+
+    @Test
+    void currentUserIsStudent_falseWithCoachAuthority() {
+        authenticateAs(fullJwt("kc-1"), "ROLE_COACH");
+        Assertions.assertThat(userService.currentUserIsStudent()).isFalse();
+    }
+
+    @Test
+    void roleHelpers_throwForbiddenWhenNotAuthenticated() {
+        Assertions.assertThatThrownBy(() -> userService.currentUserIsCoach())
+                .isInstanceOf(ForbiddenException.class);
+        Assertions.assertThatThrownBy(() -> userService.currentUserIsStudent())
+                .isInstanceOf(ForbiddenException.class);
     }
 }
