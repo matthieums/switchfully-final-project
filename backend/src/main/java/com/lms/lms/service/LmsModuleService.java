@@ -7,6 +7,7 @@ import com.lms.lms.api.dto.LmsSubModuleResponse;
 import com.lms.lms.domain.LmsCourse;
 import com.lms.lms.domain.LmsModule;
 import com.lms.lms.domain.LmsSubModule;
+import com.lms.lms.exception.ForbiddenException;
 import com.lms.lms.exception.ModuleNotFoundException;
 import com.lms.lms.mapper.LmsModuleMapper;
 import com.lms.lms.mapper.LmsSubModuleMapper;
@@ -23,7 +24,6 @@ public class LmsModuleService {
     private final LmsSubModuleService lmsSubModuleService;
     private final LmsCourseService lmsCourseService;
     private final LmsModuleMapper lmsModuleMapper;
-
 
     public LmsModuleService(LmsModuleRepository lmsModuleRepository,
                             LmsSubModuleService lmsSubModuleService,
