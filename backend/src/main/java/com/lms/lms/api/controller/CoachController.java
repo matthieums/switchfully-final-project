@@ -5,6 +5,7 @@ import com.lms.lms.api.dto.LmsCoachResponse;
 import com.lms.lms.mapper.LmsCoachMapper;
 import com.lms.lms.service.LmsCoachService;
 import com.lms.lms.service.UserService;
+import io.swagger.v3.oas.models.media.UUIDSchema;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,8 +19,9 @@ public class CoachController {
     LmsCoachService coachService;
     UserService userService;
 
-    public CoachController(LmsCoachService coachService) {
+    public CoachController(LmsCoachService coachService, UserService userService) {
         this.coachService = coachService;
+        this.userService = userService;
     }
 
     @PreAuthorize("hasRole('COACH')")

@@ -1,10 +1,10 @@
-import { Coach } from './CoachModel';
-import { Student } from './StudentModel';
+import { CoachDetails } from "./CoachDetails";
+import { StudentDetails } from "./StudentDetails";
 
-export interface ClassDetailsModel {
+export interface ClassDetails {
   id: number;
   name: string;
   courseId: number | null;
-  students: Student[];
-  coaches: Coach[];
+  students: StudentDetails[];
+  coaches: CoachDetails[];
 }

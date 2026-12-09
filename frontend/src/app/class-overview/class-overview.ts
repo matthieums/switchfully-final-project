@@ -1,6 +1,6 @@
 import { Component, resource, input, computed, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { ClassDetailsModel } from '../model/ClassDetailsModel';
+import { ClassDetails } from '../model/ClassDetails';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ClassService } from '../service/classService';
 import { LoadingSpinner } from '../loading-spinner/loading-spinner';
@@ -16,7 +16,7 @@ export class ClassOverview {
 
   id = input.required<number>();
 
-  classInfo = resource<ClassDetailsModel, number>({
+  classInfo = resource<ClassDetails, number>({
     params: () => this.id(),
     loader: ({ params }) => {
       console.log('Resource loader triggered:', params);

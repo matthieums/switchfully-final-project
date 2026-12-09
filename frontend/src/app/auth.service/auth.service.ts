@@ -38,15 +38,15 @@ export class AuthService {
   }
 
   get roles(): string[] {
-    const access = this.keycloak.tokenParsed?.['lms-backend']?.roles ?? {};
-    return Object.values<any>(access).flatMap((c) => c.roles ?? []);
+    const access = this.keycloak.tokenParsed?.['resource_access'];
+    return access?.['lms-backend']?.roles ?? [];
   }
 
   get isCoach() {
-    return this.roles.includes('COACH');
+    return this.roles.includes('ROLE_COACH');
   }
   get isStudent() {
-    return this.roles.includes('STUDENT');
+    return this.roles.includes('ROLE_STUDENT');
   }
 
   async getValidToken(): Promise<string | undefined> {
