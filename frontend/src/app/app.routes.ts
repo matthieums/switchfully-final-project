@@ -23,9 +23,8 @@ export const routes: Routes = [
   },
 
   {
-    path: 'submodules/overview',
+    path: 'modules/:moduleId/submodules',
     component: SubmoduleOverview,
-    title: 'Sub-module overview',
+    title: 'Submodule overview',
   },
-
 ];
