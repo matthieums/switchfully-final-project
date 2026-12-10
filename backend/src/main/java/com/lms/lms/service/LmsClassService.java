@@ -33,7 +33,7 @@ public class LmsClassService {
         this.authorizationService = authorizationService;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional()
     public ClassResponse createClass(ClassCreateRequest dto) {
         LmsCourse course = dto.courseId() == null
             ? null
