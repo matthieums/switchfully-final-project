@@ -12,8 +12,6 @@ describe('StudentProfileDetails', () => {
 
   const el = () => fixture.nativeElement as HTMLElement;
 
-  // Complete fixture: the compiler checks it against the interface (no cast).
-  // Adjust lmsClass if your ClassSummary has different fields.
   const student: StudentDetails = {
     id: 7,
     firstname: 'Ann',
