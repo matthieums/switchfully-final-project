@@ -3,6 +3,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { required, maxLength, form, FormField, FormRoot } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
 import { CodelabService, LmsSubModuleSummaryResponse } from '../service/codelabService';
+import { ToastService } from '../service/toastService';
 
 @Component({
   imports: [FormField, FormRoot, RouterLink],
@@ -12,6 +13,7 @@ import { CodelabService, LmsSubModuleSummaryResponse } from '../service/codelabS
 })
 export class CodelabForm implements OnInit {
   private codelabService = inject(CodelabService);
+  private toastService = inject(ToastService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
 
@@ -42,19 +44,25 @@ export class CodelabForm implements OnInit {
           const currentId = this.codelabId();
           const formValue = this.codelabModel();
 
-          if (currentId !== null) {
-            await firstValueFrom(
-              this.codelabService.update(currentId, {
-                name: formValue.name,
-                subModuleIds: this.assignedSubModules().map((sm) => sm.subModuleId),
-              }),
-            );
-            await this.router.navigate(['/codelab', currentId]);
-          } else {
-            const created = await firstValueFrom(
-              this.codelabService.create({ name: formValue.name }),
-            );
-            await this.router.navigate(['/codelab', created.id]);
+          try {
+            if (currentId !== null) {
+              await firstValueFrom(
+                this.codelabService.update(currentId, {
+                  name: formValue.name,
+                  subModuleIds: this.assignedSubModules().map((sm) => sm.subModuleId),
+                }),
+              );
+              this.toastService.success('Codelab updated successfully.');
+              await this.router.navigate(['/codelab', currentId]);
+            } else {
+              const created = await firstValueFrom(
+                this.codelabService.create({ name: formValue.name }),
+              );
+              this.toastService.success('Codelab created successfully.');
+              await this.router.navigate(['/codelab', created.id]);
+            }
+          } catch (error) {
+            this.toastService.error('Something went wrong while saving the codelab.');
           }
         },
       },
@@ -67,14 +75,18 @@ export class CodelabForm implements OnInit {
       const id = Number(idParam);
       this.codelabId.set(id);
 
-      const [detail, allSubs] = await Promise.all([
-        firstValueFrom(this.codelabService.getById(id)),
-        firstValueFrom(this.codelabService.getAllSubModules()),
-      ]);
+      try {
+        const [detail, allSubs] = await Promise.all([
+          firstValueFrom(this.codelabService.getById(id)),
+          firstValueFrom(this.codelabService.getAllSubModules()),
+        ]);
 
-      this.codelabModel.set({ name: detail.name });
-      this.assignedSubModules.set(detail.subModules ?? []);
-      this.allSubModules.set(allSubs);
+        this.codelabModel.set({ name: detail.name });
+        this.assignedSubModules.set(detail.subModules ?? []);
+        this.allSubModules.set(allSubs);
+      } catch (error) {
+        this.toastService.error('Failed to load codelab details.');
+      }
     }
   }
 
