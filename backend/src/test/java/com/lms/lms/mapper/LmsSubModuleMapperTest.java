@@ -28,7 +28,7 @@ class LmsSubModuleMapperTest {
         LmsSubModuleResponse response = LmsSubModuleMapper.toResponse(subModule, 5L);
 
         assertEquals(12L, response.subModuleId().longValue());
-        assertEquals(5L, response.ModuleId().longValue());
+        assertEquals(5L, response.moduleId().longValue());
         assertEquals("Inheritance", response.name());
     }
 }

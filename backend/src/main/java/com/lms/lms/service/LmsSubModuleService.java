@@ -3,11 +3,14 @@ package com.lms.lms.service;
 import com.lms.lms.api.dto.ListOverviewLmsSubModulesResponse;
 import com.lms.lms.api.dto.UpdateLmsSubModuleRequest;
 import com.lms.lms.api.dto.UpdatedLmsSubModuleResponse;
+import com.lms.lms.domain.LmsModule;
 import com.lms.lms.domain.LmsSubModule;
 import com.lms.lms.exception.ModuleNotFoundException;
 import com.lms.lms.mapper.LmsSubModuleMapper;
+import com.lms.lms.repository.LmsModuleRepository;
 import com.lms.lms.repository.LmsSubModuleRepository;
 import jakarta.validation.Valid;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,9 +19,13 @@ import org.springframework.transaction.annotation.Transactional;
 public class LmsSubModuleService {
 
     private final LmsSubModuleRepository lmsSubModuleRepository;
+    private final LmsModuleRepository lmsModuleRepository;
+    private final StudentAccessService studentAccessService;
 
-    public LmsSubModuleService(LmsSubModuleRepository lmsSubModuleRepository) {
+    public LmsSubModuleService(LmsSubModuleRepository lmsSubModuleRepository, LmsModuleRepository lmsModuleRepository, StudentAccessService studentAccessService) {
         this.lmsSubModuleRepository = lmsSubModuleRepository;
+        this.lmsModuleRepository = lmsModuleRepository;
+        this.studentAccessService = studentAccessService;
     }
 
     public void save(LmsSubModule subModule){
@@ -36,7 +43,16 @@ public class LmsSubModuleService {
         return LmsSubModuleMapper.toUpdateResponse(oldName, subModule.getName());
     }
 
-    public ListOverviewLmsSubModulesResponse getOverviewLmsSubModules() {
-        return LmsSubModuleMapper.toListOverviewResponse(lmsSubModuleRepository.findAll().stream().toList());
+    @Transactional
+    public ListOverviewLmsSubModulesResponse getOverviewLmsSubModules(long moduleId) {
+
+        if (!studentAccessService.hasModuleAccess(moduleId)) {
+            throw new AccessDeniedException("Access Denied");
+        }
+
+        LmsModule module = lmsModuleRepository.findById(moduleId)
+                .orElseThrow(ModuleNotFoundException::new);
+
+        return LmsSubModuleMapper.toListOverviewResponse(module.getSubModules().stream().toList());
     }
 }
