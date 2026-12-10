@@ -4,11 +4,14 @@ import com.lms.lms.api.dto.ClassCreateRequest;
 import com.lms.lms.api.dto.ClassResponse;
 import com.lms.lms.api.dto.ClassOverviewResponse;
 import com.lms.lms.service.LmsClassService;
+import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.MediaType;
+
+import java.util.List;
 
 @RestController
 @CrossOrigin(origins = "http://localhost:4200")
@@ -33,5 +36,11 @@ public class ClassController {
     @ResponseStatus(HttpStatus.OK)
     public ClassOverviewResponse overview(@PathVariable Long id) {
         return lmsClassService.classOverview(id);
+    }
+
+    @PreAuthorize("hasAnyRole('STUDENT','COACH')")
+    @GetMapping
+    public List<ClassResponse> myClasses() {
+        return lmsClassService.classesForCurrentUser();
     }
 }
