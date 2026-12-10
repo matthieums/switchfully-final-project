@@ -21,7 +21,8 @@ public class UserService {
 
     public UserService(LmsUserRepository users,
                        LmsCoachService coachService,
-                       StudentService studentService) {
+                       StudentService studentService
+    ) {
         this.users = users;
         this.coachService = coachService;
         this.studentService = studentService;
@@ -45,7 +46,7 @@ public class UserService {
         if (hasRole(auth, "ROLE_STUDENT")) studentService.ensureStudent(user);
     }
 
-    private JwtAuthenticationToken currentAuthentication() {
+    public JwtAuthenticationToken currentAuthentication() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (!(auth instanceof JwtAuthenticationToken token)) {
             throw new ForbiddenException("Invalid Authentication");
@@ -70,12 +71,16 @@ public class UserService {
         return value;
     }
 
-    private boolean hasRole(Authentication auth, String role) {
+    boolean hasRole(Authentication auth, String role) {
         return auth.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals(role));
     }
 
     public boolean currentUserIsCoach() {
         return hasRole(currentAuthentication(), "ROLE_COACH");
+    }
+
+    public boolean currentUserIsStudent() {
+        return hasRole(currentAuthentication(), "ROLE_STUDENT");
     }
 }

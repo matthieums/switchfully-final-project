@@ -9,4 +9,5 @@ import java.util.List;
 public interface LmsCoachRepository extends JpaRepository<LmsCoach, Long> {
     List<LmsCoach> findByLmsClasses_Id(Long classId);
 
+    List<LmsCoach> id(Long id);
 }

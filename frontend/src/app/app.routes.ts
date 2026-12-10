@@ -5,6 +5,9 @@ import {CreateCourse} from './create-course/create-course';
 import { CourseDetail } from './course-detail/course-detail';
 import { EditCourse } from './edit-course/edit-course';
 import { Profile } from './profile/profile';
+import { ClassOverview } from './class-overview/class-overview';
+import { CoachProfileDetails } from './coach-details/coach-details';
+import { StudentProfileDetails } from './student-details/student-details';
 import { SubmoduleOverview } from './submodules/submodule-overview/submodule-overview';
 
 
@@ -23,6 +26,21 @@ export const routes: Routes = [
     path: 'me',
     component: Profile,
     title: 'Your profile',
+  },
+  {
+    path: 'class/:id',
+    component: ClassOverview,
+    title: 'Class Overview',
+  },
+  {
+    path: 'students/:id',
+    component: StudentProfileDetails,
+    title: 'Student',
+  },
+  {
+    path: 'coaches/:id',
+    component: CoachProfileDetails,
+    title: 'Coach',
   },
   {
     path: 'create-course',

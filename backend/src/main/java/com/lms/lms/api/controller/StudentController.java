@@ -1,5 +1,6 @@
 package com.lms.lms.api.controller;
 
+import com.lms.lms.api.dto.LmsStudentDetails;
 import com.lms.lms.api.dto.StudentRegisterRequest;
 import com.lms.lms.api.dto.LmsStudentUpdateRequest;
 import com.lms.lms.api.dto.StudentResponse;
@@ -27,21 +28,19 @@ import org.springframework.web.bind.annotation.*;
 public class StudentController {
     UserService userService;
     StudentService studentService;
-    StudentMapper studentMapper;
 
 
-    public StudentController(StudentService studentService, StudentMapper studentMapper, UserService userService) {
+    public StudentController(StudentService studentService, UserService userService) {
         this.studentService = studentService;
-        this.studentMapper = studentMapper;
         this.userService = userService;
     }
 
     @PreAuthorize("hasRole('STUDENT')")
     @ResponseStatus(HttpStatus.OK)
     @GetMapping("/me")
-    public StudentResponse getMyProfile() {
+    public LmsStudentDetails getMyProfile() {
         Long id = userService.currentUserId();
-        return studentMapper.mapToStudentResponse(studentService.findById(id));
+        return StudentMapper.toDetails(studentService.findById(id));
     }
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
@@ -54,8 +53,13 @@ public class StudentController {
     @ResponseStatus(HttpStatus.OK)
     @PutMapping
     public StudentResponse updateProfile(@RequestBody @Valid LmsStudentUpdateRequest request){
-        return studentMapper.mapToStudentResponse(studentService.update(request));
+        return StudentMapper.mapToStudentResponse(studentService.update(request));
     }
 
-
+    @PreAuthorize("hasRole('COACH')")
+    @ResponseStatus(HttpStatus.OK)
+    @GetMapping("/{id}")
+    public LmsStudentDetails getStudentDetails(@PathVariable Long id) {
+        return studentService.getDetails(id);
+    }
 }

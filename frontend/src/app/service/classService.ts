@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { ClassDetails } from '../model/ClassDetails';
 
 export interface ClassCreateRequest {
   name: string;
@@ -18,5 +19,9 @@ export class ClassService {
 
   create(request: ClassCreateRequest): Observable<ClassCreatedResponse> {
     return this.http.post<ClassCreatedResponse>('http://localhost:8080/class', request);
+  }
+
+  get(id: number): Observable<ClassDetails> {
+    return this.http.get<ClassDetails>(`http://localhost:8080/class/${id}`);
   }
 }
