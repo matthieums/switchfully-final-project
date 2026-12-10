@@ -1,10 +1,11 @@
 import { Component, inject, input } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { SubmoduleService } from '../../service/submoduleService'
+import { RouterLink } from '@angular/router';
 
 
 @Component({
-  imports: [],
+  imports: [RouterLink],
   selector: 'app-submodule-overview',
   styleUrl: './submodule-overview.scss',
   templateUrl: './submodule-overview.html',

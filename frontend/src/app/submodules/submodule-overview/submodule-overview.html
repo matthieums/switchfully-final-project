@@ -1,4 +1,4 @@
-<h1>Submodules overview</h1>
+<h3>The module's name would go here...</h3>
 
 @if (submodulesResource.isLoading()) {
   <p>Loading submodules...</p>
@@ -6,11 +6,30 @@
 @else if (submodulesResource.error()) {
   <p>Something went wrong while loading submodules.</p>
 }
-@else if (submodulesResource.hasValue()) {
-  @for (submodule of submodulesResource.value().subModules; track submodule.id) {
-    <p>{{ submodule.name }}</p>
+@else{
+  <a [routerLink]="['/edit-course']"
+     class="btn btn-outline-primary btn-sm">
+    Edit
+  </a>
+  @if (submodulesResource.hasValue() && submodulesResource.value().subModules.length === 0){
+    <div class="text-center text-muted border border-dashed rounded p-4">
+      <p class="mb-1 fw-semibold">No Sub-Modules yet</p>
+      <small>Sub-Modules you add to this module will appear here.</small>
+    </div>
   }
+  @else if (submodulesResource.hasValue()) {
+    @for (submodule of submodulesResource.value().subModules; track submodule.id) {
+      <p>{{ submodule.name }}</p>
+    }
+  }
+  <a class="btn btn-primary m-3" [routerLink]="['/courses']">
+    Add Sub-module
+  </a>
 }
+
+
+
+
 
 
 
