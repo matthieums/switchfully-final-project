@@ -24,14 +24,18 @@
   @if (c.students.length) {
     <table class="table table-striped">
       <thead>
-      <tr><th>Name</th><th>Display name</th><th>Email</th></tr>
+      <tr><th>Name</th></tr>
       </thead>
       <tbody>
         @for (s of c.students; track s.id) {
             <tr>
-              <td>{{ s.firstname }} {{ s.lastname }}</td>
-              <td><a>{{ s.displayName }}</a></td>
-              <td>{{ s.email }}</td>
+              <td>
+                @if (auth.isCoach) {
+                  <a [routerLink]="['/students', s.id]">{{ s.displayName }}</a>
+                } @else {
+                  {{ s.displayName }}
+                }
+              </td>
             </tr>
         }
       </tbody>

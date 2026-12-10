@@ -25,21 +25,16 @@ export const routes: Routes = [
   {
     path: 'class/:id',
     component: ClassOverview,
-    title: 'Class Overview'
+    title: 'Class Overview',
   },
   {
     path: 'students/:id',
     component: StudentProfileDetails,
-    title: 'Student'
+    title: 'Student',
   },
   {
     path: 'coaches/:id',
     component: CoachProfileDetails,
-    title: 'Coach'
-  },
-  {
-    path: 'profile',
-    component: Profile,
-    title: 'My profile'
+    title: 'Coach',
   },
 ];

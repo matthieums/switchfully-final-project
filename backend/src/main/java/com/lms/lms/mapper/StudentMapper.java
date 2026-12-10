@@ -1,5 +1,6 @@
 package com.lms.lms.mapper;
 
+import com.lms.lms.api.dto.ClassMemberResponse;
 import com.lms.lms.api.dto.LmsStudentDetails;
 import com.lms.lms.api.dto.StudentResponse;
 import com.lms.lms.domain.LmsStudent;
@@ -36,5 +37,18 @@ public class StudentMapper {
                 student.getLmsClass() == null ? null :
                         LmsClassMapper.toResponse(student.getLmsClass())
         );
+    }
+
+    public static ClassMemberResponse toClassMember(LmsStudent student) {
+        return new ClassMemberResponse(
+                student.getId(),
+                student.getLmsUser().getDisplayName()
+        );
+    }
+
+    public static List<ClassMemberResponse> toClassMember(List<LmsStudent> students) {
+        return students.stream()
+                .map(StudentMapper::toClassMember)
+                .toList();
     }
 }

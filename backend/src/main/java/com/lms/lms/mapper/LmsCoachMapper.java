@@ -1,5 +1,6 @@
 package com.lms.lms.mapper;
 
+import com.lms.lms.api.dto.ClassMemberResponse;
 import com.lms.lms.api.dto.LmsCoachDetails;
 import com.lms.lms.api.dto.LmsCoachResponse;
 import com.lms.lms.domain.LmsCoach;
@@ -32,4 +33,18 @@ public class LmsCoachMapper {
                                 .toList()
         );
     }
+
+    public static ClassMemberResponse toClassMember(LmsCoach coach) {
+        return new ClassMemberResponse(
+                coach.getId(),
+                coach.getLmsUsers().getDisplayName()
+        );
+    }
+
+    public static List<ClassMemberResponse> toClassMember(List<LmsCoach> coaches) {
+        return coaches.stream()
+                .map(LmsCoachMapper::toClassMember)
+                .toList();
+    }
+
 }

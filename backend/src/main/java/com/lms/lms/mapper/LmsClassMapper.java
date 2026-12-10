@@ -34,8 +34,8 @@ public class LmsClassMapper {
                 lmsClass.getId(),
                 lmsClass.getName(),
                 lmsClass.getCourse() == null ? null : lmsClass.getCourse().getId(),
-                StudentMapper.mapToStudentResponse(students),
-                LmsCoachMapper.toDto(coaches)
+                StudentMapper.toClassMember(students),
+                LmsCoachMapper.toClassMember(coaches)
         );
     }
 

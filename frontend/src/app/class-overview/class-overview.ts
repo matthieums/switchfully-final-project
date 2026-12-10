@@ -4,16 +4,17 @@ import { ClassDetails } from '../model/ClassDetails';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ClassService } from '../service/classService';
 import { LoadingSpinner } from '../loading-spinner/loading-spinner';
-
+import { AuthService } from '../auth.service/auth.service';
+import { RouterLink } from '@angular/router';
 @Component({
-  imports: [LoadingSpinner],
+  imports: [LoadingSpinner, RouterLink],
   selector: 'app-class-overview',
   styleUrl: './class-overview.scss',
   templateUrl: './class-overview.html',
 })
 export class ClassOverview {
   classService = inject(ClassService);
-
+  auth = inject(AuthService);
   id = input.required<number>();
 
   classInfo = resource<ClassDetails, number>({
@@ -21,7 +22,7 @@ export class ClassOverview {
     loader: ({ params }) => {
       console.log('Resource loader triggered:', params);
       return firstValueFrom(this.classService.get(params));
-    }
+    },
   });
 
   protected readonly errorMessage = computed(() => {
