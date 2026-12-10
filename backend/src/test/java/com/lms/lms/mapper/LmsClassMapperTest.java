@@ -1,5 +1,6 @@
 package com.lms.lms.mapper;
 
+import com.lms.lms.api.dto.ClassMemberResponse;
 import com.lms.lms.api.dto.ClassOverviewResponse;
 import com.lms.lms.api.dto.ClassResponse;
 import com.lms.lms.api.dto.StudentResponse;
@@ -10,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.AssertionsForClassTypes.tuple;
 
 class LmsClassMapperTest {
     private LmsCoach coach;
@@ -48,8 +50,9 @@ class LmsClassMapperTest {
         assertThat(response.getCourseId()).isNull();
     }
 
-    private LmsStudent student(Long id, String first, String last, String email) {
-        LmsStudent s = new LmsStudent(new LmsUser("kc-" + id, first, last, first, email));
+    private LmsStudent student(Long id, String firstname, String lastname, String displayName) {
+        LmsStudent s = new LmsStudent(new LmsUser(
+                "kc-" + id, firstname, lastname, displayName, "s" + id + "@lms.com"));
         s.setId(id);
         return s;
     }
@@ -77,16 +80,15 @@ class LmsClassMapperTest {
     void overview_mapsAllStudents() {
         LmsClass lmsClass = new LmsClass("Java", null);
         List<LmsStudent> students = List.of(
-                student(1L, "Ann", "Lee", "ann@lms.com"),
-                student(2L, "Bob", "Ray", "bob@lms.com"));
+                student(1L, "Ann", "Lee", "Annie"),
+                student(2L, "Bob", "Ray", "Bobby"));
 
         ClassOverviewResponse response =
                 LmsClassMapper.toOverviewResponse(lmsClass, students, List.of());
 
-        assertThat(response.students()).hasSize(2);
         assertThat(response.students())
-                .extracting(StudentResponse::email)
-                .containsExactly("ann@lms.com", "bob@lms.com");
+                .extracting(ClassMemberResponse::id, ClassMemberResponse::displayName)
+                .containsExactly(tuple(1L, "Annie"), tuple(2L, "Bobby"));
     }
 
     @Test

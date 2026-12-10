@@ -94,8 +94,9 @@ class ClassControllerTest extends IntegrationTestBase {
         return classRepository.save(lmsClass);
     }
 
-    private LmsStudent persistStudentInClass(LmsClass c, String sub, String email) {
-        LmsUser user = new LmsUser(sub, "Stu", "Dent", "Stu", email);
+    private LmsStudent persistStudentInClass(LmsClass c, String sub, String displayName) {
+        LmsUser user = new LmsUser(sub, "Stu", "Dent", displayName,
+                displayName.toLowerCase().replace(" ", "") + "-" + sub + "@lms.com");
         LmsStudent s = new LmsStudent(user);
         s.setLmsClass(c);
         return studentRepository.save(s);
@@ -193,18 +194,18 @@ class ClassControllerTest extends IntegrationTestBase {
             @Test
             void returnsStudentsAndCoaches() {
                 LmsClass c = persistClassWithCoach("Java 2027", null);
-                persistStudentInClass(c, UUID.randomUUID().toString(), "ann@lms.com");
-                persistStudentInClass(c, UUID.randomUUID().toString(), "bob@lms.com");
+                persistStudentInClass(c, UUID.randomUUID().toString(), "Annie");
+                persistStudentInClass(c, UUID.randomUUID().toString(), "Bobby");
 
                 getOverview(coachToken(), c.getId())
                         .statusCode(200)
                         .body("id", equalTo(c.getId().intValue()))
                         .body("name", equalTo("Java 2027"))
                         .body("students", hasSize(2))
-                        .body("students.email", containsInAnyOrder("ann@lms.com", "bob@lms.com"))
-                        .body("coaches", hasSize(1));
+                        .body("students.displayName", containsInAnyOrder("Annie", "Bobby"))
+                        .body("coaches", hasSize(1))
+                        .body("coaches[0].displayName", equalTo("Alice"));
             }
-
             @Test
             void includesCourseId() {
                 LmsCourse course = courseRepository.save(new LmsCourse("coursexyz"));
@@ -237,12 +238,12 @@ class ClassControllerTest extends IntegrationTestBase {
             void doesNotListStudentsOfOtherClasses() {
                 LmsClass mine = persistClassWithCoach("Mine", null);
                 LmsClass other = persistClassWithCoach("Other", null);
-                persistStudentInClass(mine, UUID.randomUUID().toString(), "mine@lms.com");
-                persistStudentInClass(other, UUID.randomUUID().toString(), "other@lms.com");
+                persistStudentInClass(mine, UUID.randomUUID().toString(), "Mine Student");
+                persistStudentInClass(other, UUID.randomUUID().toString(), "Other Student");
 
                 getOverview(coachToken(), mine.getId())
                         .statusCode(200)
-                        .body("students.email", contains("mine@lms.com"));
+                        .body("students.displayName", contains("Mine Student"));
             }
 
             @Test

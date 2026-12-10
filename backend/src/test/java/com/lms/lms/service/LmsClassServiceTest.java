@@ -1,6 +1,7 @@
 package com.lms.lms.service;
 
 import com.lms.lms.api.dto.ClassCreateRequest;
+import com.lms.lms.api.dto.ClassMemberResponse;
 import com.lms.lms.api.dto.ClassOverviewResponse;
 import com.lms.lms.api.dto.ClassResponse;
 import com.lms.lms.domain.LmsClass;
@@ -23,8 +24,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 import java.util.Optional;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.argThat;
 import static org.mockito.Mockito.doThrow;
@@ -55,14 +55,15 @@ class LmsClassServiceTest {
         return c;
     }
 
-    private LmsStudent student(Long id, String email) {
-        LmsStudent s = new LmsStudent(new LmsUser("kc-" + id, "First", "Last", "First", email));
+    private LmsStudent student(Long id, String displayName) {
+        LmsStudent s = new LmsStudent(new LmsUser(
+                "kc-" + id, "First", "Last", displayName, "s" + id + "@lms.com"));
         s.setId(id);
         return s;
     }
 
     private LmsCoach coach(Long id) {
-        LmsUser user = new LmsUser("kc-c" + id, "Co", "Ach", "coach", "c" + id + "@lms.com");
+        LmsUser user = new LmsUser("kc-c" + id, "Co", "Ach", "Coach " + id, "c" + id + "@lms.com");
         user.setId(id);
         LmsCoach c = new LmsCoach.CoachBuilder().withUser(user).build();
         c.setId(id);
@@ -148,17 +149,18 @@ class LmsClassServiceTest {
             void returnsClassWithItsStudentsAndCoaches() {
                 LmsClass c = classWithId(5L, "Java", null);
                 givenClass(c,
-                        List.of(student(1L, "ann@lms.com"), student(2L, "bob@lms.com")),
+                        List.of(student(1L, "Annie"), student(2L, "Bobby")),
                         List.of(coach(10L)));
 
                 ClassOverviewResponse response = classService.classOverview(5L);
 
                 assertThat(response.name()).isEqualTo("Java");
-                assertThat(response.students()).hasSize(2);
                 assertThat(response.students())
-                        .extracting(s -> s.email())
-                        .containsExactly("ann@lms.com", "bob@lms.com");
-                assertThat(response.coaches()).hasSize(1);
+                        .extracting(ClassMemberResponse::id, ClassMemberResponse::displayName)
+                        .containsExactly(tuple(1L, "Annie"), tuple(2L, "Bobby"));
+                assertThat(response.coaches())
+                        .extracting(ClassMemberResponse::id, ClassMemberResponse::displayName)
+                        .containsExactly(tuple(10L, "Coach 10"));
             }
 
             @Test
