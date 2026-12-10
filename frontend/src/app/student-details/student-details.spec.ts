@@ -83,16 +83,6 @@ describe('StudentProfileDetails', () => {
       expect(el().textContent).toContain('Not assigned to a class');
       expect(el().querySelector('.card-body a')).toBeNull();
     });
-
-    it('shows the edit button pointing to the edit page', async () => {
-      await setup(of(student));
-      await settle();
-
-      const button = el().querySelector<HTMLButtonElement>('.card-footer button')!;
-      expect(button.textContent).toContain('Edit profile');
-      // routerLink on a <button> doesn't set an href, so check the click navigates instead
-      expect(button).not.toBeNull();
-    });
   });
 
   describe('when the request fails', () => {

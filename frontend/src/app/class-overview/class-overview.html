@@ -4,7 +4,7 @@
   <div class="alert alert-danger" role="alert">{{ message }}</div>
 } @else if (classInfo.value(); as c) {
 
-  <h2>{{ c.name }}</h2>
+  <h2>{{ c.name }} <span class="text-muted fs-6 fw-normal"> #{{ c.id }}</span></h2>
   <p class="text-muted">
     @if (c.courseId !== null) { Course #{{ c.courseId }} } @else { No course assigned }
   </p>
@@ -13,7 +13,7 @@
   @if (c.coaches.length) {
     <ul class="list-group mb-4">
       @for (coach of c.coaches; track coach.id) {
-        <li class="list-group-item">Coach #{{ coach.id }}</li>
+        <li class="list-group-item">Coach {{ coach.displayName }}</li>
       }
     </ul>
   } @else {
