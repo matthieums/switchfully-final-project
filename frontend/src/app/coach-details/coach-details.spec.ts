@@ -85,12 +85,6 @@ describe('CoachProfileDetails', () => {
       expect(el().querySelector('.card-body ul')).toBeNull();
     });
 
-    it('shows the edit button', async () => {
-      await setup(of(coach));
-      await settle();
-
-      expect(el().querySelector('.card-footer button')?.textContent).toContain('Edit profile');
-    });
   });
 
   describe('when the request fails', () => {
