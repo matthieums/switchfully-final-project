@@ -4,7 +4,7 @@
   <p>Loading submodules...</p>
 }
 @else if (submodulesResource.error()) {
-  <p>Something went wrong while loading submodules.</p>
+  <p>Something went wrong while loading submodules. {{submodulesResource.error()}}</p>
 }
 @else if (submodulesResource.hasValue()) {
   @for (submodule of submodulesResource.value().subModules; track submodule.id) {

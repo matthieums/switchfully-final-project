@@ -10,7 +10,7 @@ public record CodelabCreateRequest(
         @Schema(description = "Name of the codelad", example = "Javascript basics")
         String name,
 
-        @NotBlank(message = "Description is required")
+
         @Size(max = 50, message = "Description name must be at most 50 characters")
         @Schema(description = "Description of the codelab", example = "A basic introduction to Javascript")
         String description

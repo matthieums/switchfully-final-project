@@ -3,7 +3,7 @@ package com.lms.lms.service;
 import com.lms.lms.api.dto.CodelabCreateRequest;
 import com.lms.lms.api.dto.CodelabCreatedResponse;
 import com.lms.lms.api.dto.CodelabUpdateRequest;
-import com.lms.lms.api.dto.CodelabUpdatedResponse;
+import com.lms.lms.api.dto.CodelabDetailResponse;
 import com.lms.lms.domain.LmsCodelab;
 import com.lms.lms.domain.LmsSubModule;
 import com.lms.lms.exception.CodelabNotFoundException;
@@ -98,7 +98,7 @@ class LmsCodelabServiceTest {
         when(lmsSubModuleRepository.findAllById(Set.of(10L))).thenReturn(List.of(subModule));
 
         // Act
-        CodelabUpdatedResponse response = codelabService.update(codelabId, request);
+        CodelabDetailResponse response = codelabService.update(codelabId, request);
 
         // Assert
         assertThat(response.id()).isEqualTo(codelabId);
