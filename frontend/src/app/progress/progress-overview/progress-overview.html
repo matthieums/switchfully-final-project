@@ -1,0 +1,7 @@
+@if (tocResource.isLoading()) {
+  <p>Loading...</p>
+} @else if (tocResource.error()) {
+  <p>Something went wrong.</p>
+} @else if (tocResource.hasValue()) {
+  <app-table-of-contents [toc]="tocResource.value()" />
+}

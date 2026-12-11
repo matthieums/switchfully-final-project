@@ -6,6 +6,7 @@ import { CourseDetail } from './course-detail/course-detail';
 import { EditCourse } from './edit-course/edit-course';
 import { Profile } from './profile/profile';
 import { SubmoduleOverview } from './submodules/submodule-overview/submodule-overview';
+import { ProgressOverview } from './progress/progress-overview/progress-overview';
 
 
 export const routes: Routes = [
@@ -44,5 +45,10 @@ export const routes: Routes = [
     path: 'modules/:moduleId/submodules',
     component: SubmoduleOverview,
     title: 'Submodule overview',
+  },
+
+  {
+    path: 'progress',
+    component: ProgressOverview,
   },
 ];

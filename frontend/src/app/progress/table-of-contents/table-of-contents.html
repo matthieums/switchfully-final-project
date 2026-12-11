@@ -1,0 +1,17 @@
+<h2>{{ toc().courseName }}</h2>
+
+@for (module of toc().modules; track module.id) {
+  <h4>
+    {{ module.name }}
+    ({{ module.progressCounts.completedCodelabs }}/{{ module.progressCounts.totalCodelabs }})
+  </h4>
+
+  <ul>
+    @for (subModule of module.subModules; track subModule.id) {
+      <li>
+        {{ subModule.name }}
+        ({{ subModule.progressCounts.completedCodelabs }}/{{ subModule.progressCounts.totalCodelabs }})
+      </li>
+    }
+  </ul>
+}
