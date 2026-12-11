@@ -1,1 +1,33 @@
 /* You can add global styles to this file, and also import other style files */
+
+:root,
+[data-bs-theme="light"] {
+  --tblr-primary: #6366f1;
+  --tblr-secondary: #14b8a6;
+  --tblr-success: #22c55e;
+  --tblr-warning: #f59e0b;
+  --tblr-danger: #ef4444;
+  --tblr-info: #0ea5e9;
+
+  --tblr-body-bg: #f1f5f9;
+  --tblr-body-color: #1e293b;
+  --tblr-bg-surface: #ffffff;
+  --tblr-border-color: #e2e8f0;
+
+  --tblr-border-radius: 0.75rem;
+  --tblr-border-radius-lg: 1rem;
+}
+
+[data-bs-theme="dark"] {
+  --tblr-primary: #818cf8;
+  --tblr-secondary: #2dd4bf;
+  --tblr-success: #4ade80;
+  --tblr-warning: #fbbf24;
+  --tblr-danger: #f87171;
+  --tblr-info: #38bdf8;
+
+  --tblr-body-bg: #0f172a;
+  --tblr-body-color: #f1f5f9;
+  --tblr-bg-surface: #1e293b;
+  --tblr-border-color: #334155;
+}

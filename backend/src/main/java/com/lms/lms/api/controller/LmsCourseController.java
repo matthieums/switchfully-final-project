@@ -1,9 +1,6 @@
 package com.lms.lms.api.controller;
 
-import com.lms.lms.api.dto.LmsCourseCreatedResponse;
-import com.lms.lms.api.dto.LmsCourseCreateRequest;
-import com.lms.lms.api.dto.LmsCourseIncludeModulesResponse;
-import com.lms.lms.api.dto.LmsCourseUpdateRequest;
+import com.lms.lms.api.dto.*;
 import com.lms.lms.mapper.LmsCourseMapper;
 import com.lms.lms.service.LmsCourseService;
 import jakarta.validation.Valid;
@@ -52,4 +49,11 @@ public class LmsCourseController {
     public LmsCourseIncludeModulesResponse getCourse(@PathVariable Long id) {
         return lmsCourseMapper.toResponseIncludeModules(lmsCourseService.findById(id));
     }
+
+    @PreAuthorize("hasRole('STUDENT')")
+    @GetMapping(path = "/{id}/toc", produces = "application/json")
+    public LmsTableOfContentsResponse getTableOfContents(@PathVariable Long id) {
+        return lmsCourseService.getTableOfContentsByCourseId(id);
+    }
+
 }
