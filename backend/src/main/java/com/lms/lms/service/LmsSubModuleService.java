@@ -55,4 +55,9 @@ public class LmsSubModuleService {
 
         return LmsSubModuleMapper.toListOverviewResponse(module.getSubModules().stream().toList());
     }
+
+    @Transactional
+    public ListOverviewLmsSubModulesResponse getAllLmsSubModules() {
+        return LmsSubModuleMapper.toListOverviewResponse(lmsSubModuleRepository.findAll());
+    }
 }

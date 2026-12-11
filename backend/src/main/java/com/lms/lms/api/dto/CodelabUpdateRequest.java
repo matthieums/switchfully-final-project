@@ -12,7 +12,6 @@ public record CodelabUpdateRequest(
         @Size(max = 100, message = "Description name must be at most 100 characters")
         String name,
 
-        @NotBlank(message = "Description is required")
         @Size(max = 50, message = "Description name must be at most 50 characters")
         @Schema(description = "Description of the codelab", example = "A basic introduction to Javascript")
         String description,

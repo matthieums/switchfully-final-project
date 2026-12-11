@@ -16,9 +16,7 @@ import { Observable } from 'rxjs';
 export class SubmoduleService {
 
   private http = inject(HttpClient);
-
   private baseUrl = 'http://localhost:8080';
-
 
   getSubmoduleOverviews(moduleId: number): Observable<ListSubmoduleOverview> {
     return this.http.get<ListSubmoduleOverview>(`${this.baseUrl}/modules/${moduleId}/submodules`);
@@ -34,8 +32,4 @@ export class SubmoduleService {
       request
     );
   }
-
-
-
-
 }
