@@ -17,7 +17,7 @@ describe('SubmoduleOverview', () => {
     fixture = TestBed.createComponent(SubmoduleOverview);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('submoduleId', 1);
-    await fixture.whenStable();
+    fixture.detectChanges();
   });
 
   it('should create', () => {
