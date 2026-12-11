@@ -6,11 +6,11 @@ type Tab = 'classes' | 'courses';
 
 @Component({
   imports: [ClassView, CourseView],
-  selector: 'app-coach-dashboard',
-  styleUrl: './coach-dashboard.scss',
-  templateUrl: './coach-dashboard.html',
+  selector: 'app-dashboard',
+  styleUrl: './dashboard.scss',
+  templateUrl: './dashboard.html',
 })
-export class CoachDashboard {
+export class Dashboard {
   protected readonly activeTab = signal<Tab>('classes');
 
   select(tab: Tab) {

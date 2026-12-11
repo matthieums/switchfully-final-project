@@ -9,7 +9,7 @@ import { ClassOverview } from './class-overview/class-overview';
 import { CoachProfileDetails } from './coach-details/coach-details';
 import { StudentProfileDetails } from './student-details/student-details';
 import { SubmoduleOverview } from './submodules/submodule-overview/submodule-overview';
-import { CoachDashboard } from './coach-dashboard/coach-dashboard';
+import { Dashboard } from './dashboard/dashboard/dashboard';
 
 export const routes: Routes = [
   {
@@ -65,7 +65,7 @@ export const routes: Routes = [
   },
   {
     path: 'dashboard',
-    component: CoachDashboard,
+    component: Dashboard,
     title: 'Dashboard',
   },
 ];

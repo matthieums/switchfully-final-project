@@ -1,0 +1,132 @@
+@if (auth.isCoach) {
+
+  <!-- ============ COACH: header with search ============ -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="h4 mb-0">Courses</h2>
+    <input class="form-control w-auto" type="search" placeholder="Search courses"
+           aria-label="Search courses"
+           [value]="search()" (input)="search.set($any($event.target).value)">
+  </div>
+
+} @else {
+
+  <!-- ============ STUDENT: simple header ============ -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">My course</h2>
+  </div>
+
+}
+
+@if (courses.isLoading()) {
+
+  <div class="row g-3">
+    @for (n of auth.isCoach ? [1, 2, 3] : [1]; track n) {
+      <div class="col-12 col-md-6 col-xl-4">
+        <div class="card placeholder-glow h-100">
+          <div class="card-body">
+            <span class="placeholder col-7 mb-3"></span>
+            <span class="placeholder col-4"></span>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+} @else if (courses.error()) {
+
+  <div class="alert alert-danger">Unable to load the courses.</div>
+
+} @else {
+
+  <div class="row g-3">
+    @for (c of (auth.isCoach ? filtered() : (courses.value() ?? [])); track c.id) {
+      <div class="col-12 col-md-6 col-xl-4">
+        <div class="card h-100 shadow-sm position-relative">
+          <div class="card-body d-flex flex-column">
+            <h3 class="h6 card-title mb-1">
+              <button type="button"
+                      class="btn btn-link p-0 text-start stretched-link fw-semibold text-decoration-none"
+                      (click)="openCourse(c)">
+                {{ c.name }}
+              </button>
+            </h3>
+            <p class="text-muted small mb-0 mt-auto pt-3">
+              <i class="bi bi-diagram-3 me-1"></i> View composition
+            </p>
+          </div>
+
+          @if (auth.isCoach) {
+            <a class="btn btn-sm btn-light position-absolute top-0 end-0 m-2"
+               style="z-index: 2"
+               [routerLink]="['/edit-course', c.id]"
+               [attr.aria-label]="'Edit ' + c.name">
+              <i class="bi bi-pencil"></i>
+            </a>
+          }
+        </div>
+      </div>
+    } @empty {
+      <div class="col-12 text-center text-muted py-5">
+        @if (!auth.isCoach) {
+          You are not enrolled in a course yet.
+        } @else if (search()) {
+          No course matches "{{ search() }}".
+        } @else {
+          No courses yet.
+        }
+      </div>
+    }
+  </div>
+
+}
+
+@if (modal(); as m) {
+  <app-modal [title]="m.course.name" size="modal-xl" (closed)="closeModal()">
+
+    @if (auth.isCoach) {
+      <div class="d-flex justify-content-end mb-3">
+        <a class="btn btn-primary"
+           [routerLink]="['/edit-course', m.course.id]"
+           (click)="closeModal()">
+          <i class="bi bi-pencil me-1"></i> Edit course
+        </a>
+      </div>
+    }
+
+    <div class="row" style="height: 60vh;">
+
+      <!-- modules list -->
+      <div class="col-md-4 border-end h-100 overflow-auto">
+        <div class="list-group list-group-flush">
+          @for (mod of demoModules; track mod.name; let i = $index) {
+            <button type="button" class="list-group-item list-group-item-action"
+                    [class.active]="selectedModule() === i"
+                    (click)="selectedModule.set(i)">
+              {{ mod.name }}
+              <span class="badge text-bg-secondary float-end">{{ mod.submodules.length }}</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- submodules and codelabs -->
+      <div class="col-md-8 h-100 overflow-auto">
+        @for (s of demoModules[selectedModule()].submodules; track s.name) {
+          <h4 class="h6 mt-2">{{ s.name }}</h4>
+          <ul class="list-group mb-3">
+            @for (cl of s.codelabs; track cl.name) {
+              <li class="list-group-item">
+                <i class="bi bi-code-slash me-2 text-muted"></i>{{ cl.name }}
+              </li>
+            } @empty {
+              <li class="list-group-item text-muted">No codelabs.</li>
+            }
+          </ul>
+        } @empty {
+          <p class="text-muted">No submodules in this module yet.</p>
+        }
+      </div>
+
+    </div>
+  </app-modal>
+}
