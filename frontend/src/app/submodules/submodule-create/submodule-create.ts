@@ -1,64 +1,51 @@
 import { Component, inject, input, signal, output } from '@angular/core';
 import { SubmoduleService } from '../../service/submoduleService';
-import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { CreateSubmoduleRequest, CreateSubmoduleResponse } from '../submodule.model';
+import { Router, RouterLink } from '@angular/router';
+import { form, FormField, FormRoot, required, validate } from '@angular/forms/signals';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [FormField, FormRoot, RouterLink ],
   selector: 'app-submodule-create',
   styleUrl: './submodule-create.scss',
   templateUrl: './submodule-create.html',
 })
 export class SubmoduleCreate {
   private submoduleService = inject(SubmoduleService);
+  private router = inject(Router);
+  newSubmodule = signal<CreateSubmoduleRequest>({ name: '' });
 
-  moduleId = input.required<number>();
+  readonly moduleId = input<string>(); // Not required because the module can also be created without a parent
 
-  submoduleCreated = output<CreateSubmoduleResponse>();
-
-  showForm = signal(false);
-
-  createForm = new FormGroup({
-    name: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(100), Validators.pattern(/\S/)],
-    }),
-  });
-
-  createSubmodule(): void {
-    if (this.createForm.invalid) {
-      return;
-    }
-
-    const request: CreateSubmoduleRequest = {
-      name: this.createForm.controls.name.value,
-    };
-
-    this.isSaving.set(true);
-    this.successMessage.set('');
-    this.errorMessage.set('');
-
-    this.submoduleService.createSubmodule(this.moduleId(), request).subscribe({
-      next: (response) => {
-        this.successMessage.set(`${response.name} was successfully created.`);
-        this.createForm.reset();
-        this.isSaving.set(false);
-        this.showForm.set(false);
-        this.submoduleCreated.emit(response);
+  submoduleForm = form(
+    this.newSubmodule,
+    (request) => {
+      required(request.name, { message: 'You must enter a valid name.' });
+      validate(request.name, ({ value }) =>
+        value().trim().length === 0 && value().length > 0
+          ? { kind: 'blank', message: 'The name cannot be only spaces.' }
+          : undefined,
+      );
+    },
+    {
+      submission: {
+        action: async (f) => {
+          const request = { name: f().value().name.trim() };
+          const moduleId = this.moduleId();
+          try {
+            const created = await firstValueFrom(
+              moduleId
+                ? this.submoduleService.createForModule(moduleId, request)
+                : this.submoduleService.create(request),
+            );
+            await this.router.navigate(['/submodules', created.subModuleId]);
+            return undefined;
+          } catch {
+            return { kind: 'serverError', message: 'The form could not be submitted' };
+          }
+        },
       },
-
-      error: () => {
-        this.errorMessage.set('Could not create submodule');
-        this.isSaving.set(false);
-      },
-    });
-  }
-
-  toggleForm(): void {
-    this.showForm.set(!this.showForm());
-  }
-
-  isSaving = signal(false);
-  successMessage = signal('');
-  errorMessage = signal('');
+    },
+  );
 }

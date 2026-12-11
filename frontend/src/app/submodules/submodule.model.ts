@@ -1,6 +1,14 @@
+import { CodelabResponse } from '../service/codelabService';
+
 export interface SubmoduleOverview {
+  subModuleId: number;
+  name: string;
+}
+
+export interface SubmoduleIncludeCodelabsResponse {
   id: number;
   name: string;
+  codelabs: CodelabResponse[];
 }
 
 export interface ListSubmoduleOverview {
@@ -23,7 +31,7 @@ export interface UpdateSubmoduleResponse {
 }
 
 export interface UpdateSubmoduleRequest {
-  newName: string;
+  name: string;
 }
 
 

@@ -1,8 +1,8 @@
 package com.lms.lms.api.controller;
 
 
-import com.lms.lms.api.dto.LmsModuleCreateRequest;
-import com.lms.lms.api.dto.LmsModuleResponse;
+import com.lms.lms.api.dto.*;
+import com.lms.lms.mapper.LmsModuleMapper;
 import com.lms.lms.service.LmsModuleService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -15,9 +15,11 @@ import org.springframework.web.bind.annotation.*;
 public class LmsModuleController {
     public static final String RESOURCE_NAME = "modules";
     private final LmsModuleService lmsModuleService;
+    private final LmsModuleMapper lmsModuleMapper;
 
-    public LmsModuleController(LmsModuleService lmsModuleService) {
+    public LmsModuleController(LmsModuleService lmsModuleService, LmsModuleMapper lmsModuleMapper) {
         this.lmsModuleService = lmsModuleService;
+        this.lmsModuleMapper = lmsModuleMapper;
     }
 
     @PreAuthorize("hasRole('COACH')")
@@ -29,6 +31,21 @@ public class LmsModuleController {
                                           @Valid
                                           @RequestBody LmsModuleCreateRequest request) {
         return lmsModuleService.createModule(courseId, request);
+    }
+
+    @PreAuthorize("hasRole('COACH')")
+    @GetMapping(path = RESOURCE_NAME + "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.OK)
+    public LmsModuleResponse getModule(@PathVariable Long id) {
+        return lmsModuleMapper.toResponseIncludeSubModules(lmsModuleService.findById(id));
+    }
+
+    @PreAuthorize("hasRole('COACH')")
+    @PutMapping(path = RESOURCE_NAME + "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.OK)
+    public LmsModuleResponse updateModule(@PathVariable Long id,
+                                                 @Valid @RequestBody LmsModuleUpdateRequest request) {
+        return lmsModuleMapper.toResponse(lmsModuleService.update(id, request));
     }
 
 }

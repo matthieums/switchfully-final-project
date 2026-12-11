@@ -1,3 +1,5 @@
+import { SubmoduleOverview } from '../submodules/submodule.model';
+
 export interface Module {}
 
 export interface ModuleResponse {
@@ -5,7 +7,17 @@ export interface ModuleResponse {
   name: string;
 }
 
+export interface ModuleWithSubModulesResponse {
+  id: number;
+  name: string;
+  submodules: SubmoduleOverview[];
+}
+
 export interface ModuleCreateRequest {
+  name: string;
+}
+
+export interface ModuleRequest {
   name: string;
 }
 

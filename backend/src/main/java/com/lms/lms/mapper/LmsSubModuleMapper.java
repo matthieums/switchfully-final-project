@@ -4,16 +4,19 @@ import com.lms.lms.api.dto.LmsCreateSubModuleRequest;
 import com.lms.lms.api.dto.LmsSubModuleResponse;
 import com.lms.lms.api.dto.LmsSubModuleSummaryResponse;
 import com.lms.lms.api.dto.*;
+import com.lms.lms.domain.LmsCodelab;
 import com.lms.lms.domain.LmsSubModule;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Set;
 
 
 @Component
 public class LmsSubModuleMapper {
 
     public LmsSubModuleMapper() {
+
     }
 
     public static LmsSubModule toEntity(LmsCreateSubModuleRequest request) {
@@ -58,6 +61,20 @@ public class LmsSubModuleMapper {
                         .map(LmsSubModuleMapper::toOverviewResponse)
                         .toList()
         );
+    }
+
+    public static LmsSubModuleIncludeCodelabsResponse toSubModuleIncludeCodelabsResponse(LmsSubModule lmsSubModule){
+        return new LmsSubModuleIncludeCodelabsResponse(
+                lmsSubModule.getId(),
+                lmsSubModule.getName(),
+                toCodelabResponseList(lmsSubModule.getCodelabs())
+        );
+    }
+
+    private static List<CodelabResponse> toCodelabResponseList(Set<LmsCodelab> codelabs){
+        return codelabs.stream()
+                .map(LmsCodelabMapper::toResponse)
+                .toList();
     }
 
 

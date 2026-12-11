@@ -6,36 +6,43 @@ import {
   CreateSubmoduleResponse,
   UpdateSubmoduleRequest,
   UpdateSubmoduleResponse,
+  SubmoduleIncludeCodelabsResponse,
 } from '../submodules/submodule.model';
 import { Observable } from 'rxjs';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
-
 export class SubmoduleService {
-
   private http = inject(HttpClient);
 
   private baseUrl = 'http://localhost:8080';
-
 
   getSubmoduleOverviews(moduleId: number): Observable<ListSubmoduleOverview> {
     return this.http.get<ListSubmoduleOverview>(`${this.baseUrl}/modules/${moduleId}/submodules`);
   }
 
-  createSubmodule(moduleId: number, request: CreateSubmoduleRequest) {
-    return this.http.post<CreateSubmoduleResponse>(`${this.baseUrl}/modules/${moduleId}/submodules`, request);
+  getIncludeCodelabs(submoduleId: number): Observable<SubmoduleIncludeCodelabsResponse> {
+    return this.http.get<SubmoduleIncludeCodelabsResponse>(
+      `${this.baseUrl}/submodules/${submoduleId}`,
+    );
+  }
+
+  createForModule(moduleId: string, request: CreateSubmoduleRequest) {
+    return this.http.post<CreateSubmoduleResponse>(
+      `${this.baseUrl}/modules/${moduleId}/submodules`,
+      request,
+    );
+  }
+
+  create(request: CreateSubmoduleRequest) {
+    return this.http.post<CreateSubmoduleResponse>(`${this.baseUrl}/submodules`, request);
   }
 
   updateSubmodule(submoduleId: number, request: UpdateSubmoduleRequest) {
     return this.http.put<UpdateSubmoduleResponse>(
       `${this.baseUrl}/submodules/${submoduleId}`,
-      request
+      request,
     );
   }
-
-
-
-
 }

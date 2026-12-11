@@ -76,7 +76,7 @@ describe('SubmoduleCreate', () => {
 
     typeName('a'.repeat(101));
     expect(submitButton().disabled).toBe(true);
-    expect(fixture.componentInstance.createForm.controls.name.hasError('maxlength')).toBe(true);
+    expect(fixture.componentInstance.submoduleForm.controls.name.hasError('maxlength')).toBe(true);
 
     typeName('a'.repeat(100));
     expect(submitButton().disabled).toBe(false);
@@ -102,7 +102,7 @@ describe('SubmoduleCreate', () => {
     expect(serviceMock.createSubmodule).toHaveBeenCalledWith(5, { name: 'Inheritance' });
     expect(created).toHaveBeenCalledWith(response);
     expect(el().textContent).toContain('Inheritance was successfully created.');
-    expect(fixture.componentInstance.createForm.controls.name.value).toBe('');
+    expect(fixture.componentInstance.submoduleForm.controls.name.value).toBe('');
     expect(el().querySelector('form')).toBeNull();
   });
 

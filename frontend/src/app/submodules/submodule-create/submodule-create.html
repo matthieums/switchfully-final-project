@@ -1,50 +1,19 @@
-<button type="button" (click)="toggleForm()">
-  @if (showForm()){
-    Cancel
-  } @else {
-    + Create submodule
-  }
-</button>
+<h1>Create Sub-Module</h1>
 
-@if (showForm()) {
-<p>Create submodule</p>
+<form [formRoot]="submoduleForm">
+  <label for="name">Module name</label>
+  <input id="name" type="text" [formField]="submoduleForm.name" />
 
-<form [formGroup]="createForm" (ngSubmit)="createSubmodule()">
-
-  <label for="name">Submodule name</label>
-
-  <input id="name" type="text" formControlName="name">
-
-  @if (createForm.controls.name.touched){
-
-    @if (createForm.controls.name.hasError('required')){
-      <p>Name is required.</p>
+  @if (submoduleForm.name().touched() && submoduleForm.name().invalid()) {
+    @for (error of submoduleForm.name().errors(); track error.kind) {
+      <p class="error">{{ error.message }}</p>
     }
-
-    @if (createForm.controls.name.hasError('maxLength')){
-      <p>Name cannot exceed 100 characters.</p>
-    }
-
-    @if (createForm.controls.name.hasError('pattern')) {
-      <p>Name cannot contain only whitespace.</p>
-    }
-
   }
 
-  <button type="submit" [disabled]="createForm.invalid  || isSaving()">
-    @if (isSaving()) {
-      creating...
-    } @else {
-      create submodule
-    }
-  </button>
+  @for (error of submoduleForm().errors(); track error.kind) {
+    <p class="error">{{ error.message }}</p>
+  }
 
+  <button type="submit" [disabled]="submoduleForm().submitting()">Save</button>
+  <a [routerLink]="['/modules', moduleId()]">Cancel</a>
 </form>
-}
-
-@if (successMessage()) {
-  <p>{{ successMessage() }}</p>
-}
-@if (errorMessage()) {
-  <p>{{ errorMessage() }}</p>
-}

@@ -1,13 +1,11 @@
 package com.lms.lms.service;
 
-import com.lms.lms.api.dto.LmsCreateSubModuleRequest;
-import com.lms.lms.api.dto.LmsModuleCreateRequest;
-import com.lms.lms.api.dto.LmsModuleResponse;
-import com.lms.lms.api.dto.LmsSubModuleResponse;
+import com.lms.lms.api.dto.*;
 import com.lms.lms.domain.LmsCourse;
 import com.lms.lms.domain.LmsModule;
 import com.lms.lms.domain.LmsSubModule;
 import com.lms.lms.exception.ModuleNotFoundException;
+import com.lms.lms.exception.NotFoundException;
 import com.lms.lms.mapper.LmsModuleMapper;
 import com.lms.lms.mapper.LmsSubModuleMapper;
 import com.lms.lms.repository.LmsModuleRepository;
@@ -66,5 +64,20 @@ public class LmsModuleService {
     public LmsModule findModuleById(long id) {
         return lmsModuleRepository.findById(id).orElseThrow(ModuleNotFoundException::new);
     }
+
+    public LmsModule findById(Long id) {
+        return lmsModuleRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Module not found."));
+    }
+
+    public LmsModule update(Long id, LmsModuleUpdateRequest request){
+        LmsModule module = lmsModuleRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Module not found."));
+
+        module.setName(request.name());
+
+        return module;
+    }
+
 
 }

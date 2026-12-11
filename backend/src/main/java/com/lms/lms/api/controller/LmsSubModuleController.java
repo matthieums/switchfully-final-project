@@ -1,14 +1,10 @@
 package com.lms.lms.api.controller;
 
-import com.lms.lms.api.dto.ListOverviewLmsSubModulesResponse;
-import com.lms.lms.api.dto.UpdateLmsSubModuleRequest;
-import com.lms.lms.api.dto.UpdatedLmsSubModuleResponse;
+import com.lms.lms.api.dto.*;
 import com.lms.lms.service.LmsSubModuleService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
-import com.lms.lms.api.dto.LmsCreateSubModuleRequest;
-import com.lms.lms.api.dto.LmsSubModuleResponse;
 import com.lms.lms.service.LmsModuleService;
 import org.springframework.web.bind.annotation.*;
 
@@ -56,6 +52,17 @@ public class LmsSubModuleController {
     ){
 
         return lmsSubModuleService.getOverviewLmsSubModules(moduleId);
+
+    }
+
+    @PreAuthorize("hasRole('COACH')")
+    @ResponseStatus(HttpStatus.OK)
+    @GetMapping(RESOURCE_NAME + "/{submoduleId}")
+    public LmsSubModuleIncludeCodelabsResponse getIncludeCodelabs(
+            @PathVariable long submoduleId
+    ){
+
+        return lmsSubModuleService.getLmsSubModulesIncludeCodelabs(submoduleId);
 
     }
 
