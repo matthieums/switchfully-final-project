@@ -25,6 +25,19 @@ public class LmsCodelabMapper {
         );
     }
 
+    public CodelabUpdatedResponse toUpdatedResponse(LmsCodelab codelab) {
+        Set<LmsSubModuleSummaryResponse> subModuleDtos = codelab.getSubModules().stream()
+                .map(LmsSubModuleMapper::toSummaryResponse)
+                .collect(Collectors.toSet());
+
+        return new CodelabUpdatedResponse(
+                codelab.getId(),
+                codelab.getName(),
+                codelab.getDescription(),
+                subModuleDtos
+        );
+    }
+
     public static CodelabResponse toResponse(LmsCodelab codelab) {
         return new CodelabResponse(
                 codelab.getId(),
@@ -32,12 +45,12 @@ public class LmsCodelabMapper {
         );
     }
 
-    public CodelabUpdatedResponse toUpdatedResponse(LmsCodelab codelab) {
+    public CodelabDetailResponse toDetailResponse(LmsCodelab codelab) {
         Set<LmsSubModuleSummaryResponse> subModuleDtos = codelab.getSubModules().stream()
                 .map(LmsSubModuleMapper::toSummaryResponse)
                 .collect(Collectors.toSet());
 
-        return new CodelabUpdatedResponse(
+        return new CodelabDetailResponse(
                 codelab.getId(),
                 codelab.getName(),
                 codelab.getDescription(),

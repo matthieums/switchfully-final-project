@@ -15,7 +15,6 @@ import { Observable } from 'rxjs';
 })
 export class SubmoduleService {
   private http = inject(HttpClient);
-
   private baseUrl = 'http://localhost:8080';
 
   getSubmoduleOverviews(moduleId: number): Observable<ListSubmoduleOverview> {

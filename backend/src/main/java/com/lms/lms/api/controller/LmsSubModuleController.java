@@ -5,6 +5,8 @@ import com.lms.lms.service.LmsSubModuleService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
+import com.lms.lms.api.dto.LmsCreateSubModuleRequest;
+import com.lms.lms.api.dto.LmsSubModuleResponse;
 import com.lms.lms.service.LmsModuleService;
 import org.springframework.web.bind.annotation.*;
 
@@ -64,6 +66,13 @@ public class LmsSubModuleController {
 
         return lmsSubModuleService.getLmsSubModulesIncludeCodelabs(submoduleId);
 
+    }
+
+    @PreAuthorize("hasRole('COACH')")
+    @ResponseStatus(HttpStatus.OK)
+    @GetMapping("/submodules")
+    public ListOverviewLmsSubModulesResponse getAllLmsSubModules(){
+        return lmsSubModuleService.getAllLmsSubModules();
     }
 
 

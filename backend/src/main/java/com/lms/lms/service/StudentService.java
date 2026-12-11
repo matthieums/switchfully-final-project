@@ -1,8 +1,10 @@
 package com.lms.lms.service;
 
+import com.lms.lms.api.dto.LmsStudentDetails;
 import com.lms.lms.api.dto.LmsStudentUpdateRequest;
 import com.lms.lms.api.dto.StudentResponse;
 import com.lms.lms.domain.LmsClass;
+import com.lms.lms.domain.LmsCoach;
 import com.lms.lms.domain.LmsStudent;
 import com.lms.lms.domain.LmsUser;
 import com.lms.lms.exception.ConflictException;
@@ -16,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @Transactional
@@ -68,6 +71,13 @@ public class StudentService {
 
     public List<LmsStudent> getStudentsFromClass(Long id) {
         return lmsStudentRepository.findLmsStudentsByLmsClassId(id);
+    }
+
+    public LmsStudentDetails getDetails(Long id) {
+        LmsStudent student = lmsStudentRepository.findById(id)
+                .orElseThrow(UserNotFoundException::new);
+
+        return StudentMapper.toDetails(student);
     }
 
 }

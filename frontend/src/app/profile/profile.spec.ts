@@ -1,104 +1,106 @@
+import { Component, input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { Profile } from './profile';
-import { UserService, UserInfo } from '../service/user-service';
-import { of, throwError } from 'rxjs';
-import { provideRouter } from '@angular/router';
+import { AuthService } from '../auth.service/auth.service';
+import { StudentProfileDetails } from '../student-details/student-details';
+import { CoachProfileDetails } from '../coach-details/coach-details';
+
+@Component({ selector: 'app-student-profile-details', template: '' })
+class StudentStub {
+  id = input<number | null>(null);
+}
+
+@Component({ selector: 'app-coach-profile-details', template: '' })
+class CoachStub {
+  id = input<number | null>(null);
+}
 
 describe('Profile', () => {
   let fixture: ComponentFixture<Profile>;
-  let userService: {
-    getUserInfo: ReturnType<typeof vi.fn>;
-  };
 
-  const mockUser: UserInfo = {
-    id: '123',
-    firstname: 'John',
-    lastname: 'Doe',
-    displayName: 'John Doe',
-    email: 'john.doe@example.com',
-    lmsClassName: 'Angular Fundamentals',
-  };
-
-  beforeEach(async () => {
-    userService = {
-      getUserInfo: vi.fn().mockReturnValue(of(mockUser)),
-    };
-
+  async function setup(isCoach: boolean, inputs: { role?: 'student' | 'coach'; id?: string } = {}) {
     await TestBed.configureTestingModule({
       imports: [Profile],
-      providers: [{ provide: UserService, useValue: userService }, provideRouter([])],
-    }).compileComponents();
+      providers: [{ provide: AuthService, useValue: { isCoach } }],
+    })
+      .overrideComponent(Profile, {
+        remove: { imports: [StudentProfileDetails, CoachProfileDetails] },
+        add: { imports: [StudentStub, CoachStub] },
+      })
+      .compileComponents();
 
     fixture = TestBed.createComponent(Profile);
-  });
+    for (const [name, value] of Object.entries(inputs)) {
+      fixture.componentRef.setInput(name, value);
+    }
+    fixture.detectChanges();
+    await fixture.whenStable();
+  }
 
-  it('should create the component', () => {
+  const student = () => fixture.debugElement.query(By.directive(StudentStub));
+  const coach = () => fixture.debugElement.query(By.directive(CoachStub));
+
+  it('should create', async () => {
+    await setup(false);
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should call getUserInfo when initialized', async () => {
-    fixture.detectChanges();
+  describe('my own profile (no route inputs)', () => {
+    it('shows the student details for a student', async () => {
+      await setup(false);
 
-    await fixture.whenStable();
+      expect(student()).not.toBeNull();
+      expect(coach()).toBeNull();
+    });
 
-    expect(userService.getUserInfo).toHaveBeenCalledTimes(1);
+    it('shows the coach details for a coach', async () => {
+      await setup(true);
+
+      expect(coach()).not.toBeNull();
+      expect(student()).toBeNull();
+    });
+
+    it('passes a null id, which means "me"', async () => {
+      await setup(false);
+
+      expect(student().componentInstance.id()).toBeNull();
+    });
   });
 
-  it('should display the user information after loading', async () => {
-    fixture.detectChanges();
+  describe("someone else's profile (route inputs)", () => {
+    it('shows the coach details when role is coach, even for a student viewer', async () => {
+      await setup(false, { role: 'coach', id: '10' });
 
-    await fixture.whenStable();
-    fixture.detectChanges();
+      expect(coach()).not.toBeNull();
+      expect(student()).toBeNull();
+    });
 
-    const compiled = fixture.nativeElement as HTMLElement;
+    it('shows the student details when role is student, even for a coach viewer', async () => {
+      await setup(true, { role: 'student', id: '7' });
 
-    expect(compiled.textContent).toContain('John Doe');
-    expect(compiled.textContent).toContain('John');
-    expect(compiled.textContent).toContain('Doe');
-    expect(compiled.textContent).toContain('john.doe@example.com');
-    expect(compiled.textContent).toContain('Angular Fundamentals');
+      expect(student()).not.toBeNull();
+      expect(coach()).toBeNull();
+    });
+
+    it('converts the id to a number', async () => {
+      await setup(true, { role: 'student', id: '7' });
+
+      expect(student().componentInstance.id()).toBe(7);
+    });
+
+    it('passes the coach id to the coach details', async () => {
+      await setup(false, { role: 'coach', id: '10' });
+
+      expect(coach().componentInstance.id()).toBe(10);
+    });
   });
 
-  it('should display a message when the user has no class', async () => {
-    userService.getUserInfo.mockReturnValue(of({ ...mockUser, lmsClassName: '' }));
+  describe('invalid id', () => {
+    it('currently passes NaN to the child for a non-numeric id', async () => {
+      await setup(false, { role: 'student', id: 'abc' });
 
-    fixture = TestBed.createComponent(Profile);
-
-    fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
-
-    const compiled = fixture.nativeElement as HTMLElement;
-
-    expect(compiled.textContent).toContain('Not assigned to a class');
-  });
-
-  it('should display an error message when loading fails', async () => {
-    userService.getUserInfo.mockReturnValue(throwError(() => new Error('Server error')));
-
-    fixture = TestBed.createComponent(Profile);
-
-    fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
-
-    const compiled = fixture.nativeElement as HTMLElement;
-
-    expect(compiled.textContent).toContain('Unable to load profile');
-
-    expect(compiled.textContent).toContain('Something went wrong while retrieving your profile.');
-  });
-
-  it('should display the edit profile button', async () => {
-    fixture.detectChanges();
-
-    await fixture.whenStable();
-    fixture.detectChanges();
-
-    const compiled = fixture.nativeElement as HTMLElement;
-
-    const editButton = compiled.querySelector('button[routerLink="/me/edit"]');
-
-    expect(editButton).toBeTruthy();
+      expect(student().componentInstance.id()).toBeNaN();
+    });
   });
 });

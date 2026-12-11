@@ -189,4 +189,36 @@ class UserServiceTest {
 
         verify(users, never()).save(any());
     }
+
+    @Test
+    void currentUserIsCoach_trueWithCoachAuthority() {
+        authenticateAs(fullJwt("kc-1"), "ROLE_COACH");
+        Assertions.assertThat(userService.currentUserIsCoach()).isTrue();
+    }
+
+    @Test
+    void currentUserIsCoach_falseWithStudentAuthority() {
+        authenticateAs(fullJwt("kc-1"), "ROLE_STUDENT");
+        Assertions.assertThat(userService.currentUserIsCoach()).isFalse();
+    }
+
+    @Test
+    void currentUserIsStudent_trueWithStudentAuthority() {
+        authenticateAs(fullJwt("kc-1"), "ROLE_STUDENT");
+        Assertions.assertThat(userService.currentUserIsStudent()).isTrue();
+    }
+
+    @Test
+    void currentUserIsStudent_falseWithCoachAuthority() {
+        authenticateAs(fullJwt("kc-1"), "ROLE_COACH");
+        Assertions.assertThat(userService.currentUserIsStudent()).isFalse();
+    }
+
+    @Test
+    void roleHelpers_throwForbiddenWhenNotAuthenticated() {
+        Assertions.assertThatThrownBy(() -> userService.currentUserIsCoach())
+                .isInstanceOf(ForbiddenException.class);
+        Assertions.assertThatThrownBy(() -> userService.currentUserIsStudent())
+                .isInstanceOf(ForbiddenException.class);
+    }
 }
