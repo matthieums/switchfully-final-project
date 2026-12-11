@@ -1,7 +1,6 @@
-import { Component, inject, input, numberAttribute, resource } from '@angular/core';
-import { CourseService, CourseWithModulesResponse } from '../service/courseService';
+import { Component, computed, inject, input, numberAttribute } from '@angular/core';
+import { CourseService } from '../service/courseService';
 import { RouterLink } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
 import { rxResource } from '@angular/core/rxjs-interop';
 
 @Component({
@@ -15,7 +14,10 @@ export class CourseDetail {
   readonly id = input.required({ transform: numberAttribute });
   protected readonly course = rxResource({
     params: () => this.id(),
-    stream: ({ params }) =>
-      this.courseService.getById(params),
+    stream: ({ params }) => this.courseService.getById(params),
   });
+
+  sortedModules = computed(() =>
+    [...(this.course.value()?.modules ?? [])].sort((a, b) => a.id - b.id),
+  );
 }

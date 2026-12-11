@@ -11,6 +11,7 @@ import { Router } from '@angular/router';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { CourseRequest } from '../../service/courseService';
 import { firstValueFrom } from 'rxjs';
+import {UpdateSubmoduleRequest} from '../submodule.model';
 
 @Component({
   imports: [FormField, FormRoot],
@@ -28,15 +29,15 @@ export class SubmoduleUpdate {
     stream: ({ params }) => this.submoduleService.getIncludeCodelabs(params),
   });
 
-  protected readonly model = linkedSignal<CourseRequest>(() => ({
-    name: this.subModule.hasValue() ? this.subModule.value().name : '',
+  protected readonly model = linkedSignal<UpdateSubmoduleRequest>(() => ({
+    newName: this.subModule.hasValue() ? this.subModule.value().name : '',
   }));
 
   protected readonly updateForm = form(
     this.model,
     (request) => {
-      required(request.name, { message: 'You must enter a valid name.' });
-      validate(request.name, ({ value }) =>
+      required(request.newName, { message: 'You must enter a valid name.' });
+      validate(request.newName, ({ value }) =>
         value().trim().length === 0 && value().length > 0
           ? { kind: 'blank', message: 'The name cannot be only spaces.' }
           : undefined,
@@ -45,6 +46,7 @@ export class SubmoduleUpdate {
     {
       submission: {
         action: async (f) => {
+          console.log('id =', this.id(), typeof this.id());
           try {
             await firstValueFrom(this.submoduleService.updateSubmodule(this.id(), f().value()));
             await this.router.navigate(['/submodules', this.id()]);

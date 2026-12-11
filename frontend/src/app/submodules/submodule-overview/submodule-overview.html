@@ -3,33 +3,45 @@
 } @else if (submodulesResource.error()) {
   <p>Something went wrong while loading submodules.</p>
 } @else if (submodulesResource.value(); as submodule) {
-  <h1>{{ submodule.name }}</h1>
 
-  <a [routerLink]="['/edit-module', submodule.id]"
-     class="btn btn-outline-primary btn-sm">
-    Edit
-  </a>
-  <div class="card-body">
-
-    @if (submodule.codelabs.length === 0) {
-      <div class="text-center text-muted border border-dashed rounded p-4">
-        <p class="mb-1 fw-semibold">No Codelabs yet</p>
-        <small>Sub-Modules you add to this module will appear here.</small>
-      </div>
-    } @else {
-      @for (codelab of submodule.codelabs; track codelab.id) {
-        <p>{{ codelab.name }}</p>
-      }
-    }
+  <!-- Page header: title + edit -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">{{ submodule.name }}</h1>
+    <a [routerLink]="['/edit-submodule', submoduleId()]"
+       class="btn btn-outline-secondary btn-sm">
+      Edit sub-module
+    </a>
   </div>
-  <a class="btn btn-primary m-3" [routerLink]="['/courses']">
-    Add Codelab
-  </a>
+
+  <div class="card">
+    <div class="card-body">
+      <!-- Section header: title + add actions -->
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 mb-0">Codelabs</h2>
+        <div class="d-flex gap-2">
+          <a class="btn btn-outline-primary btn-sm" [routerLink]="['/courses']">
+            Add existing
+          </a>
+          <a class="btn btn-primary btn-sm" [routerLink]="['/courses']">
+            + New codelab
+          </a>
+        </div>
+      </div>
+
+      @if (submodule.codelabs.length === 0) {
+        <div class="text-center text-muted border border-dashed rounded p-4">
+          <p class="mb-1 fw-semibold">No Codelabs yet</p>
+          <small>Codelabs you add to this sub-module will appear here.</small>
+        </div>
+      } @else {
+        <ul class="list-group">
+          @for (codelab of submodule.codelabs; track codelab.id) {
+            <li class="list-group-item d-flex align-items-center">
+              <span class="ms-2">{{ codelab.name }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </div>
 }
-
-
-
-
-
-
-

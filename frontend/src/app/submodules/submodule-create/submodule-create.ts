@@ -1,6 +1,6 @@
-import { Component, inject, input, signal, output } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 import { SubmoduleService } from '../../service/submoduleService';
-import { CreateSubmoduleRequest, CreateSubmoduleResponse } from '../submodule.model';
+import { CreateSubmoduleRequest } from '../submodule.model';
 import { Router, RouterLink } from '@angular/router';
 import { form, FormField, FormRoot, required, validate } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
@@ -39,7 +39,7 @@ export class SubmoduleCreate {
                 ? this.submoduleService.createForModule(moduleId, request)
                 : this.submoduleService.create(request),
             );
-            await this.router.navigate(['/submodules', created.subModuleId]);
+            await this.router.navigate(['/modules', moduleId]);
             return undefined;
           } catch {
             return { kind: 'serverError', message: 'The form could not be submitted' };

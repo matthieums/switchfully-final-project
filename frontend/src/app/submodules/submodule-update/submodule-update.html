@@ -7,11 +7,11 @@
 } @else {
   <form [formRoot]="updateForm">
     <label for="course-name" class="form-label">Sub-module name</label>
-    <input id="course-name" class="form-control" type="text" [formField]="updateForm.name"
-           [class.is-invalid]="updateForm.name().touched() && updateForm.name().invalid()">
+    <input id="course-name" class="form-control" type="text" [formField]="updateForm.newName"
+           [class.is-invalid]="updateForm.newName().touched() && updateForm.newName().invalid()">
 
-    @if (updateForm.name().touched()) {
-      @for (error of updateForm.name().errors(); track $index) {
+    @if (updateForm.newName().touched()) {
+      @for (error of updateForm.newName().errors(); track $index) {
         <div class="invalid-feedback d-block">{{ error.message }}</div>
       }
     }

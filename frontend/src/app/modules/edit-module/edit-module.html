@@ -1,0 +1,34 @@
+<h1>Edit module</h1>
+
+@if (module.isLoading()) {
+  <p>Loading…</p>
+} @else if (module.error()) {
+  <div class="alert alert-danger" role="alert">This module could not be loaded.</div>
+} @else {
+  <form [formRoot]="moduleForm">
+    <label for="course-name" class="form-label">Course name</label>
+    <input id="course-name" class="form-control" type="text" [formField]="moduleForm.name"
+           [class.is-invalid]="moduleForm.name().touched() && moduleForm.name().invalid()">
+
+    @if (moduleForm.name().touched()) {
+      @for (error of moduleForm.name().errors(); track $index) {
+        <div class="invalid-feedback d-block">{{ error.message }}</div>
+      }
+    }
+
+    @if (moduleForm().submitting()) {
+      <p>Saving…</p>
+    } @else if (moduleForm().errors().length > 0) {
+      <div class="alert alert-danger mt-2" role="alert">
+        {{ moduleForm().errors()[0].message }}
+      </div>
+    }
+
+    <button class="btn btn-primary mt-2" type="submit" [disabled]="moduleForm().submitting()">
+      Save
+    </button>
+    <button class="btn btn-secondary mt-2 ms-2" type="button" (click)="cancel()">
+      Cancel
+    </button>
+  </form>
+}

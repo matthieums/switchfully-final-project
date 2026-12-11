@@ -31,7 +31,7 @@ export interface UpdateSubmoduleResponse {
 }
 
 export interface UpdateSubmoduleRequest {
-  name: string;
+  newName: string;
 }
 
 

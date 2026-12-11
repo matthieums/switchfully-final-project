@@ -1,6 +1,5 @@
 import { Component, inject, input } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { ModuleService } from '../../service/module-service'
 import { RouterLink } from '@angular/router';
 import { SubmoduleService } from '../../service/submoduleService';
 

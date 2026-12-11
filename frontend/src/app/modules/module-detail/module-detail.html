@@ -1,0 +1,50 @@
+@if (module.isLoading()) {
+  <p>Loading submodules...</p>
+} @else if (module.error()) {
+  <p>Something went wrong while loading submodules.</p>
+} @else if (module.value(); as module) {
+
+  <!-- Page header: title + edit -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">{{ module.name }}</h1>
+    <a [routerLink]="['/edit-module', module.id]"
+       class="btn btn-outline-secondary btn-sm">
+      Edit module
+    </a>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <!-- Section header: title + add actions -->
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 mb-0">Sub-Modules</h2>
+        <div class="d-flex gap-2">
+          <a class="btn btn-outline-primary btn-sm"
+             [routerLink]="['/modules', module.id, 'submodules', 'new']">
+            Add existing
+          </a>
+          <a class="btn btn-primary btn-sm"
+             [routerLink]="['/modules', module.id, 'submodules', 'new']">
+            + New sub-module
+          </a>
+        </div>
+      </div>
+
+      @if (sortedSubmodules().length === 0) {
+        <div class="text-center text-muted border border-dashed rounded p-4">
+          <p class="mb-1 fw-semibold">No Sub-Modules yet</p>
+          <small>Sub-Modules you add to this module will appear here.</small>
+        </div>
+      } @else {
+        <div class="list-group">
+          @for (submodule of sortedSubmodules(); track submodule.subModuleId) {
+            <a class="list-group-item list-group-item-action d-flex align-items-center"
+               [routerLink]="['/submodules', submodule.subModuleId]">
+              <span class="ms-2">{{ submodule.name }}</span>
+            </a>
+          }
+        </div>
+      }
+    </div>
+  </div>
+}

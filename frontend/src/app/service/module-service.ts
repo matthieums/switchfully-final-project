@@ -8,7 +8,6 @@ import {
   ModuleResponse,
   ModuleWithSubModulesResponse,
 } from '../modules/module.model';
-import { CourseRequest, CourseResponse } from './courseService';
 
 @Service()
 export class ModuleService {
