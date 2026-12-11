@@ -4,10 +4,8 @@ import com.lms.lms.api.dto.ListOverviewLmsSubModulesResponse;
 import com.lms.lms.api.dto.OverviewLmsSubModuleResponse;
 import com.lms.lms.api.dto.UpdateLmsSubModuleRequest;
 import com.lms.lms.api.dto.UpdatedLmsSubModuleResponse;
-import com.lms.lms.domain.LmsModule;
-import com.lms.lms.domain.LmsSubModule;
-import com.lms.lms.repository.LmsModuleRepository;
-import com.lms.lms.repository.LmsSubModuleRepository;
+import com.lms.lms.domain.*;
+import com.lms.lms.repository.*;
 import io.restassured.http.ContentType;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
@@ -47,6 +45,15 @@ class LmsSubModuleControllerTest extends IntegrationTestBase  {
     private LmsModuleRepository moduleRepository;
 
     @Autowired
+    private LmsCourseRepository courseRepository;
+
+    @Autowired
+    private LmsClassRepository classRepository;
+
+    @Autowired
+    private LmsStudentRepository studentRepository;
+
+    @Autowired
     private JdbcTemplate jdbc;
 
     private final List<Long> moduleIds = new ArrayList<>();
@@ -77,8 +84,30 @@ class LmsSubModuleControllerTest extends IntegrationTestBase  {
         return module;
     }
 
+    private void grantStudentAccessToModule(LmsModule module) {
+        LmsCourse course = new LmsCourse("Test Course");
+        course.addModule(module);
+        course = courseRepository.save(course);
+
+        LmsClass lmsClass = classRepository.save(
+                new LmsClass("Test Class", course));
+
+        LmsUser user = new LmsUser(
+                keycloakId,
+                "Test",
+                "Student",
+                "Test Student",
+                "tester@lms.com");
+
+        LmsStudent student = new LmsStudent(user);
+        student.setLmsClass(lmsClass);
+
+        studentRepository.save(student);
+    }
+
     @AfterEach
     void cleanUp() {
+        super.cleanDatabase();
         // Remove join-table rows before deleting the modules and submodules.
         for (Long id : moduleIds) {
             jdbc.update("delete from lms.lms_module_sub_modules where module_id = ?", id);
@@ -208,6 +237,7 @@ class LmsSubModuleControllerTest extends IntegrationTestBase  {
         LmsSubModule unrelatedSubModule = persistSubModule("SQL Joins");
         LmsModule module = persistModule("Java Fundamentals", firstSubModule, secondSubModule);
         persistModule("SQL", unrelatedSubModule);
+        grantStudentAccessToModule(module);
         String token = getTokenForRole("ROLE_STUDENT");
 
         ListOverviewLmsSubModulesResponse response = given()
@@ -230,6 +260,7 @@ class LmsSubModuleControllerTest extends IntegrationTestBase  {
     void givenModuleWithoutSubModules_whenFetchingOverview_thenReturnsEmptyList() {
         LmsModule emptyModule = persistModule("Empty module");
         persistModule("Other module", persistSubModule("Inheritance"));
+        grantStudentAccessToModule(emptyModule);
         String token = getTokenForRole("ROLE_STUDENT");
 
         ListOverviewLmsSubModulesResponse response = given()
@@ -255,7 +286,7 @@ class LmsSubModuleControllerTest extends IntegrationTestBase  {
                 .when()
                 .get("/modules/{moduleId}/submodules", Long.MAX_VALUE)
                 .then()
-                .statusCode(404);
+                .statusCode(403);
     }
 
     @Test

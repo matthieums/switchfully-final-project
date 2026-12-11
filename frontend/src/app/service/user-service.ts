@@ -1,22 +1,20 @@
 import { inject, Service, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-
-export interface UserInfo {
-  id: string;
-  firstname: string;
-  lastname: string;
-  displayName: string;
-  email: string;
-  lmsClassName: string;
-}
+import { CoachDetails } from '../model/CoachDetails';
+import { StudentDetails } from '../model/StudentDetails';
 
 @Injectable({
   providedIn: 'root',
 })
 export class UserService {
   private http = inject(HttpClient);
+  private base = 'http://localhost:8080';
 
-  getUserInfo() {
-    return this.http.get<UserInfo>('http://localhost:8080/students/me');
+  getStudent(id: number | null) {
+    return this.http.get<StudentDetails>(`${this.base}/students/${id ?? 'me'}`);
+  }
+
+  getCoach(id: number | null) {
+    return this.http.get<CoachDetails>(`${this.base}/coaches/${id ?? 'me'}`);
   }
 }

@@ -6,5 +6,5 @@ public record ClassOverviewResponse(
         Long id,
         String name,
         Long courseId,
-        List<StudentResponse> students,
-        List<LmsCoachResponse> coaches) {}
+        List<ClassMemberResponse> students,
+        List<ClassMemberResponse> coaches) {}

@@ -1,12 +1,9 @@
 package com.lms.lms.api.controller;
 
-import com.lms.lms.api.dto.LmsCourseCreateRequest;
-import com.lms.lms.api.dto.LmsCourseCreatedResponse;
-import com.lms.lms.api.dto.LmsCourseUpdateRequest;
-import com.lms.lms.domain.LmsCourse;
-import com.lms.lms.repository.LmsCourseRepository;
+import com.lms.lms.api.dto.*;
+import com.lms.lms.domain.*;
+import com.lms.lms.repository.*;
 import io.restassured.http.ContentType;
-import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -15,6 +12,8 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.transaction.support.TransactionTemplate;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.UUID;
 
@@ -34,7 +33,7 @@ class LmsCourseControllerTest extends IntegrationTestBase {
     private String clientId;
 
     @Autowired
-    private LmsCourseRepository courseRepository;
+    private TransactionTemplate transactionTemplate;
 
     private final String keycloakId = UUID.randomUUID().toString();
 
@@ -52,8 +51,91 @@ class LmsCourseControllerTest extends IntegrationTestBase {
                 jwtDecoder,
                 clientId,
                 keycloakId,
-                "coach@lms.com",
+                "student@lms.com",
                 "ROLE_STUDENT");
+    }
+
+    private LmsCourse saveCourseWithModules(String name, String... moduleNames) {
+        return transactionTemplate.execute(status -> {
+            LmsCourse course = new LmsCourse(name);
+            for (String moduleName : moduleNames) {
+                LmsModule module = new LmsModule(moduleName);
+                course.addModule(moduleRepository.save(module));
+            }
+            return courseRepository.save(course);
+        });
+    }
+
+    private LmsClass saveClass(String name, LmsCourse course) {
+        return classRepository.save(new LmsClass(name, course));
+    }
+
+    private LmsUser createStudentUser() {
+        return new LmsUser(
+                keycloakId,
+                "student",
+                "lastname",
+                "stu",
+                "stu@student");
+    }
+
+    private void saveStudent(LmsClass lmsClass) {
+        LmsUser user = createStudentUser();
+        studentRepository.save(new LmsStudent(user, lmsClass));
+    }
+
+    @Test
+    void givenStudentWithAssignedClass_whenGettingCourseForStudent_getCorrectCourse() {
+        LmsCourse course1 = saveCourseWithModules("course1", "module1-1", "module1-2", "module1-3");
+        LmsCourse course2 = saveCourseWithModules("course2", "module2-1", "module2-2", "module2-3");
+        LmsCourse course3 = saveCourseWithModules("course3", "module3-1", "module3-2", "module3-3");
+        saveClass("Class1", course1);
+        LmsClass class2 = saveClass("Class2", course2);
+        saveClass("Class3", course3);
+        saveStudent(class2);
+
+        LmsCourseIncludeModulesResponse response = given()
+                .auth().oauth2(getTokenForRoleStudent())
+                .port(port)
+                .when()
+                .get("/courses/me")
+                .then()
+                .statusCode(200)
+                .extract()
+                .as(LmsCourseIncludeModulesResponse.class);
+
+        assertThat(response.name()).isEqualTo("course2");
+        assertThat(response.modules()).hasSize(3)
+                .extracting(LmsModuleResponse::getName)
+                .contains("module2-1", "module2-3", "module2-2");
+    }
+
+    @Test
+    void givenStudentWithoutClass_whenGettingCourseForStudent_shouldGet409() {
+        saveCourseWithModules("course1", "module1-1");
+        saveStudent(null);
+
+        given()
+                .auth().oauth2(getTokenForRoleStudent())
+                .port(port)
+                .when()
+                .get("/courses/me")
+                .then()
+                .statusCode(409);
+    }
+
+    @Test
+    void givenUserCoach_whenGettingCourseForStudent_shouldGet403() {
+        LmsCourse course = saveCourseWithModules("course1", "module1-1");
+        saveStudent(saveClass("Class1", course));
+
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .get("/courses/me")
+                .then()
+                .statusCode(403);
     }
 
     @Test
@@ -73,9 +155,8 @@ class LmsCourseControllerTest extends IntegrationTestBase {
                 .extract()
                 .as(LmsCourseCreatedResponse.class);
 
-        // The response reflects the request
-        Assertions.assertThat(response.id()).isNotNull();
-        Assertions.assertThat(response.name()).isEqualTo("Java Course");
+        assertThat(response.id()).isNotNull();
+        assertThat(response.name()).isEqualTo("Java Course");
     }
 
     @Test
@@ -96,7 +177,7 @@ class LmsCourseControllerTest extends IntegrationTestBase {
 
     @Test
     void givenMissingFieldName_whenCreateCourse_shouldGet400() {
-        String token = getTokenForRoleStudent();
+        String token = getTokenForRoleCoach();
         LmsCourseCreateRequest request = new LmsCourseCreateRequest("");
 
         given()
@@ -114,7 +195,6 @@ class LmsCourseControllerTest extends IntegrationTestBase {
     void givenExistingCourse_whenUpdateCourseName_shouldGet200AndUpdatedName() {
         String token = getTokenForRoleCoach();
 
-        // Given: an existing course
         LmsCourseCreatedResponse created = given()
                 .auth().oauth2(token)
                 .port(port)
@@ -128,27 +208,24 @@ class LmsCourseControllerTest extends IntegrationTestBase {
                 .as(LmsCourseCreatedResponse.class);
 
         LmsCourseUpdateRequest updateRequest =
-                new LmsCourseUpdateRequest(created.id(), "Advanced Java Course");
+                new LmsCourseUpdateRequest("Advanced Java Course");
 
-        // When: the coach renames it
         LmsCourseCreatedResponse response = given()
                 .auth().oauth2(token)
                 .port(port)
                 .contentType(ContentType.JSON)
                 .body(updateRequest)
                 .when()
-                .put("/courses")
+                .put("/courses/{id}", created.id())
                 .then()
                 .statusCode(200)
                 .extract()
                 .as(LmsCourseCreatedResponse.class);
 
-        // Then: the response reflects the new name
-        Assertions.assertThat(response.id()).isEqualTo(created.id());
-        Assertions.assertThat(response.name()).isEqualTo("Advanced Java Course");
+        assertThat(response.id()).isEqualTo(created.id());
+        assertThat(response.name()).isEqualTo("Advanced Java Course");
 
-        // And: the change is saved in the database
-        Assertions.assertThat(courseRepository.findById(created.id()))
+        assertThat(courseRepository.findById(created.id()))
                 .get()
                 .extracting(LmsCourse::getName)
                 .isEqualTo("Advanced Java Course");
@@ -158,7 +235,7 @@ class LmsCourseControllerTest extends IntegrationTestBase {
     void givenNonExistingCourse_whenUpdateCourse_shouldGet404() {
         String token = getTokenForRoleCoach();
         LmsCourseUpdateRequest request =
-                new LmsCourseUpdateRequest(Long.MAX_VALUE, "Advanced Java Course");
+                new LmsCourseUpdateRequest("Advanced Java Course");
 
         given()
                 .auth().oauth2(token)
@@ -166,7 +243,7 @@ class LmsCourseControllerTest extends IntegrationTestBase {
                 .contentType(ContentType.JSON)
                 .body(request)
                 .when()
-                .put("/courses")
+                .put("/courses/{id}", Long.MAX_VALUE)
                 .then()
                 .statusCode(404);
     }
@@ -175,8 +252,6 @@ class LmsCourseControllerTest extends IntegrationTestBase {
     void givenExistingCourse_whenUpdateByStudent_shouldGet403() {
         String token = getTokenForRoleCoach();
 
-
-        // Given: an existing course
         LmsCourseCreatedResponse created = given()
                 .auth().oauth2(token)
                 .port(port)
@@ -190,21 +265,19 @@ class LmsCourseControllerTest extends IntegrationTestBase {
                 .as(LmsCourseCreatedResponse.class);
 
         LmsCourseUpdateRequest updateRequest =
-                new LmsCourseUpdateRequest(created.id(), "Advanced Java Course");
+                new LmsCourseUpdateRequest("Advanced Java Course");
 
         String tokenStudent = getTokenForRoleStudent();
-        // When: the coach renames it
+
         given()
                 .auth().oauth2(tokenStudent)
                 .port(port)
                 .contentType(ContentType.JSON)
                 .body(updateRequest)
                 .when()
-                .put("/courses")
+                .put("/courses/{id}", created.id())
                 .then()
                 .statusCode(403);
     }
-
-
 }
 

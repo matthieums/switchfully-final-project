@@ -22,9 +22,11 @@ class LmsSubModuleServiceTest {
 
     private LmsModuleRepository lmsModuleRepository;
 
+    private StudentAccessService studentAccessService;
+
     @BeforeEach
     void setUp() {
-        lmsSubModuleService = new LmsSubModuleService(lmsSubModuleRepository, lmsModuleRepository);
+        lmsSubModuleService = new LmsSubModuleService(lmsSubModuleRepository, lmsModuleRepository, studentAccessService);
     }
 
     @Test

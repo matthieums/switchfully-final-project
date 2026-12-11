@@ -60,4 +60,8 @@ public class LmsCoach {
             return this;
         }
     }
+
+    public Set<LmsClass> getLmsClasses() {
+        return lmsClasses;
+    }
 }

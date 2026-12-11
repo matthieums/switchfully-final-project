@@ -1,75 +1,110 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { UserService, UserInfo } from './user-service';
 import { firstValueFrom } from 'rxjs';
+import { UserService } from './user-service';
+import { StudentDetails } from '../model/StudentDetails';
+import { CoachDetails } from '../model/CoachDetails';
 
 describe('UserService', () => {
   let service: UserService;
-  let httpTestingController: HttpTestingController;
+  let http: HttpTestingController;
 
-  const apiUrl = 'http://localhost:8080/students/me';
+  const base = 'http://localhost:8080';
 
-  const mockUser: UserInfo = {
-    id: '123',
+  const student: StudentDetails = {
+    id: 7,
     firstname: 'John',
     lastname: 'Doe',
     displayName: 'John Doe',
     email: 'john.doe@example.com',
-    lmsClassName: 'Angular Fundamentals',
+    lmsClass: { id: 3, name: 'Angular Fundamentals', courseId: null },
+  };
+
+  const coach: CoachDetails = {
+    id: 10,
+    firstname: 'Carl',
+    lastname: 'Coach',
+    displayName: 'Coach Carl',
+    email: 'carl@example.com',
+    lmsClasses: [{ id: 3, name: 'Angular Fundamentals', courseId: null }],
   };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [UserService, provideHttpClient(), provideHttpClientTesting()],
     });
-
     service = TestBed.inject(UserService);
-    httpTestingController = TestBed.inject(HttpTestingController);
+    http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => {
-    httpTestingController.verify();
-  });
+  afterEach(() => http.verify());
 
   it('should be created', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should send a GET request to retrieve the current user', () => {
-    service.getUserInfo().subscribe();
+  describe('getStudent', () => {
+    it('requests /students/{id} with GET and returns the student', async () => {
+      const result = firstValueFrom(service.getStudent(7));
 
-    const request = httpTestingController.expectOne(apiUrl);
+      const req = http.expectOne(`${base}/students/7`);
+      expect(req.request.method).toBe('GET');
+      req.flush(student);
 
-    expect(request.request.method).toBe('GET');
-
-    request.flush(mockUser);
-  });
-
-  it('should return the user information', async () => {
-    const userPromise = firstValueFrom(service.getUserInfo());
-
-    const request = httpTestingController.expectOne(apiUrl);
-
-    request.flush(mockUser);
-
-    const user = await userPromise;
-
-    expect(user).toEqual(mockUser);
-  });
-
-  it('should propagate HTTP errors', async () => {
-    const userPromise = firstValueFrom(service.getUserInfo());
-
-    const request = httpTestingController.expectOne(apiUrl);
-
-    request.flush('Internal server error', {
-      status: 500,
-      statusText: 'Internal Server Error',
+      expect(await result).toEqual(student);
     });
 
-    const error = await userPromise.catch((error) => error);
+    it('requests /students/me when the id is null', async () => {
+      const result = firstValueFrom(service.getStudent(null));
 
-    expect(error.status).toBe(500);
+      http.expectOne(`${base}/students/me`).flush(student);
+
+      expect(await result).toEqual(student);
+    });
+
+    it('propagates HTTP errors', async () => {
+      const result = firstValueFrom(service.getStudent(999));
+
+      http.expectOne(`${base}/students/999`).flush('Forbidden', {
+        status: 403,
+        statusText: 'Forbidden',
+      });
+
+      const error = await result.catch((e) => e);
+      expect(error.status).toBe(403);
+    });
+  });
+
+  describe('getCoach', () => {
+    it('requests /coaches/{id} with GET and returns the coach', async () => {
+      const result = firstValueFrom(service.getCoach(10));
+
+      const req = http.expectOne(`${base}/coaches/10`);
+      expect(req.request.method).toBe('GET');
+      req.flush(coach);
+
+      expect(await result).toEqual(coach);
+    });
+
+    it('requests /coaches/me when the id is null', async () => {
+      const result = firstValueFrom(service.getCoach(null));
+
+      http.expectOne(`${base}/coaches/me`).flush(coach);
+
+      expect(await result).toEqual(coach);
+    });
+
+    it('propagates HTTP errors', async () => {
+      const result = firstValueFrom(service.getCoach(999));
+
+      http.expectOne(`${base}/coaches/999`).flush('Not found', {
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const error = await result.catch((e) => e);
+      expect(error.status).toBe(404);
+    });
   });
 });

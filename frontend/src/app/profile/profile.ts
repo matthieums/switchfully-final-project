@@ -1,17 +1,27 @@
-import { Component, inject, resource } from '@angular/core';
-import { UserService } from '../service/user-service';
+import { Component, inject, resource, computed, input } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { LoadingSpinner } from '../loading-spinner/loading-spinner';
-import { RouterLink } from '@angular/router';
+import { StudentProfileDetails } from '../student-details/student-details';
+import { CoachProfileDetails } from '../coach-details/coach-details';
+import { AuthService } from '../auth.service/auth.service';
+
 @Component({
-  imports: [LoadingSpinner, RouterLink],
+  imports: [StudentProfileDetails, CoachProfileDetails],
   selector: 'app-profile',
   styleUrl: './profile.scss',
   templateUrl: './profile.html',
 })
 export class Profile {
-  userService = inject(UserService);
-  userInfo = resource({
-    loader: () => firstValueFrom(this.userService.getUserInfo()),
+  private auth = inject(AuthService);
+
+  role = input<'student' | 'coach'>();
+  id = input<string>();
+
+  protected readonly kind = computed(
+    () => this.role() ?? (this.auth.isCoach ? 'coach' : 'student'),
+  );
+  protected readonly userId = computed(() => {
+    const raw = this.id();
+    return raw === undefined ? null : Number(raw);
   });
+
 }

@@ -19,6 +19,12 @@ public class LmsClassMapper {
                 .withCourseId(lmsClass.getCourseId());
     }
 
+    public static List<ClassResponse> toResponse(List<LmsClass> lmsClasses) {
+        return lmsClasses.stream()
+                .map(LmsClassMapper::toResponse)
+                .toList();
+    }
+
     public static ClassOverviewResponse toOverviewResponse(
             LmsClass lmsClass,
             List<LmsStudent> students,
@@ -28,8 +34,8 @@ public class LmsClassMapper {
                 lmsClass.getId(),
                 lmsClass.getName(),
                 lmsClass.getCourse() == null ? null : lmsClass.getCourse().getId(),
-                StudentMapper.mapToStudentResponse(students),
-                LmsCoachMapper.toDto(coaches)
+                StudentMapper.toClassMember(students),
+                LmsCoachMapper.toClassMember(coaches)
         );
     }
 

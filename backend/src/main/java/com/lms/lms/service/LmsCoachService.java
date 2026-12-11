@@ -9,6 +9,7 @@ import com.lms.lms.repository.LmsCoachRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class LmsCoachService {
@@ -18,7 +19,7 @@ public class LmsCoachService {
         this.lmsCoachRepository = lmsCoachRepository;
     }
 
-    LmsCoach findById(Long id) {
+    public LmsCoach findById(Long id) {
         return lmsCoachRepository.findById(id)
                 .orElseThrow(CoachNotFoundException::new);
     }
