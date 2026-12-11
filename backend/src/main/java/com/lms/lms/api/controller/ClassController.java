@@ -43,4 +43,11 @@ public class ClassController {
     public List<ClassResponse> myClasses() {
         return lmsClassService.classesForCurrentUser();
     }
+
+    @PreAuthorize("hasRole('STUDENT')")
+    @GetMapping("/available")
+    public List<ClassResponse> available() {
+        return lmsClassService.availableClasses();
+    }
+
 }

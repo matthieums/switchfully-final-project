@@ -12,6 +12,7 @@ import com.lms.lms.repository.LmsClassRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -76,6 +77,14 @@ public class LmsClassService {
                 ? classRepository.findByCoachId(userId)
                 : classRepository.findByStudentId(userId);
         return classes.stream().map(LmsClassMapper::toResponse).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ClassResponse> availableClasses() {
+        return classRepository.findAll().stream()
+                .sorted(Comparator.comparing(LmsClass::getName, String.CASE_INSENSITIVE_ORDER))
+                .map(LmsClassMapper::toResponse)
+                .toList();
     }
 
 }
