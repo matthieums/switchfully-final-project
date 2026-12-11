@@ -22,13 +22,11 @@ public class LmsCourseMapper {
         );
     }
 
-        public static List<LmsCourseCreatedResponse> toResponse(List<LmsCourse> courses) {
+        public List<LmsCourseCreatedResponse> toResponse(List<LmsCourse> courses) {
             return courses.stream()
                     .map(LmsCourseMapper::toResponse)
                     .toList();
     }
-
-
 
     public LmsCourseIncludeModulesResponse toResponseIncludeModules(LmsCourse course) {
         return new LmsCourseIncludeModulesResponse(course.getName(), lmsModuleMapper.moduleListToResponse(course.getModules()));

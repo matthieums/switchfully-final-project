@@ -46,7 +46,7 @@ public class LmsCourseController {
     @GetMapping(path = "/me", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.OK)
     public LmsCourseIncludeModulesResponse getCourseForStudent() {
-        return lmsCourseMapper.toResponseIncludeModules(lmsCourseService.getCourseForStudent());
+        return lmsCourseMapper.toResponseIncludeModules(lmsCourseService.getCourseOfCurrentStudent());
     }
 
     @PreAuthorize("hasRole('COACH')")
@@ -59,7 +59,7 @@ public class LmsCourseController {
     @PreAuthorize("hasRole('COACH')")
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.OK)
-    public List<LmsCourse> getAll() {
+    public List<LmsCourseCreatedResponse> getAll() {
         return lmsCourseMapper.toResponse(lmsCourseService.getAll());
     }
 }
