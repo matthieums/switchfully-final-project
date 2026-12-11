@@ -4,6 +4,7 @@ import com.lms.lms.api.dto.LmsCourseCreatedResponse;
 import com.lms.lms.api.dto.LmsCourseCreateRequest;
 import com.lms.lms.api.dto.LmsCourseIncludeModulesResponse;
 import com.lms.lms.api.dto.LmsCourseUpdateRequest;
+import com.lms.lms.domain.LmsCourse;
 import com.lms.lms.mapper.LmsCourseMapper;
 import com.lms.lms.service.LmsCourseService;
 import jakarta.validation.Valid;
@@ -11,6 +12,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/courses")
@@ -51,5 +54,12 @@ public class LmsCourseController {
     @ResponseStatus(HttpStatus.OK)
     public LmsCourseIncludeModulesResponse getCourse(@PathVariable Long id) {
         return lmsCourseMapper.toResponseIncludeModules(lmsCourseService.findById(id));
+    }
+
+    @PreAuthorize("hasRole('COACH')")
+    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.OK)
+    public List<LmsCourse> getAll() {
+        return lmsCourseMapper.toResponse(lmsCourseService.getAll());
     }
 }
