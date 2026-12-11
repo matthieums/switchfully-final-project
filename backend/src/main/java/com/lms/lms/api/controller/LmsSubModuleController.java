@@ -44,7 +44,7 @@ public class LmsSubModuleController {
         return lmsSubModuleService.updateSubModule(subModuleId, request);
     }
 
-    @PreAuthorize("hasRole('COACH')")
+    @PreAuthorize("hasRole('STUDENT')")
     @ResponseStatus(HttpStatus.OK)
     @GetMapping("/modules/{moduleId}/submodules")
     public ListOverviewLmsSubModulesResponse getOverviewLmsSubModules(
