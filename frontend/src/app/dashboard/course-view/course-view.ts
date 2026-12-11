@@ -4,6 +4,8 @@ import { CourseService } from '../../service/courseService';
 import { AuthService } from '../../auth.service/auth.service';
 import { Modal } from '../dashboard-modal/dashboard-modal';
 import { RouterLink } from '@angular/router';
+import { CreateCourse } from '../../create-course/create-course';
+
 interface DemoCodelab {
   name: string;
 }
@@ -20,10 +22,11 @@ interface CourseRef {
   id: number;
   name: string;
 }
-type CourseModal = { mode: 'view' | 'edit'; course: CourseRef } | null;
+
+type CourseModal = { type: 'create' } | { type: 'course'; course: CourseRef } | null;
 
 @Component({
-  imports: [Modal, RouterLink],
+  imports: [Modal, RouterLink, CreateCourse],
   selector: 'app-course-view',
   styleUrl: './course-view.scss',
   templateUrl: './course-view.html',
@@ -72,15 +75,19 @@ export class CourseView {
     { name: 'Module 3: Collections', submodules: [] },
   ];
 
+  openCreate() {
+    this.modal.set({ type: 'create' });
+  }
   openCourse(course: CourseRef) {
     this.selectedModule.set(0);
-    this.modal.set({ mode: 'view', course });
-  }
-  openEdit(course: CourseRef) {
-    this.selectedModule.set(0);
-    this.modal.set({ mode: 'edit', course });
+    this.modal.set({ type: 'course', course });
   }
   closeModal() {
     this.modal.set(null);
+  }
+
+  onCreated() {
+    this.closeModal();
+    this.courses.reload();
   }
 }

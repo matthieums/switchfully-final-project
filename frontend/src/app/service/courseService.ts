@@ -24,7 +24,7 @@ export class CourseService {
   private http = inject(HttpClient);
   private base = 'http://localhost:8080/courses';
   create(request: CourseRequest): Observable<CourseResponse> {
-    return this.http.post<CourseResponse>(``, request);
+    return this.http.post<CourseResponse>(`${this.base}`, request);
   }
 
   getById(id: number): Observable<CourseWithModulesResponse> {
@@ -46,4 +46,5 @@ export class CourseService {
       catchError((e) => (e.status === 404 || e.status === 409 ? of([]) : throwError(() => e))),
     );
   }
+
 }

@@ -1,14 +1,8 @@
-import { Component, signal, inject } from '@angular/core';
-import {
-  required,
-  form,
-  validate,
-  FormField,
-  FormRoot,
-} from '@angular/forms/signals';
+import { Component, signal, inject, input, output } from '@angular/core';
+import { required, form, validate, FormField, FormRoot } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
-import { CourseService, CourseRequest } from '../service/courseService';
-import { Router, RouterLink } from '@angular/router';
+import { CourseService, CourseRequest, CourseResponse } from '../service/courseService';
+import { Router } from '@angular/router';
 
 @Component({
   imports: [FormField, FormRoot],
@@ -19,6 +13,11 @@ import { Router, RouterLink } from '@angular/router';
 export class CreateCourse {
   private courseService = inject(CourseService);
   private router = inject(Router);
+
+  redirectAfterCreate = input(true);
+  created = output<CourseResponse>();
+  cancelled = output<void>();
+
   protected readonly newCourse = signal<CourseRequest>({ name: '' });
 
   courseForm = form(
@@ -36,7 +35,11 @@ export class CreateCourse {
         action: async (f) => {
           try {
             const created = await firstValueFrom(this.courseService.create(f().value()));
-            await this.router.navigate(['/courses', created.id]);
+            this.newCourse.set({ name: '' });
+            this.created.emit(created);
+            if (this.redirectAfterCreate()) {
+              await this.router.navigate(['/courses', created.id]);
+            }
             return undefined;
           } catch {
             return { kind: 'serverError', message: 'The form could not be submitted.' };

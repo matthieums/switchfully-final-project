@@ -2,7 +2,7 @@
   <h2 class="h4 mb-0">Classes</h2>
   <div class="d-flex gap-2">
     @if (auth.isCoach) {
-    <input class="form-control" type="search" placeholder="Search classes"
+    <input class="form-control w-auto" type="search" placeholder="Search classes"
            aria-label="Search classes"
            [value]="search()" (input)="search.set($any($event.target).value)">
       <button type="button" class="btn btn-primary text-nowrap" (click)="openCreate()">
