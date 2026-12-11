@@ -1,0 +1,32 @@
+@if (classes.isLoading()) {
+  <p class="text-muted">Loading classes...</p>
+} @else if (classes.error()) {
+  <div class="alert alert-danger">Unable to load the classes.</div>
+} @else {
+  <div class="list-group mb-3" role="radiogroup" aria-label="Available classes">
+    @for (c of classes.value() ?? []; track c.id) {
+      <button type="button" class="list-group-item list-group-item-action d-flex justify-content-between"
+              role="radio" [attr.aria-checked]="selectedId() === c.id"
+              [class.active]="selectedId() === c.id"
+              (click)="selectedId.set(c.id)">
+        {{ c.name }}
+        @if (c.id === currentClassId()) {
+          <span class="badge text-bg-secondary">Current</span>
+        }
+      </button>
+    } @empty {
+      <p class="text-muted mb-0">No classes available.</p>
+    }
+  </div>
+
+  @if (error(); as message) {
+    <div class="alert alert-danger" role="alert">{{ message }}</div>
+  }
+
+  <div class="d-flex justify-content-end gap-2">
+    <button type="button" class="btn btn-outline-secondary" (click)="cancelled.emit()">Cancel</button>
+    <button type="button" class="btn btn-primary" [disabled]="!canConfirm()" (click)="confirm()">
+      Change class
+    </button>
+  </div>
+}

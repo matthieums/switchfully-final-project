@@ -5,11 +5,11 @@ import { ClassService } from '../../service/classService';
 import { ClassOverview } from '../../class-overview/class-overview';
 import { AuthService } from '../../auth.service/auth.service';
 import { Modal } from '../dashboard-modal/dashboard-modal';
-
-type OpenModal = { type: 'create' } | { type: 'class'; id: number } | null;
+import { SwitchClass } from '../switch-class/switch-class';
+type OpenModal = { type: 'create' } | { type: 'class'; id: number } | { type: 'switch' } | null;
 
 @Component({
-  imports: [CreateClass, ClassOverview, Modal],
+  imports: [CreateClass, ClassOverview, Modal, SwitchClass],
   selector: 'app-class-view',
   styleUrl: './class-view.scss',
   templateUrl: './class-view.html',
@@ -30,6 +30,7 @@ export class ClassView {
     const list = this.classes.value() ?? [];
     return term ? list.filter((c) => c.name.toLowerCase().includes(term)) : list;
   });
+  protected readonly currentClassId = computed(() => this.classes.value()?.[0]?.id ?? null);
 
   openCreate() {
     this.modal.set({ type: 'create' });
@@ -40,7 +41,13 @@ export class ClassView {
   closeModal() {
     this.modal.set(null);
   }
-
+  openSwitch() {
+    this.modal.set({ type: 'switch' });
+  }
+  onSwitched() {
+    this.closeModal();
+    this.classes.reload();
+  }
   onCreated() {
     this.closeModal();
     this.classes.reload();

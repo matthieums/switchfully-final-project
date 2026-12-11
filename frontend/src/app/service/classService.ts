@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ClassDetails } from '../model/ClassDetails';
 import { ClassSummary } from '../model/ClassSummary';
+import { StudentDetails } from '../model/StudentDetails';
 
 export interface ClassCreateRequest {
   name: string;
@@ -29,4 +30,9 @@ export class ClassService {
   getMyClasses(): Observable<ClassSummary[]> {
     return this.http.get<ClassSummary[]>(`http://localhost:8080/class`);
   }
+
+  getAvailableClasses(): Observable<ClassSummary[]> {
+    return this.http.get<ClassSummary[]>('http://localhost:8080/class/available');
+  }
+
 }

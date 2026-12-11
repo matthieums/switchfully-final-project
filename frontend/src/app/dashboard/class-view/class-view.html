@@ -1,6 +1,12 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
   <h2 class="h4 mb-0">Classes</h2>
   <div class="d-flex gap-2">
+    @if (auth.isStudent) {
+      <button type="button" class="btn btn-outline-primary text-nowrap" (click)="openSwitch()">
+        <i class="bi bi-arrow-left-right me-1"></i>
+        {{ currentClassId() === null ? 'Join a class' : 'Change class' }}
+      </button>
+    }
     @if (auth.isCoach) {
     <input class="form-control w-auto" type="search" placeholder="Search classes"
            aria-label="Search classes"
@@ -72,9 +78,16 @@
         (created)="onCreated()"
         (cancelled)="closeModal()" />
     </app-modal>
-  } @else {
+  } @else if (m.type === 'class') {
     <app-modal title="Class overview" size="modal-lg" (closed)="closeModal()">
       <app-class-overview [id]="m.id" />
+    </app-modal>
+  } @else if (m.type === 'switch') {
+    <app-modal title="Change class" (closed)="closeModal()">
+      <app-switch-class
+        [currentClassId]="currentClassId()"
+        (switched)="onSwitched()"
+        (cancelled)="closeModal()" />
     </app-modal>
   }
 }
