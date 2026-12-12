@@ -4,10 +4,17 @@
   <p>Something went wrong while loading submodules.</p>
 } @else if (module.value(); as module) {
 
+  @if (courseId(); as cId) {
+    <a [routerLink]="['/courses', cId]" class="link-secondary text-decoration-none small d-inline-block mb-2">
+      ← Back to course
+    </a>
+  }
+
   <!-- Page header: title + edit -->
   <div class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="mb-0">{{ module.name }}</h1>
     <a [routerLink]="['/edit-module', module.id]"
+       queryParamsHandling="preserve"
        class="btn btn-outline-secondary btn-sm">
       Edit module
     </a>
@@ -24,7 +31,8 @@
             Add existing
           </a>
           <a class="btn btn-primary btn-sm"
-             [routerLink]="['/modules', module.id, 'submodules', 'new']">
+             [routerLink]="['/modules', module.id, 'submodules', 'new']"
+             queryParamsHandling="preserve">
             + New sub-module
           </a>
         </div>

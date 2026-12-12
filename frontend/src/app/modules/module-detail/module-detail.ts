@@ -12,6 +12,9 @@ import { RouterLink } from '@angular/router';
 export class ModuleDetail {
   private moduleService = inject(ModuleService);
   moduleId = input.required<number>();
+  courseId = input<number | undefined, string | undefined>(undefined, {
+    transform: (v) => (v ? Number(v) : undefined),
+  });
 
   module = rxResource({
     params: () => this.moduleId(),

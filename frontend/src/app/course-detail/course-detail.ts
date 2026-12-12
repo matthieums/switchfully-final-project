@@ -11,9 +11,9 @@ import { rxResource } from '@angular/core/rxjs-interop';
 })
 export class CourseDetail {
   private courseService = inject(CourseService);
-  readonly id = input.required({ transform: numberAttribute });
+  readonly courseId = input.required({ transform: numberAttribute });
   protected readonly course = rxResource({
-    params: () => this.id(),
+    params: () => this.courseId(),
     stream: ({ params }) => this.courseService.getById(params),
   });
 

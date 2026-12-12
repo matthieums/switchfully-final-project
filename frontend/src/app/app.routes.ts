@@ -59,7 +59,7 @@ export const routes: Routes = [
     title: 'Edit a course',
   },
   {
-    path: 'edit-module/:id',
+    path: 'edit-module/:moduleId',
     component: EditModule,
     title: 'Edit a module',
   },
@@ -67,11 +67,6 @@ export const routes: Routes = [
     path: 'edit-submodule/:id',
     component: SubmoduleUpdate,
     title: 'Edit a module',
-  },
-  {
-    path: 'courses/:id',
-    component: CourseDetail,
-    title: 'Course overview',
   },
   {
     path: 'modules/:moduleId',
@@ -104,8 +99,19 @@ export const routes: Routes = [
     title: 'Codelab details',
   },
   {
-    path: 'codelab/:id/edit', // <-- Add this route!
+    path: 'codelab/:id/edit',
     component: CodelabForm,
     title: 'Edit codelab',
+  },
+  { path: 'courses/:courseId', component: CourseDetail },
+  { path: 'courses/:courseId/modules/:moduleId', component: ModuleDetail },
+  { path: 'courses/:courseId/modules/:moduleId/edit', component: EditModule },
+  {
+    path: 'courses/:courseId/modules/:moduleId/submodules/:submoduleId',
+    component: SubmoduleOverview,
+  },
+  {
+    path: 'courses/:courseId/modules/:moduleId/submodules/:submoduleId/codelabs/:codelabId',
+    component: CodelabDetail,
   },
 ];
