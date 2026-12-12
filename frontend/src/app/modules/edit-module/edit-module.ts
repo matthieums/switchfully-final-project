@@ -16,6 +16,7 @@ export class EditModule {
   private readonly moduleService = inject(ModuleService);
   private readonly router = inject(Router);
   readonly moduleId = input.required({ transform: numberAttribute });
+  readonly courseId = input.required({ transform: numberAttribute });
 
   protected readonly module = rxResource({
     params: () => this.moduleId(),
@@ -41,9 +42,7 @@ export class EditModule {
         action: async (f) => {
           try {
             await firstValueFrom(this.moduleService.update(this.moduleId(), f().value()));
-            await this.router.navigate(['/modules', this.moduleId()], {
-              queryParamsHandling: 'preserve',
-            });
+            await this.router.navigate(['/modules', this.moduleId()]);
             return undefined;
           } catch {
             return { kind: 'serverError', message: 'The changes could not be saved.' };

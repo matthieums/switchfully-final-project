@@ -39,7 +39,7 @@
         <div class="list-group">
           @for (module of sortedModules(); track module.id) {
             <a class="list-group-item list-group-item-action d-flex align-items-center"
-               [routerLink]="['/modules', module.id]">
+               [routerLink]="['/courses', courseId(), 'modules', module.id]">
               <span class="ms-2">{{ module.name }}</span>
             </a>
           }

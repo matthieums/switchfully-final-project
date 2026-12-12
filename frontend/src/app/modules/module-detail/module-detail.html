@@ -14,7 +14,6 @@
   <div class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="mb-0">{{ module.name }}</h1>
     <a [routerLink]="['/edit-module', module.id]"
-       queryParamsHandling="preserve"
        class="btn btn-outline-secondary btn-sm">
       Edit module
     </a>
@@ -31,8 +30,7 @@
             Add existing
           </a>
           <a class="btn btn-primary btn-sm"
-             [routerLink]="['/modules', module.id, 'submodules', 'new']"
-             queryParamsHandling="preserve">
+             [routerLink]="['/modules', module.id, 'submodules', 'new']">
             + New sub-module
           </a>
         </div>

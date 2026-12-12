@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, numberAttribute } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ModuleService } from '../../service/module-service';
 import { RouterLink } from '@angular/router';
@@ -11,10 +11,8 @@ import { RouterLink } from '@angular/router';
 })
 export class ModuleDetail {
   private moduleService = inject(ModuleService);
-  moduleId = input.required<number>();
-  courseId = input<number | undefined, string | undefined>(undefined, {
-    transform: (v) => (v ? Number(v) : undefined),
-  });
+  readonly moduleId = input.required({ transform: numberAttribute });
+  readonly courseId = input.required({ transform: numberAttribute });
 
   module = rxResource({
     params: () => this.moduleId(),
