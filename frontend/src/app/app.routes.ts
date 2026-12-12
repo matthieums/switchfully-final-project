@@ -53,30 +53,16 @@ export const routes: Routes = [
     component: CreateCourse,
     title: 'Create a new course',
   },
+  { path: 'courses/:courseId', component: CourseDetail },
   {
     path: 'courses/:courseId/edit',
     component: EditCourse,
     title: 'Edit a course',
   },
   {
-    path: 'edit-module/:moduleId',
-    component: EditModule,
-    title: 'Edit a module',
-  },
-  {
-    path: 'edit-submodule/:id',
-    component: SubmoduleUpdate,
-    title: 'Edit a module',
-  },
-  {
-    path: 'modules/:moduleId',
-    component: ModuleDetail,
-    title: 'Module overview',
-  },
-  {
-    path: 'submodules/:submoduleId',
-    component: SubmoduleOverview,
-    title: 'Sub-Module overview',
+    path: 'modules/new',
+    component: CreateModule,
+    title: 'Create a new module',
   },
   {
     path: 'courses/:courseId/modules/new',
@@ -84,9 +70,51 @@ export const routes: Routes = [
     title: 'Create a new module',
   },
   {
+    path: 'modules/:moduleId',
+    component: ModuleDetail,
+    title: 'Module overview',
+  },
+  {
+    path: 'courses/:courseId/modules/:moduleId',
+    component: ModuleDetail,
+  },
+  {
+    path: 'modules/:moduleId/edit',
+    component: EditModule,
+    title: 'Edit a module',
+  },
+  {
+    path: 'courses/:courseId/modules/:moduleId/edit',
+    component: EditModule,
+  },
+  {
+    path: 'modules/:moduleId/submodules/new',
+    component: SubmoduleCreate,
+    title: 'Create a new Sub Module',
+  },
+  {
     path: 'courses/:courseId/modules/:moduleId/submodules/new',
     component: SubmoduleCreate,
     title: 'Create a new Sub Module',
+  },
+  {
+    path: 'submodules/:submoduleId',
+    component: SubmoduleOverview,
+    title: 'Sub-Module overview',
+  },
+  {
+    path: 'courses/:courseId/modules/:moduleId/submodules/:submoduleId',
+    component: SubmoduleOverview,
+  },
+  {
+    path: 'submodules/:id/edit',
+    component: SubmoduleUpdate,
+    title: 'Edit a module',
+  },
+  {
+    path: 'courses/:courseId/modules/:moduleId/submodules/:submoduleId/edit',
+    component: SubmoduleUpdate,
+    title: 'Edit a module',
   },
   {
     path: 'codelabs/create',
@@ -102,13 +130,6 @@ export const routes: Routes = [
     path: 'codelab/:id/edit',
     component: CodelabForm,
     title: 'Edit codelab',
-  },
-  { path: 'courses/:courseId', component: CourseDetail },
-  { path: 'courses/:courseId/modules/:moduleId', component: ModuleDetail },
-  { path: 'courses/:courseId/modules/:moduleId/edit', component: EditModule },
-  {
-    path: 'courses/:courseId/modules/:moduleId/submodules/:submoduleId',
-    component: SubmoduleOverview,
   },
   {
     path: 'courses/:courseId/modules/:moduleId/submodules/:submoduleId/codelabs/:codelabId',

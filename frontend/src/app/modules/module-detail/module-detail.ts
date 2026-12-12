@@ -13,7 +13,14 @@ import {optionalNumber} from "../../shared/route-params";
 export class ModuleDetail {
   private moduleService = inject(ModuleService);
   readonly moduleId = input.required({ transform: numberAttribute });
-  readonly courseId = input({ transform: optionalNumber });
+  readonly courseId = input(undefined, { transform: optionalNumber });
+
+  protected readonly basePath = computed(() => {
+    const cId = this.courseId();
+    return cId !== undefined
+      ? ['/courses', cId, 'modules', this.moduleId()]
+      : ['/modules', this.moduleId()];
+  });
 
   module = rxResource({
     params: () => this.moduleId(),

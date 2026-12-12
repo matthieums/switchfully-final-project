@@ -4,8 +4,8 @@
   <div class="alert alert-danger" role="alert">This module could not be loaded.</div>
 } @else {
   <form [formRoot]="moduleForm">
-    <label for="course-name" class="form-label">Module name</label>
-    <input id="course-name" class="form-control" type="text" [formField]="moduleForm.name"
+    <label for="module-name" class="form-label">Module name</label>
+    <input id="module-name" class="form-control" type="text" [formField]="moduleForm.name"
            [class.is-invalid]="moduleForm.name().touched() && moduleForm.name().invalid()">
 
     @if (moduleForm.name().touched()) {
