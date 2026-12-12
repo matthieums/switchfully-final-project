@@ -54,7 +54,7 @@ export const routes: Routes = [
     title: 'Create a new course',
   },
   {
-    path: 'edit-course/:id',
+    path: 'courses/:courseId/edit',
     component: EditCourse,
     title: 'Edit a course',
   },
@@ -84,7 +84,7 @@ export const routes: Routes = [
     title: 'Create a new module',
   },
   {
-    path: 'modules/:moduleId/submodules/new',
+    path: 'courses/:courseId/modules/:moduleId/submodules/new',
     component: SubmoduleCreate,
     title: 'Create a new Sub Module',
   },

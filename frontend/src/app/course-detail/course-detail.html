@@ -7,7 +7,7 @@
   <!-- Page header: title + edit -->
   <div class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="mb-0">{{ c.name }}</h1>
-    <a [routerLink]="['/edit-course', courseId()]"
+    <a [routerLink]="['/courses', courseId(), 'edit']"
        class="btn btn-outline-secondary btn-sm">
       Edit course
     </a>

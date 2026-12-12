@@ -2,6 +2,7 @@ import { Component, computed, inject, input, numberAttribute } from '@angular/co
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ModuleService } from '../../service/module-service';
 import { RouterLink } from '@angular/router';
+import {optionalNumber} from "../../shared/route-params";
 
 @Component({
   imports: [RouterLink],
@@ -12,7 +13,7 @@ import { RouterLink } from '@angular/router';
 export class ModuleDetail {
   private moduleService = inject(ModuleService);
   readonly moduleId = input.required({ transform: numberAttribute });
-  readonly courseId = input.required({ transform: numberAttribute });
+  readonly courseId = input({ transform: optionalNumber });
 
   module = rxResource({
     params: () => this.moduleId(),

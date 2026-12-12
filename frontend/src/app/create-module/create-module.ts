@@ -16,7 +16,7 @@ export class CreateModule {
   private router = inject(Router);
   protected readonly newModule = signal<ModuleCreateRequest>({ name: '' });
 
-  readonly courseId = input<string>(); // Not required because the module can also be created without a parent
+  readonly courseId = input<string>();
 
   moduleForm = form(
     this.newModule,

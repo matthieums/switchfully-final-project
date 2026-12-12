@@ -1,12 +1,13 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, inject, input, numberAttribute, signal } from '@angular/core';
 import { SubmoduleService } from '../../service/submoduleService';
 import { CreateSubmoduleRequest } from '../submodule.model';
 import { Router, RouterLink } from '@angular/router';
 import { form, FormField, FormRoot, required, validate } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
+import {optionalNumber} from '../../shared/route-params';
 
 @Component({
-  imports: [FormField, FormRoot, RouterLink ],
+  imports: [FormField, FormRoot, RouterLink],
   selector: 'app-submodule-create',
   styleUrl: './submodule-create.scss',
   templateUrl: './submodule-create.html',
@@ -14,9 +15,10 @@ import { firstValueFrom } from 'rxjs';
 export class SubmoduleCreate {
   private submoduleService = inject(SubmoduleService);
   private router = inject(Router);
-  newSubmodule = signal<CreateSubmoduleRequest>({ name: '' });
+  readonly courseId = input(undefined, {transform: optionalNumber});
+  readonly moduleId = input(undefined, {transform: optionalNumber});
 
-  readonly moduleId = input<string>(); // Not required because the module can also be created without a parent
+  newSubmodule = signal<CreateSubmoduleRequest>({ name: '' });
 
   submoduleForm = form(
     this.newSubmodule,

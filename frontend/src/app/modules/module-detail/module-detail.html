@@ -13,7 +13,7 @@
   <!-- Page header: title + edit -->
   <div class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="mb-0">{{ module.name }}</h1>
-    <a [routerLink]="['/edit-module', module.id]"
+    <a [routerLink]="['/courses', courseId(), 'modules', module.id, 'edit']"
        class="btn btn-outline-secondary btn-sm">
       Edit module
     </a>
@@ -26,11 +26,11 @@
         <h2 class="h5 mb-0">Sub-Modules</h2>
         <div class="d-flex gap-2">
           <a class="btn btn-outline-primary btn-sm"
-             [routerLink]="['/modules', module.id, 'submodules', 'new']">
+             [routerLink]="['/courses', courseId(), 'modules', module.id, 'submodules', 'new']">
             Add existing
           </a>
           <a class="btn btn-primary btn-sm"
-             [routerLink]="['/modules', module.id, 'submodules', 'new']">
+             [routerLink]="['/courses', courseId(), 'modules', module.id, 'submodules', 'new']">
             + New sub-module
           </a>
         </div>
@@ -45,7 +45,7 @@
         <div class="list-group">
           @for (submodule of sortedSubmodules(); track submodule.subModuleId) {
             <a class="list-group-item list-group-item-action d-flex align-items-center"
-               [routerLink]="['/submodules', submodule.subModuleId]">
+               [routerLink]="['/courses', courseId(), 'modules', moduleId(), 'submodules', submodule.subModuleId]">
               <span class="ms-2">{{ submodule.name }}</span>
             </a>
           }

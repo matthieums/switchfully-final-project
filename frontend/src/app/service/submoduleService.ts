@@ -27,7 +27,7 @@ export class SubmoduleService {
     );
   }
 
-  createForModule(moduleId: string, request: CreateSubmoduleRequest) {
+  createForModule(moduleId: number, request: CreateSubmoduleRequest) {
     return this.http.post<CreateSubmoduleResponse>(
       `${this.baseUrl}/modules/${moduleId}/submodules`,
       request,
