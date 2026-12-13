@@ -32,6 +32,16 @@ public class LmsModuleController {
     }
 
     @PreAuthorize("hasRole('COACH')")
+    @PostMapping(path = RESOURCE_NAME,
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    public LmsModuleResponse createModule(@Valid
+                                          @RequestBody LmsModuleCreateRequest request) {
+        return lmsModuleService.createModule(request);
+    }
+
+    @PreAuthorize("hasRole('COACH')")
     @GetMapping(path = RESOURCE_NAME + "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.OK)
     public LmsModuleResponse getModule(@PathVariable Long id) {

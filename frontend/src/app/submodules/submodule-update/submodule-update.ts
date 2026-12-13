@@ -1,17 +1,10 @@
-import {
-  Component,
-  inject,
-  input,
-  numberAttribute,
-  linkedSignal,
-} from '@angular/core';
+import { Component, inject, input, numberAttribute, linkedSignal } from '@angular/core';
 import { SubmoduleService } from '../../service/submoduleService';
 import { form, FormField, FormRoot, required, validate } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { CourseRequest } from '../../service/courseService';
 import { firstValueFrom } from 'rxjs';
-import {UpdateSubmoduleRequest} from '../submodule.model';
+import { UpdateSubmoduleRequest } from '../submodule.model';
 
 @Component({
   imports: [FormField, FormRoot],
@@ -22,10 +15,10 @@ import {UpdateSubmoduleRequest} from '../submodule.model';
 export class SubmoduleUpdate {
   private readonly submoduleService = inject(SubmoduleService);
   private readonly router = inject(Router);
-  readonly id = input.required({ transform: numberAttribute });
+  readonly submoduleId = input.required({ transform: numberAttribute });
 
   protected readonly subModule = rxResource({
-    params: () => this.id(),
+    params: () => this.submoduleId(),
     stream: ({ params }) => this.submoduleService.getIncludeCodelabs(params),
   });
 
@@ -46,20 +39,30 @@ export class SubmoduleUpdate {
     {
       submission: {
         action: async (f) => {
-          console.log('id =', this.id(), typeof this.id());
           try {
-            await firstValueFrom(this.submoduleService.updateSubmodule(this.id(), f().value()));
-            await this.router.navigate(['/submodules', this.id()]);
-            return undefined;
+            await firstValueFrom(
+              this.submoduleService.updateSubmodule(this.submoduleId(), {
+                newName: f().value().newName.trim(),
+              }),
+            );
           } catch {
             return { kind: 'serverError', message: 'The changes could not be saved.' };
           }
+          await this.backToSubmodule();
+          return undefined;
         },
       },
     },
   );
 
   protected cancel() {
-    this.router.navigate(['/submodules', this.id()]);
+    this.backToSubmodule();
+  }
+
+  // back to the sub-module page, keeping ?courseId=…&moduleId=… if present
+  private backToSubmodule() {
+    return this.router.navigate(['/submodules', this.submoduleId()], {
+      queryParamsHandling: 'preserve',
+    });
   }
 }

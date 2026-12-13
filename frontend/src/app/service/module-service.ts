@@ -17,7 +17,7 @@ export class ModuleService {
     return this.http.post<ModuleCreatedResponse>('http://localhost:8080/modules', request);
   }
 
-  createForCourse(id: string, request: ModuleCreateRequest): Observable<ModuleCreatedResponse> {
+  createForCourse(id: number, request: ModuleCreateRequest): Observable<ModuleCreatedResponse> {
     return this.http.post<ModuleCreatedResponse>(
       `http://localhost:8080/courses/${id}/modules`,
       request,

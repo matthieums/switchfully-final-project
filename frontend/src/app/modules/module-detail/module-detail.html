@@ -1,19 +1,20 @@
 @if (module.isLoading()) {
-  <p>Loading submodules...</p>
+  <p>Loading module...</p>
 } @else if (module.error()) {
-  <p>Something went wrong while loading submodules.</p>
-} @else if (module.value(); as module) {
+  <p>Something went wrong while loading this module.</p>
+} @else if (module.value(); as m) {
 
   @if (courseId(); as cId) {
-    <a [routerLink]="['/courses', cId]" class="link-secondary text-decoration-none small d-inline-block mb-2">
+    <a [routerLink]="['/courses', cId]" class="back-link d-inline-block mb-2">
       ← Back to course
     </a>
   }
 
   <!-- Page header: title + edit -->
   <div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="mb-0">{{ module.name }}</h1>
-    <a [routerLink]="[...basePath(), 'edit']"
+    <h1 class="mb-0">{{ m.name }}</h1>
+    <a [routerLink]="['/modules', moduleId(), 'edit']"
+       queryParamsHandling="preserve"
        class="btn btn-outline-secondary btn-sm">
       Edit module
     </a>
@@ -26,11 +27,15 @@
         <h2 class="h5 mb-0">Sub-Modules</h2>
         <div class="d-flex gap-2">
           <a class="btn btn-outline-primary btn-sm"
-             [routerLink]="[...basePath(), 'submodules', 'new']">
+             [routerLink]="['/submodules', 'new']"
+             [queryParams]="{ moduleId: moduleId() }"
+             queryParamsHandling="merge">
             Add existing
           </a>
           <a class="btn btn-primary btn-sm"
-             [routerLink]="[...basePath(), 'submodules', 'new']">
+             [routerLink]="['/submodules', 'new']"
+             [queryParams]="{ moduleId: moduleId() }"
+             queryParamsHandling="merge">
             + New sub-module
           </a>
         </div>
@@ -45,7 +50,9 @@
         <div class="list-group">
           @for (submodule of sortedSubmodules(); track submodule.subModuleId) {
             <a class="list-group-item list-group-item-action d-flex align-items-center"
-               [routerLink]="[...basePath(), 'submodules', submodule.subModuleId]">
+               [routerLink]="['/submodules', submodule.subModuleId]"
+               [queryParams]="{ moduleId: moduleId() }"
+               queryParamsHandling="merge">
               <span class="ms-2">{{ submodule.name }}</span>
             </a>
           }

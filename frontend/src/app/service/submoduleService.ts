@@ -7,6 +7,7 @@ import {
   UpdateSubmoduleRequest,
   UpdateSubmoduleResponse,
   SubmoduleIncludeCodelabsResponse,
+  SubmoduleOverview,
 } from '../submodules/submodule.model';
 import { Observable } from 'rxjs';
 
@@ -35,7 +36,7 @@ export class SubmoduleService {
   }
 
   create(request: CreateSubmoduleRequest) {
-    return this.http.post<CreateSubmoduleResponse>(`${this.baseUrl}/submodules`, request);
+    return this.http.post<SubmoduleOverview>(`${this.baseUrl}/submodules`, request);
   }
 
   updateSubmodule(submoduleId: number, request: UpdateSubmoduleRequest) {

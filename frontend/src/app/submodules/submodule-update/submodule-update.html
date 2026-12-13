@@ -4,8 +4,8 @@
   <div class="alert alert-danger" role="alert">This sub-module could not be loaded.</div>
 } @else {
   <form [formRoot]="updateForm">
-    <label for="course-name" class="form-label">Sub-module name</label>
-    <input id="course-name" class="form-control" type="text" [formField]="updateForm.newName"
+    <label for="submodule-name" class="form-label">Sub-module name</label>
+    <input id="submodule-name" class="form-control" type="text" [formField]="updateForm.newName"
            [class.is-invalid]="updateForm.newName().touched() && updateForm.newName().invalid()">
 
     @if (updateForm.newName().touched()) {

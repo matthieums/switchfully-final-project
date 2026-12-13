@@ -4,6 +4,7 @@ import { ModuleService } from '../service/module-service';
 import { Router, RouterLink } from '@angular/router';
 import { ModuleCreateRequest } from '../modules/module.model';
 import { firstValueFrom } from 'rxjs';
+import { optionalNumber } from '../shared/route-params';
 
 @Component({
   imports: [FormField, FormRoot, RouterLink],
@@ -16,7 +17,7 @@ export class CreateModule {
   private router = inject(Router);
   protected readonly newModule = signal<ModuleCreateRequest>({ name: '' });
 
-  readonly courseId = input<string>();
+  readonly courseId = input(undefined, { transform: optionalNumber });
 
   moduleForm = form(
     this.newModule,
@@ -33,17 +34,22 @@ export class CreateModule {
         action: async (f) => {
           const request = { name: f().value().name.trim() };
           const courseId = this.courseId();
+
+          let created;
           try {
-            const created = await firstValueFrom(
-              courseId
+            created = await firstValueFrom(
+              courseId !== undefined
                 ? this.moduleService.createForCourse(courseId, request)
                 : this.moduleService.create(request),
             );
-            await this.router.navigate(['/courses', courseId]);
-            return undefined;
           } catch {
-            return { kind: 'serverError', message: 'The form could not be submitted' };
+            return { kind: 'serverError', message: 'The form could not be submitted.' };
           }
+
+          await this.router.navigate(['/modules', created.id], {
+            queryParams: courseId !== undefined ? { courseId } : {},
+          });
+          return undefined;
         },
       },
     },

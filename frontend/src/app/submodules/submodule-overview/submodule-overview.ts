@@ -1,7 +1,8 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, inject, input, numberAttribute } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { SubmoduleService } from '../../service/submoduleService';
+import { optionalNumber } from '../../shared/route-params';
 
 
 @Component({
@@ -13,11 +14,11 @@ import { SubmoduleService } from '../../service/submoduleService';
 export class SubmoduleOverview {
   private moduleService = inject(SubmoduleService);
 
-  submoduleId = input.required<number>();
+  readonly submoduleId = input.required({ transform: numberAttribute });
+  readonly moduleId = input(undefined, { transform: optionalNumber });
 
-  submodulesResource = rxResource({
+  submodule = rxResource({
     params: () => this.submoduleId(),
-    stream: ({ params }) =>
-      this.moduleService.getIncludeCodelabs(params)
-   });
+    stream: ({ params }) => this.moduleService.getIncludeCodelabs(params),
+  });
 }

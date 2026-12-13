@@ -36,26 +36,26 @@ public class LmsSubModuleMapper {
 
     public static LmsSubModuleSummaryResponse toSummaryResponse(LmsSubModule subModule) {
         return new LmsSubModuleSummaryResponse(
-           subModule.getId(),
+                subModule.getId(),
                 subModule.getName()
         );
     }
-          
-    public static OverviewLmsSubModuleResponse toOverviewResponse(LmsSubModule subModule){
+
+    public static OverviewLmsSubModuleResponse toOverviewResponse(LmsSubModule subModule) {
         return new OverviewLmsSubModuleResponse(
                 subModule.getId(),
                 subModule.getName()
         );
     }
 
-    public static UpdatedLmsSubModuleResponse toUpdateResponse(String oldName, String newName){
+    public static UpdatedLmsSubModuleResponse toUpdateResponse(String oldName, String newName) {
         return new UpdatedLmsSubModuleResponse(
                 oldName,
                 newName
         );
     }
 
-    public static ListOverviewLmsSubModulesResponse toListOverviewResponse(List<LmsSubModule> subModules){
+    public static ListOverviewLmsSubModulesResponse toListOverviewResponse(List<LmsSubModule> subModules) {
         return new ListOverviewLmsSubModulesResponse(
                 subModules.stream()
                         .map(LmsSubModuleMapper::toOverviewResponse)
@@ -63,7 +63,7 @@ public class LmsSubModuleMapper {
         );
     }
 
-    public static LmsSubModuleIncludeCodelabsResponse toSubModuleIncludeCodelabsResponse(LmsSubModule lmsSubModule){
+    public static LmsSubModuleIncludeCodelabsResponse toSubModuleIncludeCodelabsResponse(LmsSubModule lmsSubModule) {
         return new LmsSubModuleIncludeCodelabsResponse(
                 lmsSubModule.getId(),
                 lmsSubModule.getName(),
@@ -71,12 +71,11 @@ public class LmsSubModuleMapper {
         );
     }
 
-    private static List<CodelabResponse> toCodelabResponseList(Set<LmsCodelab> codelabs){
+    private static List<CodelabResponse> toCodelabResponseList(Set<LmsCodelab> codelabs) {
         return codelabs.stream()
                 .map(LmsCodelabMapper::toResponse)
                 .toList();
     }
-
 
 
 }

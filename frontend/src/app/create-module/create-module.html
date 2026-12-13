@@ -1,19 +1,29 @@
-<h1>Create module</h1>
-
 <form [formRoot]="moduleForm">
-  <label for="name">Module name</label>
-  <input id="name" type="text" [formField]="moduleForm.name" />
+  <label for="module-name" class="form-label">Module name</label>
+  <input id="module-name" class="form-control" type="text" [formField]="moduleForm.name"
+         [class.is-invalid]="moduleForm.name().touched() && moduleForm.name().invalid()">
 
-  @if (moduleForm.name().touched() && moduleForm.name().invalid()) {
-    @for (error of moduleForm.name().errors(); track error.kind) {
-      <p class="error">{{ error.message }}</p>
+  @if (moduleForm.name().touched()) {
+    @for (error of moduleForm.name().errors(); track $index) {
+      <div class="invalid-feedback d-block">{{ error.message }}</div>
     }
   }
 
-  @for (error of moduleForm().errors(); track error.kind) {
-    <p class="error">{{ error.message }}</p>
+  @if (moduleForm().submitting()) {
+    <p>Saving…</p>
+  } @else if (moduleForm().errors().length > 0) {
+    <div class="alert alert-danger mt-2" role="alert">
+      {{ moduleForm().errors()[0].message }}
+    </div>
   }
 
-  <button type="submit" [disabled]="moduleForm().submitting()">Save</button>
-  <a [routerLink]="['/courses', courseId()]">Cancel</a>
+  <button class="btn btn-primary mt-2" type="submit" [disabled]="moduleForm().submitting()">
+    Create module
+  </button>
+
+  @if (courseId(); as cId) {
+    <a [routerLink]="['/courses', cId]" class="btn btn-secondary mt-2 ms-2">Cancel</a>
+  } @else {
+    <a routerLink="/" class="btn btn-secondary mt-2 ms-2">Cancel</a>
+  }
 </form>

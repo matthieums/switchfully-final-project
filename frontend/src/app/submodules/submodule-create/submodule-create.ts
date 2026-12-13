@@ -1,10 +1,10 @@
-import { Component, inject, input, numberAttribute, signal } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 import { SubmoduleService } from '../../service/submoduleService';
 import { CreateSubmoduleRequest } from '../submodule.model';
 import { Router, RouterLink } from '@angular/router';
 import { form, FormField, FormRoot, required, validate } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
-import {optionalNumber} from '../../shared/route-params';
+import { optionalNumber } from '../../shared/route-params';
 
 @Component({
   imports: [FormField, FormRoot, RouterLink],
@@ -15,8 +15,7 @@ import {optionalNumber} from '../../shared/route-params';
 export class SubmoduleCreate {
   private submoduleService = inject(SubmoduleService);
   private router = inject(Router);
-  readonly courseId = input(undefined, {transform: optionalNumber});
-  readonly moduleId = input(undefined, {transform: optionalNumber});
+  readonly moduleId = input(undefined, { transform: optionalNumber });
 
   newSubmodule = signal<CreateSubmoduleRequest>({ name: '' });
 
@@ -35,17 +34,23 @@ export class SubmoduleCreate {
         action: async (f) => {
           const request = { name: f().value().name.trim() };
           const moduleId = this.moduleId();
+
+          let created;
           try {
-            const created = await firstValueFrom(
-              moduleId
+            created = await firstValueFrom(
+              moduleId !== undefined
                 ? this.submoduleService.createForModule(moduleId, request)
                 : this.submoduleService.create(request),
             );
-            await this.router.navigate(['/modules', moduleId]);
-            return undefined;
           } catch {
-            return { kind: 'serverError', message: 'The form could not be submitted' };
+            return { kind: 'serverError', message: 'The form could not be submitted.' };
           }
+          console.log(created.subModuleId);
+          // open the new submodule, keeping ?courseId=…&moduleId=… if present
+          await this.router.navigate(['/submodules', created.subModuleId], {
+            queryParamsHandling: 'preserve',
+          });
+          return undefined;
         },
       },
     },

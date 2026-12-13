@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { catchError, map, Observable, of, throwError } from 'rxjs';
 import { ModuleResponse } from '../modules/module.model'
 
 export interface CourseRequest {
@@ -21,6 +21,7 @@ export interface CourseWithModulesResponse {
 @Injectable({ providedIn: 'root' })
 export class CourseService {
   private http = inject(HttpClient);
+  private base = 'http://localhost:8080/courses';
 
   create(request: CourseRequest): Observable<CourseResponse> {
     return this.http.post<CourseResponse>('http://localhost:8080/courses', request);
@@ -32,5 +33,17 @@ export class CourseService {
 
   update(id: number, request: CourseRequest): Observable<CourseResponse> {
     return this.http.put<CourseResponse>(`http://localhost:8080/courses/${id}`, request);
+  }
+
+  getAll(): Observable<CourseResponse[]> {
+    return this.http.get<CourseResponse[]>(this.base);
+  }
+
+  // student: one course, exposed as a list of zero or one item
+  getCourseOfCurrentStudent() {
+    return this.http.get<CourseResponse | null>(`${this.base}/me`).pipe(
+      map((course) => (course ? [course] : [])),
+      catchError((e) => (e.status === 404 || e.status === 409 ? of([]) : throwError(() => e))),
+    );
   }
 }

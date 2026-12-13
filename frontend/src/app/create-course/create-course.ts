@@ -8,7 +8,7 @@ import {
 } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
 import { CourseService, CourseRequest } from '../service/courseService';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 
 @Component({
   imports: [FormField, FormRoot],

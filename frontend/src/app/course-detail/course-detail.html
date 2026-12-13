@@ -20,11 +20,13 @@
         <h2 class="h5 mb-0">Modules</h2>
         <div class="d-flex gap-2">
           <a class="btn btn-outline-primary btn-sm"
-             [routerLink]="['/courses', courseId(), 'modules', 'new']">
+             [routerLink]="['/modules', 'new']"
+             [queryParams]="{ courseId: courseId() }">
             Add existing
           </a>
           <a class="btn btn-primary btn-sm"
-             [routerLink]="['/courses', courseId(), 'modules', 'new']">
+             [routerLink]="['/modules', 'new']"
+             [queryParams]="{ courseId: courseId() }">
             + New module
           </a>
         </div>
@@ -39,7 +41,8 @@
         <div class="list-group">
           @for (module of sortedModules(); track module.id) {
             <a class="list-group-item list-group-item-action d-flex align-items-center"
-               [routerLink]="['/courses', courseId(), 'modules', module.id]">
+               [routerLink]="['/modules', module.id]"
+               [queryParams]="{ courseId: courseId() }">
               <span class="ms-2">{{ module.name }}</span>
             </a>
           }

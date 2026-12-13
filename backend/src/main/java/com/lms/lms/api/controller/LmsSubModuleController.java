@@ -35,6 +35,18 @@ public class LmsSubModuleController {
 
     }
 
+    @PreAuthorize("hasRole('COACH')")
+    @ResponseStatus(HttpStatus.CREATED)
+    @PostMapping(
+            path = RESOURCE_NAME,
+            consumes = "application/json")
+    public LmsSubModuleSummaryResponse createSubModule(
+            @Valid
+            @RequestBody LmsCreateSubModuleRequest lmsCreateSubModuleRequest) {
+        return lmsModuleService.createSubModule(lmsCreateSubModuleRequest);
+
+    }
+
 
     @PreAuthorize("hasRole('COACH')")
     @ResponseStatus(HttpStatus.OK)

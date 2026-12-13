@@ -1,13 +1,23 @@
-@if (submodulesResource.isLoading()) {
-  <p>Loading submodules...</p>
-} @else if (submodulesResource.error()) {
-  <p>Something went wrong while loading submodules.</p>
-} @else if (submodulesResource.value(); as submodule) {
+@if (submodule.isLoading()) {
+  <p>Loading sub-module...</p>
+} @else if (submodule.error()) {
+  <p>Something went wrong while loading this sub-module.</p>
+} @else if (submodule.value(); as s) {
+
+  @if (moduleId(); as mId) {
+    <a [routerLink]="['/modules', mId]"
+       [queryParams]="{ moduleId: null }"
+       queryParamsHandling="merge"
+       class="back-link d-inline-block mb-2">
+      ← Back to module
+    </a>
+  }
 
   <!-- Page header: title + edit -->
   <div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="mb-0">{{ submodule.name }}</h1>
-    <a [routerLink]="['/edit-submodule', submoduleId()]"
+    <h1 class="mb-0">{{ s.name }}</h1>
+    <a [routerLink]="['/submodules', submoduleId(), 'edit']"
+       queryParamsHandling="preserve"
        class="btn btn-outline-secondary btn-sm">
       Edit sub-module
     </a>
@@ -19,28 +29,37 @@
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="h5 mb-0">Codelabs</h2>
         <div class="d-flex gap-2">
-          <a class="btn btn-outline-primary btn-sm" [routerLink]="['/courses']">
+          <a class="btn btn-outline-primary btn-sm"
+             [routerLink]="['/codelabs', 'new']"
+             [queryParams]="{ submoduleId: submoduleId() }"
+             queryParamsHandling="merge">
             Add existing
           </a>
-          <a class="btn btn-primary btn-sm" [routerLink]="['/courses']">
+          <a class="btn btn-primary btn-sm"
+             [routerLink]="['/codelabs', 'new']"
+             [queryParams]="{ submoduleId: submoduleId() }"
+             queryParamsHandling="merge">
             + New codelab
           </a>
         </div>
       </div>
 
-      @if (submodule.codelabs.length === 0) {
+      @if (s.codelabs.length === 0) {
         <div class="text-center text-muted border border-dashed rounded p-4">
           <p class="mb-1 fw-semibold">No Codelabs yet</p>
           <small>Codelabs you add to this sub-module will appear here.</small>
         </div>
       } @else {
-        <ul class="list-group">
-          @for (codelab of submodule.codelabs; track codelab.id) {
-            <li class="list-group-item d-flex align-items-center">
+        <div class="list-group">
+          @for (codelab of s.codelabs; track codelab.id) {
+            <a class="list-group-item list-group-item-action d-flex align-items-center"
+               [routerLink]="['/codelabs', codelab.id]"
+               [queryParams]="{ submoduleId: submoduleId() }"
+               queryParamsHandling="merge">
               <span class="ms-2">{{ codelab.name }}</span>
-            </li>
+            </a>
           }
-        </ul>
+        </div>
       }
     </div>
   </div>

@@ -4,7 +4,6 @@ import com.lms.lms.api.dto.*;
 import com.lms.lms.domain.LmsCourse;
 import com.lms.lms.domain.LmsModule;
 import com.lms.lms.domain.LmsSubModule;
-import com.lms.lms.exception.ForbiddenException;
 import com.lms.lms.exception.ModuleNotFoundException;
 import com.lms.lms.exception.NotFoundException;
 import com.lms.lms.mapper.LmsModuleMapper;
@@ -54,6 +53,14 @@ public class LmsModuleService {
 
     }
 
+    public LmsSubModuleSummaryResponse createSubModule(
+            LmsCreateSubModuleRequest request) {
+        LmsSubModule subModule = LmsSubModuleMapper.toEntity(request);
+        lmsSubModuleService.save(subModule);
+
+        return LmsSubModuleMapper.toSummaryResponse(subModule);
+    }
+
     public LmsModuleResponse createModule(Long courseId, LmsModuleCreateRequest request) {
         LmsCourse course = lmsCourseService.findById(courseId);
         LmsModule module = lmsModuleRepository.save(lmsModuleMapper.toEntity(request));
@@ -61,8 +68,9 @@ public class LmsModuleService {
         return lmsModuleMapper.toResponse(module);
     }
 
-    public LmsModule findModuleById(long id) {
-        return lmsModuleRepository.findById(id).orElseThrow(ModuleNotFoundException::new);
+    public LmsModuleResponse createModule(LmsModuleCreateRequest request) {
+        LmsModule module = lmsModuleRepository.save(lmsModuleMapper.toEntity(request));
+        return lmsModuleMapper.toResponse(module);
     }
 
     public LmsModule findById(Long id) {

@@ -15,13 +15,6 @@ export class ModuleDetail {
   readonly moduleId = input.required({ transform: numberAttribute });
   readonly courseId = input(undefined, { transform: optionalNumber });
 
-  protected readonly basePath = computed(() => {
-    const cId = this.courseId();
-    return cId !== undefined
-      ? ['/courses', cId, 'modules', this.moduleId()]
-      : ['/modules', this.moduleId()];
-  });
-
   module = rxResource({
     params: () => this.moduleId(),
     stream: ({ params }) => this.moduleService.getIncludeSubModules(params),
