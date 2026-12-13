@@ -11,8 +11,17 @@ export interface SubmoduleIncludeCodelabsResponse {
   codelabs: CodelabResponse[];
 }
 
+export interface SubmoduleResponse {
+  id: number;
+  name: string;
+}
+
 export interface ListSubmoduleOverview {
   subModules: SubmoduleOverview[];
+}
+
+export interface ListSubmodule {
+  subModules: SubmoduleResponse[];
 }
 
 export interface CreateSubmoduleRequest {

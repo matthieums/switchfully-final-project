@@ -31,6 +31,12 @@ public class LmsCourseController {
         return lmsCourseMapper.toResponse(lmsCourseService.createCourse(request));
     }
 
+    @PutMapping("/{courseId}/modules/{moduleId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void addModule(@PathVariable Long courseId, @PathVariable Long moduleId) {
+        lmsCourseService.addModule(courseId, moduleId);
+    }
+
     @PreAuthorize("hasRole('COACH')")
     @PutMapping(path = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.OK)

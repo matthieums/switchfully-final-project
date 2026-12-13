@@ -27,6 +27,10 @@ export class CourseService {
     return this.http.post<CourseResponse>('http://localhost:8080/courses', request);
   }
 
+  addModule(courseId: number, moduleId: number) {
+    return this.http.put(`http://localhost:8080/courses/${courseId}/modules/${moduleId}`, null);
+  };
+
   getById(id: number): Observable<CourseWithModulesResponse> {
     return this.http.get<CourseWithModulesResponse>(`http://localhost:8080/courses/${id}`);
   }

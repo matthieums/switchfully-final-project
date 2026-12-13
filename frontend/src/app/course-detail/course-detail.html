@@ -19,11 +19,9 @@
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="h5 mb-0">Modules</h2>
         <div class="d-flex gap-2">
-          <a class="btn btn-outline-primary btn-sm"
-             [routerLink]="['/modules', 'new']"
-             [queryParams]="{ courseId: courseId() }">
+          <button type="button" class="btn btn-outline-primary btn-sm" (click)="showAddModal.set(true)">
             Add existing
-          </a>
+          </button>
           <a class="btn btn-primary btn-sm"
              [routerLink]="['/modules', 'new']"
              [queryParams]="{ courseId: courseId() }">
@@ -50,4 +48,16 @@
       }
     </div>
   </div>
+
+  @if (showAddModal()) {
+    <app-add-existing-modal
+      title="Add existing module"
+      label="Module"
+      [items]="availableModules()"
+      [loading]="allModules.isLoading()"
+      emptyMessage="All modules are already in this course."
+      [addFn]="addModuleToCourse"
+      (added)="course.reload(); showAddModal.set(false)"
+      (closed)="showAddModal.set(false)" />
+  }
 }

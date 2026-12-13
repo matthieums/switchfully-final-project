@@ -9,8 +9,12 @@ import com.lms.lms.exception.NotFoundException;
 import com.lms.lms.mapper.LmsModuleMapper;
 import com.lms.lms.mapper.LmsSubModuleMapper;
 import com.lms.lms.repository.LmsModuleRepository;
+import com.lms.lms.repository.LmsSubModuleRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
+
+import java.util.HashSet;
+import java.util.Set;
 
 @Service
 @Transactional
@@ -21,16 +25,18 @@ public class LmsModuleService {
     private final LmsSubModuleService lmsSubModuleService;
     private final LmsCourseService lmsCourseService;
     private final LmsModuleMapper lmsModuleMapper;
+    private final LmsSubModuleRepository lmsSubModuleRepository;
 
     public LmsModuleService(LmsModuleRepository lmsModuleRepository,
                             LmsSubModuleService lmsSubModuleService,
                             LmsCourseService lmsCourseService,
-                            LmsModuleMapper lmsModuleMapper)
+                            LmsModuleMapper lmsModuleMapper, LmsSubModuleRepository lmsSubModuleRepository)
     {
         this.lmsModuleRepository = lmsModuleRepository;
         this.lmsSubModuleService = lmsSubModuleService;
         this.lmsCourseService = lmsCourseService;
         this.lmsModuleMapper = lmsModuleMapper;
+        this.lmsSubModuleRepository = lmsSubModuleRepository;
     }
 
 
@@ -87,5 +93,17 @@ public class LmsModuleService {
         return module;
     }
 
+    public Set<LmsModule> getAll() {
+        return new HashSet<>(lmsModuleRepository.findAll());
+    }
 
+    public void addModule(Long moduleId, Long submoduleId) {
+        LmsModule module = lmsModuleRepository.findById(moduleId)
+                .orElseThrow(() -> new NotFoundException("Module not found."));
+
+        LmsSubModule subModule = lmsSubModuleRepository.findById(submoduleId)
+                .orElseThrow(() -> new NotFoundException("Module not found."));
+
+        module.add(subModule);
+    }
 }

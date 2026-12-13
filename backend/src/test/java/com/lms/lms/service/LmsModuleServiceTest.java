@@ -6,6 +6,7 @@ import com.lms.lms.domain.LmsModule;
 import com.lms.lms.domain.LmsSubModule;
 import com.lms.lms.mapper.LmsModuleMapper;
 import com.lms.lms.repository.LmsModuleRepository;
+import com.lms.lms.repository.LmsSubModuleRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -26,6 +27,9 @@ class LmsModuleServiceTest {
     private LmsModuleRepository lmsModuleRepository;
 
     @Mock
+    private LmsSubModuleRepository lmsSubModuleRepository;
+
+    @Mock
     private LmsSubModuleService lmsSubModuleService;
 
     @Mock
@@ -38,7 +42,7 @@ class LmsModuleServiceTest {
 
     @BeforeEach
     void setUp() {
-        lmsModuleService = new LmsModuleService(lmsModuleRepository, lmsSubModuleService, lmsCourseService, lmsModuleMapper);
+        lmsModuleService = new LmsModuleService(lmsModuleRepository, lmsSubModuleService, lmsCourseService, lmsModuleMapper, lmsSubModuleRepository);
     }
 
     @Test

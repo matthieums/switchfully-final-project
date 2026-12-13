@@ -1,17 +1,21 @@
-import { Component, computed, inject, input, numberAttribute } from '@angular/core';
+import { Component, computed, inject, input, numberAttribute, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ModuleService } from '../../service/module-service';
 import { RouterLink } from '@angular/router';
 import {optionalNumber} from "../../shared/route-params";
+import { SubmoduleService } from '../../service/submoduleService';
+import { AddExistingModal } from '../../shared/add-existing-modal/add-existing-modal';
+import { map } from 'rxjs';
 
 @Component({
-  imports: [RouterLink],
+  imports: [RouterLink, AddExistingModal],
   selector: 'app-module-detail',
   styleUrl: './module-detail.scss',
   templateUrl: './module-detail.html',
 })
 export class ModuleDetail {
   private moduleService = inject(ModuleService);
+  private submoduleService = inject(SubmoduleService);
   readonly moduleId = input.required({ transform: numberAttribute });
   readonly courseId = input(undefined, { transform: optionalNumber });
 
@@ -23,4 +27,19 @@ export class ModuleDetail {
   sortedSubmodules = computed(() =>
     [...(this.module.value()?.submodules ?? [])].sort((a, b) => a.subModuleId - b.subModuleId),
   );
+
+  protected readonly allSubmodules = rxResource({
+    stream: () => this.submoduleService.getAll().pipe(map((response) => response.subModules)),
+  });
+
+  protected readonly showAddModal = signal(false);
+
+  protected readonly availableSubmodules = computed(() => {
+    const assignedIds = new Set((this.module.value()?.submodules ?? []).map((s) => s.subModuleId));
+    return (this.allSubmodules.value() ?? [])
+      .filter((s) => !assignedIds.has(s.id));
+  });
+
+  protected readonly addSubmoduleToModule = (submoduleId: number) =>
+    this.moduleService.addSubModule(this.moduleId(), submoduleId);
 }

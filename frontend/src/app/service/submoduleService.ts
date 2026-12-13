@@ -8,6 +8,7 @@ import {
   UpdateSubmoduleResponse,
   SubmoduleIncludeCodelabsResponse,
   SubmoduleOverview,
+  ListSubmodule,
 } from '../submodules/submodule.model';
 import { Observable } from 'rxjs';
 
@@ -20,6 +21,10 @@ export class SubmoduleService {
 
   getSubmoduleOverviews(moduleId: number): Observable<ListSubmoduleOverview> {
     return this.http.get<ListSubmoduleOverview>(`${this.baseUrl}/modules/${moduleId}/submodules`);
+  }
+
+  getAll(): Observable<ListSubmodule> {
+    return this.http.get<ListSubmodule>(`${this.baseUrl}/submodules`);
   }
 
   getIncludeCodelabs(submoduleId: number): Observable<SubmoduleIncludeCodelabsResponse> {

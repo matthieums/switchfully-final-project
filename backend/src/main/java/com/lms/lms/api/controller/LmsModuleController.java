@@ -9,6 +9,8 @@ import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 public class LmsModuleController {
     public static final String RESOURCE_NAME = "modules";
@@ -31,6 +33,12 @@ public class LmsModuleController {
         return lmsModuleService.createModule(courseId, request);
     }
 
+    @PutMapping(RESOURCE_NAME + "/{moduleId}/submodules/{submoduleId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void addSubModule(@PathVariable Long moduleId, @PathVariable Long submoduleId) {
+        lmsModuleService.addModule(moduleId, submoduleId);
+    }
+
     @PreAuthorize("hasRole('COACH')")
     @PostMapping(path = RESOURCE_NAME,
             consumes = MediaType.APPLICATION_JSON_VALUE,
@@ -46,6 +54,13 @@ public class LmsModuleController {
     @ResponseStatus(HttpStatus.OK)
     public LmsModuleResponse getModule(@PathVariable Long id) {
         return lmsModuleMapper.toResponseIncludeSubModules(lmsModuleService.findById(id));
+    }
+
+    @PreAuthorize("hasRole('COACH')")
+    @GetMapping(path = RESOURCE_NAME, produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.OK)
+    public List<LmsModuleResponse> getAll() {
+        return lmsModuleMapper.moduleListToResponse(lmsModuleService.getAll());
     }
 
     @PreAuthorize("hasRole('COACH')")
