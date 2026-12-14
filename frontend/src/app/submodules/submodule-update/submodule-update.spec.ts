@@ -16,7 +16,7 @@ describe('SubmoduleUpdate', () => {
 
     fixture = TestBed.createComponent(SubmoduleUpdate);
     component = fixture.componentInstance;
-    fixture.componentRef.setInput('id', 1);
+    fixture.componentRef.setInput('submoduleId', 1);
     fixture.detectChanges();
   });
 
