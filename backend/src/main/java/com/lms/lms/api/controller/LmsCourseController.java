@@ -30,12 +30,14 @@ public class LmsCourseController {
         return LmsCourseMapper.toResponse(lmsCourseService.createCourse(request));
     }
 
+    @PreAuthorize("hasRole('COACH')")
     @PutMapping("/{courseId}/modules/{moduleId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void addModule(@PathVariable Long courseId, @PathVariable Long moduleId) {
         lmsCourseService.addModule(courseId, moduleId);
     }
 
+    @PreAuthorize("hasRole('COACH')")
     @DeleteMapping("/{courseId}/modules/{moduleId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void removeModule(@PathVariable Long courseId, @PathVariable Long moduleId){
