@@ -4,6 +4,7 @@ import { ModuleService } from '../service/module-service';
 import { RouterLink } from '@angular/router';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { AddExistingModal } from '../shared/add-existing-modal/add-existing-modal';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   imports: [RouterLink, AddExistingModal],
@@ -15,6 +16,9 @@ export class CourseDetail {
   private courseService = inject(CourseService);
   private moduleService = inject(ModuleService);
   readonly courseId = input.required({ transform: numberAttribute });
+  protected readonly removingId = signal<number | null>(null);
+  protected readonly removeError = signal<string | null>(null);
+
 
   protected readonly course = rxResource({
     params: () => this.courseId(),
@@ -39,4 +43,19 @@ export class CourseDetail {
 
   protected readonly addModuleToCourse = (moduleId: number) =>
     this.courseService.addModule(this.courseId(), moduleId);
+
+  protected async removeModule(moduleId: number, moduleName: string) {
+
+    this.removingId.set(moduleId);
+    this.removeError.set(null);
+
+    try {
+      await firstValueFrom(this.courseService.removeModule(this.courseId(), moduleId));
+      this.course.reload();
+    } catch {
+      this.removeError.set(`Could not remove "${moduleName}" from this course.`);
+    } finally {
+      this.removingId.set(null);
+    }
+  }
 }

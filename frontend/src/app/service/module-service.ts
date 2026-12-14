@@ -37,6 +37,9 @@ export class ModuleService {
   }
 
   addSubModule(moduleId: number, submoduleId: number) {
-    return this.http.put(`http://localhost:8080/modules/${moduleId}/submodules/${submoduleId}`, null);
+    return this.http.put(
+      `http://localhost:8080/modules/${moduleId}/submodules/${submoduleId}`,
+      null,
+    );
   };
 }
