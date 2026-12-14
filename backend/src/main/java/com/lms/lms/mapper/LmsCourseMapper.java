@@ -4,7 +4,6 @@ import com.lms.lms.api.dto.LmsCourseCreatedResponse;
 import com.lms.lms.api.dto.LmsCourseIncludeModulesResponse;
 import com.lms.lms.domain.LmsCourse;
 import org.springframework.stereotype.Component;
-
 import java.util.List;
 
 @Component
