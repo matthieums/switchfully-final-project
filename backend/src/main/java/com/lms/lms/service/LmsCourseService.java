@@ -8,12 +8,11 @@ import com.lms.lms.domain.LmsStudent;
 import com.lms.lms.exception.ConflictException;
 import com.lms.lms.exception.CourseNotFoundException;
 import com.lms.lms.exception.NotFoundException;
+import com.lms.lms.mapper.LmsCourseDetailsMapper;
 import com.lms.lms.repository.LmsCourseRepository;
 import com.lms.lms.repository.LmsStudentRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -23,11 +22,13 @@ public class LmsCourseService {
     private final LmsCourseRepository courseRepository;
     private final UserService userService;
     private final LmsStudentRepository lmsStudentRepository;
+    private final LmsCourseDetailsMapper courseDetailsMapper;
 
-    public LmsCourseService(LmsCourseRepository courseRepository, UserService userService, LmsStudentRepository lmsStudentRepository) {
+    public LmsCourseService(LmsCourseRepository courseRepository, UserService userService, LmsStudentRepository lmsStudentRepository, LmsCourseDetailsMapper courseDetailsMapper) {
         this.courseRepository = courseRepository;
         this.userService = userService;
         this.lmsStudentRepository = lmsStudentRepository;
+        this.courseDetailsMapper = courseDetailsMapper;
     }
 
     public LmsCourse findById(Long id) {
@@ -49,7 +50,7 @@ public class LmsCourseService {
         return course;
     }
 
-    public LmsCourse getCourseOfCurrentStudent() {
+    public LmsCourseDetails getCourseOfCurrentStudent() {
         LmsStudent student = lmsStudentRepository.findById(userService.currentUserId())
                 .orElseThrow(() -> new NotFoundException("Student not found."));
 
@@ -59,16 +60,17 @@ public class LmsCourseService {
 
         Long courseId = student.getLmsClass().getCourseId();
 
-        return courseRepository.findWithModulesById(courseId).orElseThrow(() -> new NotFoundException("Course not found.") );
-    }
+        return courseRepository.findWithModulesById(courseId)
+                .map(courseDetailsMapper::toDetails)
+                .orElseThrow(() -> new NotFoundException("Course not found."));    }
 
     public List<LmsCourse> getAll() {
         return courseRepository.findAll();
     }
 
     @Transactional(readOnly = true)
-    public LmsCourse getDetails(Long courseId) {
-        return courseRepository.findById(courseId)
-                .orElseThrow(CourseNotFoundException::new);
+    public LmsCourseDetails getDetails(Long courseId) {
+        return courseDetailsMapper.toDetails(courseRepository.findById(courseId)
+                .orElseThrow(CourseNotFoundException::new));
     }
 }

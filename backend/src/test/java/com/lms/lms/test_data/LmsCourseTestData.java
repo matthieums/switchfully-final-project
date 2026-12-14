@@ -1,4 +1,5 @@
 package com.lms.lms.test_data;
+import com.lms.lms.api.dto.LmsCourseDetails;
 import com.lms.lms.domain.*;
 
 import java.util.List;
@@ -41,4 +42,9 @@ public final class LmsCourseTestData {
                         subModule(10L, "Variables",
                                 codelab(100L, "Hello World"))));
     }
+
+    public static final LmsCourseDetails JAVA_COURSE_DETAILS = new LmsCourseDetails(5L, "Java", List.of(
+            new LmsCourseDetails.Module(1L, "Java basics", List.of(
+                    new LmsCourseDetails.Submodule(10L, "Variables", List.of(
+                            new LmsCourseDetails.Codelab(100L, "Hello World")))))));
 }

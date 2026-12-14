@@ -18,12 +18,10 @@ public class LmsCourseController {
 
     private final LmsCourseService lmsCourseService;
     private final LmsCourseMapper lmsCourseMapper;
-    private final LmsCourseDetailsMapper lmsCourseDetailsMapper;
 
-    public LmsCourseController(LmsCourseService lmsCourseService, LmsCourseMapper lmsCourseMapper, LmsCourseDetailsMapper lmsCourseDetailsMapper) {
+    public LmsCourseController(LmsCourseService lmsCourseService, LmsCourseMapper lmsCourseMapper) {
         this.lmsCourseService = lmsCourseService;
         this.lmsCourseMapper = lmsCourseMapper;
-        this.lmsCourseDetailsMapper = lmsCourseDetailsMapper;
     }
 
     @PreAuthorize("hasRole('COACH')")
@@ -44,8 +42,8 @@ public class LmsCourseController {
     @PreAuthorize("hasRole('STUDENT')")
     @GetMapping(path = "/me", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.OK)
-    public LmsCourseIncludeModulesResponse getCourseForStudent() {
-        return lmsCourseMapper.toResponseIncludeModules(lmsCourseService.getCourseOfCurrentStudent());
+    public LmsCourseDetails getCourseForStudent() {
+        return lmsCourseService.getCourseOfCurrentStudent();
     }
 
     @PreAuthorize("hasRole('COACH')")
@@ -66,7 +64,7 @@ public class LmsCourseController {
     @GetMapping("/{id}/details")
     @ResponseStatus(HttpStatus.OK)
     public LmsCourseDetails getDetails(@PathVariable Long id) {
-        return lmsCourseDetailsMapper.toDetails(lmsCourseService.getDetails(id));
+        return lmsCourseService.getDetails(id);
     }
 
 }

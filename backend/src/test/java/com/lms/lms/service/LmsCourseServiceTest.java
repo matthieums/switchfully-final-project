@@ -1,6 +1,7 @@
 package com.lms.lms.service;
 
 import com.lms.lms.api.dto.LmsCourseCreateRequest;
+import com.lms.lms.api.dto.LmsCourseDetails;
 import com.lms.lms.api.dto.LmsCourseUpdateRequest;
 import com.lms.lms.domain.LmsClass;
 import com.lms.lms.domain.LmsCourse;
@@ -8,6 +9,7 @@ import com.lms.lms.domain.LmsStudent;
 import com.lms.lms.exception.ConflictException;
 import com.lms.lms.exception.CourseNotFoundException;
 import com.lms.lms.exception.NotFoundException;
+import com.lms.lms.mapper.LmsCourseDetailsMapper;
 import com.lms.lms.repository.LmsCourseRepository;
 import com.lms.lms.repository.LmsStudentRepository;
 import org.junit.jupiter.api.Nested;
@@ -16,13 +18,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 import java.util.Optional;
 
-import static com.lms.lms.test_data.LmsCourseTestData.course;
-import static com.lms.lms.test_data.LmsCourseTestData.javaCourse;
+import static com.lms.lms.test_data.LmsCourseTestData.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -46,6 +48,9 @@ class LmsCourseServiceTest {
 
     @Mock
     private LmsStudentRepository lmsStudentRepository;
+
+    @Spy
+    private LmsCourseDetailsMapper courseDetailsMapper = new LmsCourseDetailsMapper();
 
     @InjectMocks
     private LmsCourseService lmsCourseService;
@@ -143,12 +148,15 @@ class LmsCourseServiceTest {
     class GetCourseOfCurrentStudent {
 
         @Test
-        void returnsTheCourseOfTheStudentsClass() {
+        void returnsTheCourseOfTheStudentsClassAsDetails() {
             LmsCourse course = javaCourse();
             givenCurrentStudentInClassWithCourse(5L);
             given(courseRepository.findWithModulesById(5L)).willReturn(Optional.of(course));
 
-            assertThat(lmsCourseService.getCourseOfCurrentStudent()).isSameAs(course);
+            LmsCourseDetails result = lmsCourseService.getCourseOfCurrentStudent();
+
+            assertThat(result).isEqualTo(JAVA_COURSE_DETAILS);
+            then(courseDetailsMapper).should().toDetails(course);
         }
 
         @Test
@@ -160,7 +168,7 @@ class LmsCourseServiceTest {
                     .isInstanceOf(NotFoundException.class)
                     .hasMessage("Student not found.");
 
-            verifyNoInteractions(courseRepository);
+            verifyNoInteractions(courseRepository, courseDetailsMapper);
         }
 
         @Test
@@ -174,7 +182,7 @@ class LmsCourseServiceTest {
                     .isInstanceOf(ConflictException.class)
                     .hasMessage("Student does not belong to a class");
 
-            verifyNoInteractions(courseRepository);
+            verifyNoInteractions(courseRepository, courseDetailsMapper);
         }
 
         @Test
@@ -185,6 +193,8 @@ class LmsCourseServiceTest {
             assertThatThrownBy(() -> lmsCourseService.getCourseOfCurrentStudent())
                     .isInstanceOf(NotFoundException.class)
                     .hasMessage("Course not found.");
+
+            verifyNoInteractions(courseDetailsMapper);
         }
 
         @Test
@@ -208,7 +218,6 @@ class LmsCourseServiceTest {
             given(lmsStudentRepository.findById(STUDENT_ID)).willReturn(Optional.of(student));
         }
     }
-
     // ------------------------------------------------------------------ getAll
 
     @Nested
@@ -236,11 +245,14 @@ class LmsCourseServiceTest {
     class GetDetails {
 
         @Test
-        void returnsTheCourse() {
+        void returnsTheCourseAsDetails() {
             LmsCourse course = javaCourse();
             given(courseRepository.findById(5L)).willReturn(Optional.of(course));
 
-            assertThat(lmsCourseService.getDetails(5L)).isSameAs(course);
+            LmsCourseDetails result = lmsCourseService.getDetails(5L);
+
+            assertThat(result).isEqualTo(JAVA_COURSE_DETAILS);
+            then(courseDetailsMapper).should().toDetails(course);
             verifyNoInteractions(userService, lmsStudentRepository);
         }
 
@@ -250,6 +262,8 @@ class LmsCourseServiceTest {
 
             assertThatThrownBy(() -> lmsCourseService.getDetails(99L))
                     .isInstanceOf(CourseNotFoundException.class);
+
+            verifyNoInteractions(courseDetailsMapper);
         }
     }
 }
