@@ -41,5 +41,9 @@ export class ModuleService {
       `http://localhost:8080/modules/${moduleId}/submodules/${submoduleId}`,
       null,
     );
-  };
+  }
+
+  removeSubModule(moduleId: number, submoduleId: number) {
+    return this.http.delete(`http://localhost:8080/modules/${moduleId}/submodules/${submoduleId}`);
+  }
 }

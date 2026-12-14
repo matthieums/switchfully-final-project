@@ -28,6 +28,7 @@ import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasItems;
+import static org.hamcrest.Matchers.not;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
@@ -371,5 +372,136 @@ class LmsModuleControllerTest2 extends IntegrationTestBase  {
                 .put("/modules/{moduleId}/submodules/{submoduleId}", 999, subModuleId)
                 .then()
                 .statusCode(404);
+    }
+
+    @Test
+    void addSubModule_givenNonExistingSubModule_shouldReturn404() {
+        Long moduleId = createModule("Angular Module");
+
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .put("/modules/{moduleId}/submodules/{submoduleId}", moduleId, 999)
+                .then()
+                .statusCode(404);
+    }
+
+    @Test
+    void addSubModule_givenStudentRole_shouldReturn403() {
+        Long moduleId = createModule("Angular Module");
+        Long subModuleId = createSubModule("Signals");
+
+        given()
+                .auth().oauth2(getTokenForRoleStudent())
+                .port(port)
+                .when()
+                .put("/modules/{moduleId}/submodules/{submoduleId}", moduleId, subModuleId)
+                .then()
+                .statusCode(403);
+
+        // The module still has no sub-module
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .get("/modules/{id}", moduleId)
+                .then()
+                .statusCode(200)
+                .body("submodules.subModuleId", not(hasItem(subModuleId.intValue())));
+    }
+
+    // ---------------------------------------------------------------------
+    // DELETE /modules/{moduleId}/submodules/{submoduleId}
+    // ---------------------------------------------------------------------
+
+    /** Links a sub-module to a module through the API. */
+    private void addSubModuleToModule(Long moduleId, Long subModuleId) {
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .put("/modules/{moduleId}/submodules/{submoduleId}", moduleId, subModuleId)
+                .then()
+                .statusCode(204);
+    }
+
+    @Test
+    void shouldRemoveSubModuleFromModule() {
+        Long moduleId = createModule("Angular Module");
+        Long subModuleId = createSubModule("Signals");
+        addSubModuleToModule(moduleId, subModuleId);
+
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .delete("/modules/{moduleId}/submodules/{submoduleId}", moduleId, subModuleId)
+                .then()
+                .statusCode(204);
+
+        // The module no longer lists the sub-module
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .get("/modules/{id}", moduleId)
+                .then()
+                .statusCode(200)
+                .body("submodules.subModuleId", not(hasItem(subModuleId.intValue())));
+
+        // The sub-module itself is only unlinked, not deleted
+        Assertions.assertThat(subModuleRepository.findById(subModuleId)).isPresent();
+    }
+
+    @Test
+    void removeSubModule_givenNonExistingModule_shouldReturn404() {
+        Long subModuleId = createSubModule("Signals");
+
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .delete("/modules/{moduleId}/submodules/{submoduleId}", 999, subModuleId)
+                .then()
+                .statusCode(404);
+    }
+
+    @Test
+    void removeSubModule_givenNonExistingSubModule_shouldReturn404() {
+        Long moduleId = createModule("Angular Module");
+
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .delete("/modules/{moduleId}/submodules/{submoduleId}", moduleId, 999)
+                .then()
+                .statusCode(404);
+    }
+
+    @Test
+    void removeSubModule_givenStudentRole_shouldReturn403() {
+        Long moduleId = createModule("Angular Module");
+        Long subModuleId = createSubModule("Signals");
+        addSubModuleToModule(moduleId, subModuleId);
+
+        given()
+                .auth().oauth2(getTokenForRoleStudent())
+                .port(port)
+                .when()
+                .delete("/modules/{moduleId}/submodules/{submoduleId}", moduleId, subModuleId)
+                .then()
+                .statusCode(403);
+
+        // The sub-module is still linked
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .get("/modules/{id}", moduleId)
+                .then()
+                .statusCode(200)
+                .body("submodules.subModuleId", hasItem(subModuleId.intValue()));
     }
 }

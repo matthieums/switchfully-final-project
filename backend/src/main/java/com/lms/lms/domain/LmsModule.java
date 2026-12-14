@@ -59,4 +59,8 @@ public class LmsModule {
     public void add(LmsSubModule subModule) {
         this.subModules.add(subModule);
     }
+
+    public void removeSubModule(LmsSubModule subModule) {
+        subModules.remove(subModule);
+    }
 }

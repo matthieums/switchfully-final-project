@@ -1,4 +1,4 @@
-@if (module.isLoading()) {
+@if (module.isLoading() && !module.hasValue()) {
   <p>Loading module...</p>
 } @else if (module.error()) {
   <p>Something went wrong while loading this module.</p>
@@ -44,14 +44,34 @@
           <small>Sub-Modules you add to this module will appear here.</small>
         </div>
       } @else {
+        @if (removeError(); as error) {
+          <div class="alert alert-danger alert-dismissible py-2">
+            {{ error }}
+            <button type="button" class="btn-close" aria-label="Close" (click)="removeError.set(null)"></button>
+          </div>
+        }
         <div class="list-group">
           @for (submodule of sortedSubmodules(); track submodule.subModuleId) {
-            <a class="list-group-item list-group-item-action d-flex align-items-center"
-               [routerLink]="['/submodules', submodule.subModuleId]"
-               [queryParams]="{ moduleId: moduleId() }"
-               queryParamsHandling="merge">
-              <span class="ms-2">{{ submodule.name }}</span>
-            </a>
+            <div class="list-group-item list-group-item-action d-flex align-items-center position-relative">
+              <a class="ms-2 stretched-link text-reset text-decoration-none"
+                 [routerLink]="['/submodules', submodule.subModuleId]"
+                 [queryParams]="{ moduleId: moduleId() }"
+                 queryParamsHandling="merge">
+                {{ submodule.name }}
+              </a>
+
+              <button
+                type="button"
+                class="btn btn-outline-danger btn-sm ms-auto position-relative"
+                style="z-index: 2"
+                title="Remove sub-module from course"
+                [attr.aria-label]="'Remove ' + submodule.name"
+                [disabled]="removingId() === submodule.subModuleId"
+                (click)="removeSubModule(submodule.subModuleId, submodule.name)"
+              >
+                <i class="bi bi-trash-fill"></i>
+              </button>
+            </div>
           }
         </div>
       }
@@ -67,6 +87,6 @@
       emptyMessage="All sub-modules are already in this module."
       [addFn]="addSubmoduleToModule"
       (added)="module.reload(); showAddModal.set(false)"
-      (closed)="showAddModal.set(false)" />
+      (closed)="showAddModal.set(false)"/>
   }
 }
