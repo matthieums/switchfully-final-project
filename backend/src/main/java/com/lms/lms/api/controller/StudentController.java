@@ -1,25 +1,15 @@
 package com.lms.lms.api.controller;
 
-import com.lms.lms.api.dto.LmsStudentDetails;
-import com.lms.lms.api.dto.StudentRegisterRequest;
-import com.lms.lms.api.dto.LmsStudentUpdateRequest;
-import com.lms.lms.api.dto.StudentResponse;
+import com.lms.lms.api.dto.*;
 import com.lms.lms.mapper.StudentMapper;
 import com.lms.lms.service.StudentService;
 import com.lms.lms.service.UserService;
-import org.apache.catalina.User;
 import org.apache.commons.lang3.NotImplementedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
-import com.lms.lms.service.UserService;
-import org.apache.catalina.User;
-import org.apache.commons.lang3.NotImplementedException;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -62,4 +52,12 @@ public class StudentController {
     public LmsStudentDetails getStudentDetails(@PathVariable Long id) {
         return studentService.getDetails(id);
     }
+
+    @PreAuthorize("hasRole('STUDENT')")
+    @PutMapping("/me/class")
+    public StudentResponse switchClass(@Valid @RequestBody LmsClassSwitchRequest request) {
+        Long id = userService.currentUserId();
+        return StudentMapper.mapToStudentResponse(studentService.switchClass(id, request.classId()));
+    }
+
 }

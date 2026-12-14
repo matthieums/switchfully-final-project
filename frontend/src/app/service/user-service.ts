@@ -17,4 +17,8 @@ export class UserService {
   getCoach(id: number | null) {
     return this.http.get<CoachDetails>(`${this.base}/coaches/${id ?? 'me'}`);
   }
+
+  switchMyClass(classId: number) {
+    return this.http.put<StudentDetails>(`${this.base}/students/me/class`, { classId });
+  }
 }

@@ -16,6 +16,7 @@ import { SubmoduleUpdate } from './submodules/submodule-update/submodule-update'
 import { ModuleDetail } from './modules/module-detail/module-detail';
 import { EditModule } from './modules/edit-module/edit-module';
 import { SubmoduleCreate } from './submodules/submodule-create/submodule-create';
+import { Dashboard } from './dashboard/dashboard/dashboard';
 
 export const routes: Routes = [
   {
@@ -106,5 +107,10 @@ export const routes: Routes = [
     path: 'codelab/:id/edit',
     component: CodelabForm,
     title: 'Edit codelab',
+  },
+  {
+    path: 'dashboard',
+    component: Dashboard,
+    title: 'Dashboard',
   },
 ];

@@ -14,6 +14,8 @@ import com.lms.lms.repository.LmsStudentRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @Transactional
 public class LmsCourseService {
@@ -48,7 +50,7 @@ public class LmsCourseService {
         return course;
     }
 
-    public LmsCourse getCourseForStudent() {
+    public LmsCourse getCourseOfCurrentStudent() {
         LmsStudent student = lmsStudentRepository.findById(userService.currentUserId())
                 .orElseThrow(() -> new NotFoundException("Student not found."));
 
@@ -69,5 +71,9 @@ public class LmsCourseService {
                         .orElseThrow(() -> new NotFoundException("Module not found."));
 
         course.addModule(module);
+    }
+
+    public List<LmsCourse> getAll() {
+        return courseRepository.findAll();
     }
 }
