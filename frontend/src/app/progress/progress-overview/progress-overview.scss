@@ -1,0 +1,21 @@
+.progress-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  padding: 20px;
+}
+
+.codelab-panel {
+  background: var(--bs-body-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: 16px;
+  padding: 24px;
+  min-height: 300px;
+}
+
+@media (max-width: 768px) {
+  .progress-layout {
+    grid-template-columns: 1fr;
+  }
+}

@@ -3,5 +3,25 @@
 } @else if (tocResource.error()) {
   <p>Something went wrong.</p>
 } @else if (tocResource.hasValue()) {
-  <app-table-of-contents [toc]="tocResource.value()" />
+
+  <div class="progress-layout">
+
+    <app-table-of-contents
+      [toc]="tocResource.value()"
+      [selectedId]="selectedSubModule()?.id ?? null"
+      (subModuleSelected)="selectedSubModule.set($event)"
+    />
+
+    <section class="codelab-panel">
+
+      @if (selectedSubModule(); as subModule) {
+        <h2>{{ subModule.name }}</h2>
+        <p>Codelabs will be displayed here.</p>
+      } @else {
+        <p>Select a submodule to view its codelabs.</p>
+      }
+
+    </section>
+
+  </div>
 }

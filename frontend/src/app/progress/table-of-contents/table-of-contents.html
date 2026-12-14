@@ -1,17 +1,101 @@
-<h2>{{ toc().courseName }}</h2>
+<div class="toc">
 
-@for (module of toc().modules; track module.id) {
-  <h4>
-    {{ module.name }}
-    ({{ module.progressCounts.completedCodelabs }}/{{ module.progressCounts.totalCodelabs }})
-  </h4>
+  <header class="toc-header">
+    <span class="eyebrow">YOUR COURSE</span>
 
-  <ul>
-    @for (subModule of module.subModules; track subModule.id) {
-      <li>
-        {{ subModule.name }}
-        ({{ subModule.progressCounts.completedCodelabs }}/{{ subModule.progressCounts.totalCodelabs }})
-      </li>
+    <h2>{{ toc().courseName }}</h2>
+
+    <div class="progress-label">
+      <span>Course progress</span>
+      <strong>{{ percentage(toc().progressCounts) }}%</strong>
+    </div>
+
+    <div class="progress-track">
+      <div class="progress-fill"
+           [style.width.%]="percentage(toc().progressCounts)">
+      </div>
+    </div>
+
+    <small>
+      {{ toc().progressCounts.completedCodelabs }}
+      /
+      {{ toc().progressCounts.totalCodelabs }}
+      codelabs completed
+    </small>
+  </header>
+
+  <div class="toc-filter">
+    <label>
+      <input type="checkbox"
+             #filter
+             [checked]="hideCompleted()"
+             (change)="hideCompleted.set(filter.checked)">
+      Hide completed
+    </label>
+  </div>
+
+  <div class="toc-body">
+
+    @for (module of visibleModules(); track module.id) {
+
+      <details class="module" [open]="$first">
+
+        <summary class="module-header">
+
+          <span class="chevron"></span>
+
+          <span class="module-name">
+            {{ module.name }}
+          </span>
+
+          <span class="progress-circle"
+                [class.completed]="isCompleted(module.progressCounts)"
+                [style.--progress]="percentage(module.progressCounts) + '%'">
+            <span>
+              {{ module.progressCounts.completedCodelabs }}/{{ module.progressCounts.totalCodelabs }}
+            </span>
+          </span>
+
+        </summary>
+
+        <div class="submodules">
+
+          @for (subModule of module.subModules; track subModule.id) {
+
+            <button type="button"
+                    class="submodule"
+                    [class.selected]="selectedId() === subModule.id"
+                    (click)="subModuleSelected.emit(subModule)">
+
+              <span class="status-dot"
+                    [class.completed]="isCompleted(subModule.progressCounts)">
+              </span>
+
+              <span class="submodule-name">
+                {{ subModule.name }}
+              </span>
+
+              <span class="progress-circle small"
+                    [class.completed]="isCompleted(subModule.progressCounts)"
+                    [style.--progress]="percentage(subModule.progressCounts) + '%'">
+                <span>
+                  {{ subModule.progressCounts.completedCodelabs }}/{{ subModule.progressCounts.totalCodelabs }}
+                </span>
+              </span>
+
+            </button>
+
+          } @empty {
+            <p class="empty-message">No submodules</p>
+          }
+
+        </div>
+
+      </details>
+
+    } @empty {
+      <p class="empty-message">No remaining modules.</p>
     }
-  </ul>
-}
+
+  </div>
+</div>

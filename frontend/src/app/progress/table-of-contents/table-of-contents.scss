@@ -1,0 +1,238 @@
+:host {
+  display: block;
+
+  --toc-accent: #ef5c70;
+  --toc-success: #22a06b;
+  --toc-header: #19243d;
+  --toc-surface: var(--bs-body-bg, #ffffff);
+  --toc-text: var(--bs-body-color, #334155);
+  --toc-border: var(--bs-border-color, #e5e7eb);
+}
+
+.toc {
+  background: var(--toc-surface);
+  color: var(--toc-text);
+  border: 1px solid var(--toc-border);
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px #0000000a;
+}
+
+.toc-header {
+  background: var(--toc-header);
+  color: white;
+  padding: 24px;
+  border-bottom-left-radius: 32px;
+}
+
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #b7c3d9;
+}
+
+.toc-header h2 {
+  margin: 8px 0 22px;
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.progress-track {
+  height: 7px;
+  background: #ffffff25;
+  border-radius: 10px;
+  margin: 8px 0;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--toc-accent);
+  border-radius: 10px;
+  transition: width 0.3s ease;
+}
+
+.toc-header small {
+  color: #b7c3d9;
+  font-size: 11px;
+}
+
+.toc-filter {
+  padding: 16px;
+  border-bottom: 1px solid var(--toc-border);
+}
+
+.toc-filter label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.toc-filter input {
+  accent-color: var(--toc-accent);
+}
+
+.toc-body {
+  padding: 10px;
+  max-height: 65vh;
+  overflow-y: auto;
+}
+
+.module {
+  border-bottom: 1px solid var(--toc-border);
+}
+
+.module:last-child {
+  border-bottom: none;
+}
+
+.module-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 8px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.module-header::-webkit-details-marker {
+  display: none;
+}
+
+.module-name {
+  flex: 1;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.chevron {
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.2s;
+}
+
+.module[open] .chevron {
+  transform: rotate(45deg);
+}
+
+.submodules {
+  padding: 0 0 10px 12px;
+}
+
+.submodule {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 3px;
+
+  background: transparent;
+  color: inherit;
+  border: none;
+  border-radius: 8px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.submodule:hover {
+  background: #ef5c7015;
+}
+
+.submodule.selected {
+  background: var(--toc-accent);
+  color: white;
+}
+
+.submodule-name {
+  flex: 1;
+  font-size: 13px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  background: var(--toc-accent);
+  border-radius: 50%;
+}
+
+.status-dot.completed {
+  background: var(--toc-success);
+}
+
+.submodule.selected .status-dot {
+  background: white;
+}
+
+/* Progress circles */
+
+.progress-circle {
+  --ring-color: var(--toc-accent);
+
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+
+  background: conic-gradient(
+    var(--ring-color) var(--progress),
+    #88888830 0
+  );
+}
+
+.progress-circle.completed {
+  --ring-color: var(--toc-success);
+}
+
+.progress-circle > span {
+  display: grid;
+  place-items: center;
+  width: calc(100% - 6px);
+  height: calc(100% - 6px);
+  background: var(--toc-surface);
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.progress-circle.small {
+  width: 34px;
+  height: 34px;
+}
+
+.submodule.selected .progress-circle {
+  --ring-color: white;
+}
+
+.submodule.selected .progress-circle > span {
+  background: var(--toc-accent);
+}
+
+.empty-message {
+  padding: 10px;
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+
+.toc-header h2 {
+  color: #ffffff;
+  margin: 8px 0 22px;
+  font-size: 21px;
+  font-weight: 600;
+}
