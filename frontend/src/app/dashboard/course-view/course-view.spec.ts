@@ -5,10 +5,11 @@ import { vi, type Mock } from 'vitest';
 import { CourseView } from './course-view';
 import { CourseService, CourseResponse } from '../../service/courseService';
 import { AuthService } from '../../auth.service/auth.service';
+import { CourseDetails } from '../../model/CourseDetails';
 
 describe('CourseView', () => {
   let fixture: ComponentFixture<CourseView>;
-  let serviceMock: { getAll: Mock; getCourseOfCurrentStudent: Mock };
+  let serviceMock: { getAll: Mock; getCourseOfCurrentStudent: Mock; getCourseDetails: Mock };
 
   const el = () => fixture.nativeElement as HTMLElement;
 
@@ -17,11 +18,26 @@ describe('CourseView', () => {
     { id: 2, name: 'Angular Essentials' },
   ];
 
+  const details: CourseDetails = {
+    id: 1,
+    name: 'Java Basics',
+    modules: [
+      {
+        id: 10,
+        name: 'Module 1: Java basics',
+        submodules: [
+          { id: 100, name: 'Variables and types', codelabs: [{ id: 1000, name: 'Hello World' }] },
+        ],
+      },
+    ],
+  };
+
   async function setup(options: { isCoach?: boolean; all?: unknown; mine?: unknown } = {}) {
     const { isCoach = true, all = of(courses), mine = of([courses[0]]) } = options;
     serviceMock = {
       getAll: vi.fn().mockReturnValue(all),
       getCourseOfCurrentStudent: vi.fn().mockReturnValue(mine),
+      getCourseDetails: vi.fn().mockReturnValue(of(details)),
     };
 
     await TestBed.configureTestingModule({
@@ -44,8 +60,7 @@ describe('CourseView', () => {
 
   async function click(element: HTMLElement) {
     element.click();
-    await fixture.whenStable();
-    fixture.detectChanges();
+    await settle();
   }
 
   async function type(value: string) {
@@ -184,85 +199,76 @@ describe('CourseView', () => {
     });
   });
 
-  describe('composition modal', () => {
-    async function openFirstCourse() {
-      await click(el().querySelector<HTMLButtonElement>('.card-title button')!);
-    }
+  describe('course detail modal', () => {
+    const openCourse = (index = 0) =>
+      click(el().querySelectorAll<HTMLButtonElement>('.card-title button')[index]);
 
-    it('opens with the course name as title', async () => {
+    it('is not shown initially', async () => {
       await setup();
       await settle();
 
-      await openFirstCourse();
+      expect(el().querySelector('app-course-detail-modal')).toBeNull();
+    });
 
+    it('opens with the clicked course name as title', async () => {
+      await setup();
+      await settle();
+
+      await openCourse(0);
+
+      expect(el().querySelector('app-course-detail-modal')).not.toBeNull();
       expect(el().querySelector('.modal-title')?.textContent).toContain('Java Basics');
     });
 
-    it('lists the modules and shows the first one selected', async () => {
+    it('loads the details of the clicked course', async () => {
       await setup();
       await settle();
-      await openFirstCourse();
 
-      const modules = el().querySelectorAll('.modal-body .list-group-item-action');
-      expect(modules.length).toBe(3);
-      expect(modules[0].classList).toContain('active');
+      await openCourse(1);
+
+      expect(serviceMock.getCourseDetails).toHaveBeenCalledWith(2);
+    });
+
+    it('shows the loaded details', async () => {
+      await setup();
+      await settle();
+
+      await openCourse(0);
+
+      expect(el().textContent).toContain('Module 1: Java basics');
       expect(el().textContent).toContain('Variables and types');
+      expect(el().textContent).toContain('Hello World');
     });
 
-    it('shows another module content when selected, and the empty message', async () => {
-      await setup();
+    it('works for a student too', async () => {
+      await setup({ isCoach: false });
       await settle();
-      await openFirstCourse();
 
-      const modules = el().querySelectorAll<HTMLButtonElement>(
-        '.modal-body .list-group-item-action',
-      );
-      await click(modules[1]);
-      expect(el().textContent).toContain('Classes and objects');
-      expect(el().textContent).not.toContain('Variables and types');
+      await openCourse(0);
 
-      await click(modules[2]);
-      expect(el().textContent).toContain('No submodules in this module yet.');
-    });
-
-    it('resets to the first module when reopened', async () => {
-      await setup();
-      await settle();
-      await openFirstCourse();
-      await click(
-        el().querySelectorAll<HTMLButtonElement>('.modal-body .list-group-item-action')[1],
-      );
-      await click(el().querySelector<HTMLButtonElement>('.btn-close')!);
-
-      await openFirstCourse();
-
-      const modules = el().querySelectorAll('.modal-body .list-group-item-action');
-      expect(modules[0].classList).toContain('active');
+      expect(serviceMock.getCourseDetails).toHaveBeenCalledWith(1);
+      expect(el().textContent).toContain('Module 1: Java basics');
     });
 
     it('closes with the close button', async () => {
       await setup();
       await settle();
-      await openFirstCourse();
+      await openCourse(0);
 
       await click(el().querySelector<HTMLButtonElement>('.btn-close')!);
 
-      expect(el().querySelector('app-modal')).toBeNull();
+      expect(el().querySelector('app-course-detail-modal')).toBeNull();
     });
 
-    it('shows "Edit course" for a coach only', async () => {
-      await setup({ isCoach: true });
+    it('reloads the details when reopened', async () => {
+      await setup();
       await settle();
-      await openFirstCourse();
-      const link = el().querySelector<HTMLAnchorElement>('.modal-body a.btn-primary');
-      expect(link?.getAttribute('href')).toBe('/edit-course/1');
+      await openCourse(0);
+      await click(el().querySelector<HTMLButtonElement>('.btn-close')!);
 
-      TestBed.resetTestingModule();
-      await setup({ isCoach: false });
-      await settle();
-      await openFirstCourse();
-      expect(el().querySelector('.modal-body a.btn-primary')).toBeNull();
+      await openCourse(0);
+
+      expect(serviceMock.getCourseDetails).toHaveBeenCalledTimes(2);
     });
-
   });
 });
