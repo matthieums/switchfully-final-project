@@ -11,7 +11,7 @@ import { ClassOverview } from './class-overview/class-overview';
 import { CoachProfileDetails } from './coach-details/coach-details';
 import { StudentProfileDetails } from './student-details/student-details';
 import { SubmoduleOverview } from './submodules/submodule-overview/submodule-overview';
-
+import { Dashboard } from './dashboard/dashboard/dashboard';
 
 export const routes: Routes = [
   {
@@ -79,5 +79,10 @@ export const routes: Routes = [
     path: 'codelab/:id/edit', // <-- Add this route!
     component: CodelabForm,
     title: 'Edit codelab',
+  },
+  {
+    path: 'dashboard',
+    component: Dashboard,
+    title: 'Dashboard',
   },
 ];
