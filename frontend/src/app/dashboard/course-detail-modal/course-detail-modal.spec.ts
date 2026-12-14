@@ -181,7 +181,7 @@ describe('CourseDetailModal', () => {
       await settle();
 
       const link = el().querySelector<HTMLAnchorElement>('.modal-body a.btn-primary');
-      expect(link?.getAttribute('href')).toBe('/edit-course/1');
+      expect(link?.getAttribute('href')).toBe('/courses/1/edit');
     });
 
     it('is hidden from a student', async () => {

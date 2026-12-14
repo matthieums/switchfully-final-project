@@ -5,10 +5,12 @@ import { AuthService } from '../../auth.service/auth.service';
 import { CourseRef } from '../../model/CourseDetails';
 import { CourseService } from '../../service/courseService';
 import { firstValueFrom } from 'rxjs';
+import { CodelabCommentModal } from '../../codelab-comment-modal/codelab-comment-modal';
+import { CodelabSummary } from '../../model/CourseDetails';
 
 @Component({
   selector: 'app-course-detail-modal',
-  imports: [Modal, RouterLink],
+  imports: [Modal, RouterLink, CodelabCommentModal],
   templateUrl: './course-detail-modal.html',
 })
 export class CourseDetailModal {
@@ -20,17 +22,16 @@ export class CourseDetailModal {
 
   protected readonly selectedModule = signal(0);
 
-  protected readonly details = resource({
-    params: () => {
-      console.log('course passed to modal:', this.course());
-      return this.course().id;
-    },
-    loader: ({ params: id }) => firstValueFrom(this.courseService.getCourseDetails(id)),
-  });
-
   protected readonly modules = computed(() => this.details.value()?.modules ?? []);
 
   protected close() {
     this.closed.emit();
   }
+
+  protected readonly details = resource({
+    params: () => this.course().id,
+    loader: ({ params: id }) => firstValueFrom(this.courseService.getCourseDetails(id)),
+  });
+
+  protected readonly commentsFor = signal<CodelabSummary | null>(null);
 }

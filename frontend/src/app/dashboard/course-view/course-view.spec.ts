@@ -142,8 +142,8 @@ describe('CourseView', () => {
 
       const links = Array.from(el().querySelectorAll<HTMLAnchorElement>('a[aria-label^="Edit"]'));
       expect(links.map((a) => a.getAttribute('href'))).toEqual([
-        '/edit-course/1',
-        '/edit-course/2',
+        '/courses/1/edit',
+        '/courses/2/edit',
       ]);
       expect(links[0].getAttribute('aria-label')).toBe('Edit Java Basics');
     });

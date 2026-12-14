@@ -1,53 +1,40 @@
-<div #modalElement class="modal fade" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-scrollable">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Codelab #{{ codelabId() }} Comments</h5>
-        <button type="button" class="btn-close" (click)="close()" aria-label="Close"></button>
-      </div>
+<app-modal [title]="'Comments · ' + codelab().name" (closed)="closed.emit()">
 
-      <div class="modal-body">
-        <!-- Comment List -->
-        @if (isLoading()) {
-          <div class="text-center py-3">
-            <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
-            <span class="ms-2">Loading comments...</span>
-          </div>
-        } @else {
-          <div class="mb-3">
-            @for (item of comments(); track item.id) {
-              <div class="border rounded p-2 mb-2 bg-primary">
-                <p class="mb-1">{{ item.comment }}</p>
-                <small class="text-muted">{{ item.createdAt | date:'medium' }}</small>
-              </div>
-            } @empty {
-              <p class="text-muted text-center my-3">No comments yet. Be the first to add one!</p>
-            }
-          </div>
-        }
-
-        <!-- Add Comment Input -->
-        <div class="input-group">
-          <input
-            #commentInput
-            type="text"
-            class="form-control"
-            placeholder="Write a comment..."
-            (keyup.enter)="submitComment(commentInput)"
-          />
-          <button
-            type="button"
-            class="btn btn-primary"
-            (click)="submitComment(commentInput)"
-          >
-            Post
-          </button>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="close()">Close</button>
-      </div>
+  @if (comments.isLoading()) {
+    <div class="text-center py-3">
+      <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+      <span class="ms-2">Loading comments…</span>
     </div>
+  } @else if (comments.error()) {
+    <div class="alert alert-danger">Unable to load the comments.</div>
+  } @else {
+    <div class="mb-3">
+      @for (item of comments.value() ?? []; track item.id) {
+        <div class="border rounded p-2 mb-2 bg-body-tertiary">
+          <p class="mb-1">{{ item.comment }}</p>
+          <small class="text-muted">{{ item.createdAt | date: 'medium' }}</small>
+        </div>
+      } @empty {
+        <p class="text-muted text-center my-3">No comments yet. Be the first to add one!</p>
+      }
+    </div>
+  }
+
+  <div class="input-group">
+    <input type="text" class="form-control" placeholder="Write a comment…"
+           aria-label="Write a comment"
+           [value]="draft()"
+           (input)="draft.set($any($event.target).value)"
+           (keyup.enter)="submit()">
+    <button type="button" class="btn btn-primary"
+            [disabled]="!draft().trim() || isPosting()"
+            (click)="submit()">
+      @if (isPosting()) {
+        <span class="spinner-border spinner-border-sm" role="status"></span>
+      } @else {
+        Post
+      }
+    </button>
   </div>
-</div>
+
+</app-modal>
