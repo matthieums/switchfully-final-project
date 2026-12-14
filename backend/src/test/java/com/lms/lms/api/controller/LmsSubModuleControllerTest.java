@@ -21,9 +21,11 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.equalTo;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
@@ -311,6 +313,259 @@ class LmsSubModuleControllerTest extends IntegrationTestBase  {
                 .port(port)
                 .when()
                 .get("/modules/{moduleId}/submodules", module.getId())
+                .then()
+                .statusCode(401);
+    }
+
+    // ---------------------------------------------------------------------
+    // Helpers for the tests below
+    // ---------------------------------------------------------------------
+
+    /** Finds a sub-module created through the API by its name, and registers it for clean-up. */
+    private Long idOfSubModuleNamed(String name) {
+        Long id = subModuleRepository.findAll().stream()
+                .filter(s -> name.equals(s.getName()))
+                .map(LmsSubModule::getId)
+                .findFirst()
+                .orElseThrow();
+        subModuleIds.add(id);
+        return id;
+    }
+
+    private boolean isLinked(Long moduleId, Long subModuleId) {
+        Integer count = jdbc.queryForObject(
+                "select count(*) from lms.lms_module_sub_modules where module_id = ? and sub_module_id = ?",
+                Integer.class, moduleId, subModuleId);
+        return count != null && count > 0;
+    }
+
+    // ---------------------------------------------------------------------
+    // POST /modules/{moduleId}/submodules
+    // ---------------------------------------------------------------------
+
+    @Test
+    void givenCoachRole_whenCreatingSubModuleInModule_thenCreatesAndLinksIt() {
+        LmsModule module = persistModule("Java Fundamentals");
+        String token = getTokenForRole("ROLE_COACH");
+
+        given()
+                .auth().oauth2(token)
+                .port(port)
+                .contentType(ContentType.JSON)
+                .body(Map.of("name", "Encapsulation"))
+                .when()
+                .post("/modules/{moduleId}/submodules", module.getId())
+                .then()
+                .statusCode(201)
+                .body("name", equalTo("Encapsulation"));
+
+        Long subModuleId = idOfSubModuleNamed("Encapsulation");
+        Assertions.assertThat(isLinked(module.getId(), subModuleId)).isTrue();
+    }
+
+    @Test
+    void givenNonExistingModule_whenCreatingSubModuleInModule_thenReturns404() {
+        String token = getTokenForRole("ROLE_COACH");
+
+        given()
+                .auth().oauth2(token)
+                .port(port)
+                .contentType(ContentType.JSON)
+                .body(Map.of("name", "Encapsulation"))
+                .when()
+                .post("/modules/{moduleId}/submodules", Long.MAX_VALUE)
+                .then()
+                .statusCode(404);
+    }
+
+    @Test
+    void givenBlankName_whenCreatingSubModuleInModule_thenReturns400() {
+        LmsModule module = persistModule("Java Fundamentals");
+        String token = getTokenForRole("ROLE_COACH");
+
+        given()
+                .auth().oauth2(token)
+                .port(port)
+                .contentType(ContentType.JSON)
+                .body(Map.of("name", "   "))
+                .when()
+                .post("/modules/{moduleId}/submodules", module.getId())
+                .then()
+                .statusCode(400);
+    }
+
+    @Test
+    void givenStudentRole_whenCreatingSubModuleInModule_thenReturns403() {
+        LmsModule module = persistModule("Java Fundamentals");
+        String token = getTokenForRole("ROLE_STUDENT");
+
+        given()
+                .auth().oauth2(token)
+                .port(port)
+                .contentType(ContentType.JSON)
+                .body(Map.of("name", "Encapsulation"))
+                .when()
+                .post("/modules/{moduleId}/submodules", module.getId())
+                .then()
+                .statusCode(403);
+    }
+
+    // ---------------------------------------------------------------------
+    // POST /submodules
+    // ---------------------------------------------------------------------
+
+    @Test
+    void givenCoachRole_whenCreatingStandaloneSubModule_thenCreatesIt() {
+        String token = getTokenForRole("ROLE_COACH");
+
+        given()
+                .auth().oauth2(token)
+                .port(port)
+                .contentType(ContentType.JSON)
+                .body(Map.of("name", "Generics"))
+                .when()
+                .post("/submodules")
+                .then()
+                .statusCode(201)
+                .body("name", equalTo("Generics"));
+
+        Long subModuleId = idOfSubModuleNamed("Generics");
+        LmsSubModule saved = subModuleRepository.findById(subModuleId).orElseThrow();
+        Assertions.assertThat(saved.getName()).isEqualTo("Generics");
+    }
+
+    @Test
+    void givenBlankName_whenCreatingStandaloneSubModule_thenReturns400() {
+        String token = getTokenForRole("ROLE_COACH");
+
+        given()
+                .auth().oauth2(token)
+                .port(port)
+                .contentType(ContentType.JSON)
+                .body(Map.of("name", "   "))
+                .when()
+                .post("/submodules")
+                .then()
+                .statusCode(400);
+    }
+
+    @Test
+    void givenStudentRole_whenCreatingStandaloneSubModule_thenReturns403() {
+        String token = getTokenForRole("ROLE_STUDENT");
+
+        given()
+                .auth().oauth2(token)
+                .port(port)
+                .contentType(ContentType.JSON)
+                .body(Map.of("name", "Generics"))
+                .when()
+                .post("/submodules")
+                .then()
+                .statusCode(403);
+    }
+
+    @Test
+    void givenNoToken_whenCreatingStandaloneSubModule_thenReturns401() {
+        given()
+                .port(port)
+                .contentType(ContentType.JSON)
+                .body(Map.of("name", "Generics"))
+                .when()
+                .post("/submodules")
+                .then()
+                .statusCode(401);
+    }
+
+    // ---------------------------------------------------------------------
+    // GET /submodules/{submoduleId}
+    // ---------------------------------------------------------------------
+
+    @Test
+    void givenCoachRole_whenFetchingSubModule_thenReturnsIt() {
+        LmsSubModule subModule = persistSubModule("Inheritance");
+        String token = getTokenForRole("ROLE_COACH");
+
+        given()
+                .auth().oauth2(token)
+                .port(port)
+                .when()
+                .get("/submodules/{submoduleId}", subModule.getId())
+                .then()
+                .statusCode(200)
+                .body("name", equalTo("Inheritance"));
+    }
+
+    @Test
+    void givenNonExistingSubModule_whenFetchingSubModule_thenReturns404() {
+        String token = getTokenForRole("ROLE_COACH");
+
+        given()
+                .auth().oauth2(token)
+                .port(port)
+                .when()
+                .get("/submodules/{submoduleId}", Long.MAX_VALUE)
+                .then()
+                .statusCode(404);
+    }
+
+    @Test
+    void givenStudentRole_whenFetchingSubModule_thenReturns403() {
+        LmsSubModule subModule = persistSubModule("Inheritance");
+        String token = getTokenForRole("ROLE_STUDENT");
+
+        given()
+                .auth().oauth2(token)
+                .port(port)
+                .when()
+                .get("/submodules/{submoduleId}", subModule.getId())
+                .then()
+                .statusCode(403);
+    }
+
+    // ---------------------------------------------------------------------
+    // GET /submodules
+    // ---------------------------------------------------------------------
+
+    @Test
+    void givenCoachRole_whenFetchingAllSubModules_thenReturnsThem() {
+        LmsSubModule first = persistSubModule("Inheritance");
+        LmsSubModule second = persistSubModule("Polymorphism");
+        String token = getTokenForRole("ROLE_COACH");
+
+        ListOverviewLmsSubModulesResponse response = given()
+                .auth().oauth2(token)
+                .port(port)
+                .when()
+                .get("/submodules")
+                .then()
+                .statusCode(200)
+                .extract()
+                .as(ListOverviewLmsSubModulesResponse.class);
+
+        Assertions.assertThat(response.subModules()).contains(
+                new OverviewLmsSubModuleResponse(first.getId(), "Inheritance"),
+                new OverviewLmsSubModuleResponse(second.getId(), "Polymorphism"));
+    }
+
+    @Test
+    void givenStudentRole_whenFetchingAllSubModules_thenReturns403() {
+        String token = getTokenForRole("ROLE_STUDENT");
+
+        given()
+                .auth().oauth2(token)
+                .port(port)
+                .when()
+                .get("/submodules")
+                .then()
+                .statusCode(403);
+    }
+
+    @Test
+    void givenNoToken_whenFetchingAllSubModules_thenReturns401() {
+        given()
+                .port(port)
+                .when()
+                .get("/submodules")
                 .then()
                 .statusCode(401);
     }

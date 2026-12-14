@@ -1,16 +1,66 @@
-<h1>Submodules overview</h1>
+@if (submodule.isLoading()) {
+  <p>Loading sub-module...</p>
+} @else if (submodule.error()) {
+  <p>Something went wrong while loading this sub-module.</p>
+} @else if (submodule.value(); as s) {
 
-@if (submodulesResource.isLoading()) {
-  <p>Loading submodules...</p>
-}
-@else if (submodulesResource.error()) {
-  <p>Something went wrong while loading submodules. {{submodulesResource.error()}}</p>
-}
-@else if (submodulesResource.hasValue()) {
-  @for (submodule of submodulesResource.value().subModules; track submodule.id) {
-    <p>{{ submodule.name }}</p>
+  @if (moduleId(); as mId) {
+    <a [routerLink]="['/modules', mId]"
+       [queryParams]="{ moduleId: null }"
+       queryParamsHandling="merge"
+       class="back-link d-inline-block mb-2">
+      ← Back to module
+    </a>
   }
+
+  <!-- Page header: title + edit -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">{{ s.name }}</h1>
+    <a [routerLink]="['/submodules', submoduleId(), 'edit']"
+       queryParamsHandling="preserve"
+       class="btn btn-outline-secondary btn-sm">
+      Edit sub-module
+    </a>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <!-- Section header: title + add actions -->
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 mb-0">Codelabs</h2>
+        <div class="d-flex gap-2">
+          <a class="btn btn-outline-primary btn-sm"
+             [routerLink]="['/codelabs', 'new']"
+             [queryParams]="{ submoduleId: submoduleId() }"
+             queryParamsHandling="merge">
+            Add existing
+          </a>
+          <a class="btn btn-primary btn-sm"
+             [routerLink]="['/codelabs', 'new']"
+             [queryParams]="{ submoduleId: submoduleId() }"
+             queryParamsHandling="merge">
+            + New codelab
+          </a>
+        </div>
+      </div>
+
+      @if (s.codelabs.length === 0) {
+        <div class="text-center text-muted border border-dashed rounded p-4">
+          <p class="mb-1 fw-semibold">No Codelabs yet</p>
+          <small>Codelabs you add to this sub-module will appear here.</small>
+        </div>
+      } @else {
+        <div class="list-group">
+          @for (codelab of s.codelabs; track codelab.id) {
+            <a class="list-group-item list-group-item-action d-flex align-items-center"
+               [routerLink]="['/codelabs', codelab.id]"
+               [queryParams]="{ submoduleId: submoduleId() }"
+               queryParamsHandling="merge">
+              <span class="ms-2">{{ codelab.name }}</span>
+            </a>
+          }
+        </div>
+      }
+    </div>
+  </div>
 }
-
-
-

@@ -1,6 +1,6 @@
 <div>
   <form [formRoot]="classForm">
-    <input class="form-control" type="text" [formField]="classForm.name"
+    <input class="form-control" type="text" placeholder="Enter a valid name" [formField]="classForm.name"
            [class.is-invalid]="classForm.name().touched() && classForm.name().invalid()">
 
     @if (classForm.name().touched()) {

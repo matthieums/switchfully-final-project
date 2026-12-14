@@ -27,7 +27,13 @@ public class LmsSubModule {
             joinColumns = @JoinColumn(name = "sub_module_id"),
             inverseJoinColumns = @JoinColumn(name = "codelab_id")
     )
-    private Set<LmsCodelab> codelabs = new HashSet<>();
+    private final Set<LmsCodelab> codelabs = new HashSet<>();
+
+    public LmsSubModule(){}
+
+    public LmsSubModule(String name){
+        this.name = name;
+    }
 
     public Long getId() {
         return id;

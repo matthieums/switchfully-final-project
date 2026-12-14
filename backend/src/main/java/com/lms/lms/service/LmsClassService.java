@@ -9,9 +9,10 @@ import com.lms.lms.exception.ForbiddenException;
 import com.lms.lms.exception.LmsClassNotFoundException;
 import com.lms.lms.mapper.LmsClassMapper;
 import com.lms.lms.repository.LmsClassRepository;
-import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -33,7 +34,7 @@ public class LmsClassService {
         this.authorizationService = authorizationService;
     }
 
-    @Transactional
+    @Transactional()
     public ClassResponse createClass(ClassCreateRequest dto) {
         LmsCourse course = dto.courseId() == null
             ? null
@@ -67,6 +68,23 @@ public class LmsClassService {
     private LmsClass getClassById(Long id) {
         return classRepository.findById(id)
                 .orElseThrow(LmsClassNotFoundException::new);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ClassResponse> classesForCurrentUser() {
+        Long userId = userService.currentUserId();
+        List<LmsClass> classes = userService.currentUserIsCoach()
+                ? classRepository.findByCoachId(userId)
+                : classRepository.findByStudentId(userId);
+        return classes.stream().map(LmsClassMapper::toResponse).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ClassResponse> availableClasses() {
+        return classRepository.findAll().stream()
+                .sorted(Comparator.comparing(LmsClass::getName, String.CASE_INSENSITIVE_ORDER))
+                .map(LmsClassMapper::toResponse)
+                .toList();
     }
 
 }

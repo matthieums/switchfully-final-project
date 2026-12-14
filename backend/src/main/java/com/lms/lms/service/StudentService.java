@@ -80,4 +80,13 @@ public class StudentService {
         return StudentMapper.toDetails(student);
     }
 
+    public LmsStudent switchClass(Long studentId, Long classId) {
+        LmsStudent student = lmsStudentRepository.findById(studentId)
+                .orElseThrow(() -> new NotFoundException("Student not found."));
+        LmsClass target = lmsClassRepository.findById(classId)
+                .orElseThrow(() -> new NotFoundException("Class not found."));
+        student.setLmsClass(target);
+        return student;
+    }
+
 }

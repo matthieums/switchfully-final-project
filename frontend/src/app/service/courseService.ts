@@ -1,7 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, pipe, map, catchError, throwError, of } from 'rxjs';
 import { ModuleResponse } from '../modules/module.model'
+import { ClassSummary } from '../model/ClassSummary';
 
 export interface CourseRequest {
   name: string;
@@ -21,16 +22,32 @@ export interface CourseWithModulesResponse {
 @Injectable({ providedIn: 'root' })
 export class CourseService {
   private http = inject(HttpClient);
-
+  private base = 'http://localhost:8080/courses';
   create(request: CourseRequest): Observable<CourseResponse> {
-    return this.http.post<CourseResponse>('http://localhost:8080/courses', request);
+    return this.http.post<CourseResponse>(`${this.base}`, request);
   }
 
+  addModule(courseId: number, moduleId: number) {
+    return this.http.put(`http://localhost:8080/courses/${courseId}/modules/${moduleId}`, null);
+  };
+
   getById(id: number): Observable<CourseWithModulesResponse> {
-    return this.http.get<CourseWithModulesResponse>(`http://localhost:8080/courses/${id}`);
+    return this.http.get<CourseWithModulesResponse>(`${this.base}/${id}`);
   }
 
   update(id: number, request: CourseRequest): Observable<CourseResponse> {
-    return this.http.put<CourseResponse>(`http://localhost:8080/courses/${id}`, request);
+    return this.http.put<CourseResponse>(`${this.base}/${id}`, request);
+  }
+
+  getAll(): Observable<CourseResponse[]> {
+    return this.http.get<CourseResponse[]>(this.base);
+  }
+
+  // student: one course, exposed as a list of zero or one item
+  getCourseOfCurrentStudent() {
+    return this.http.get<CourseResponse | null>(`${this.base}/me`).pipe(
+      map((course) => (course ? [course] : [])),
+      catchError((e) => (e.status === 404 || e.status === 409 ? of([]) : throwError(() => e))),
+    );
   }
 }
