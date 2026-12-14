@@ -47,7 +47,7 @@ Optional *variables* in the same environment:
 
 *Settings → Pages → Build and deployment → Source*: **GitHub Actions**.
 
-> ⚠️ **This repository is private.** GitHub Pages on a free account only works for a **public** repository. Before step 4 (Deploy): make the repository public (*Settings → General → Danger Zone → Change visibility*), or the owner upgrades to GitHub Pro. Without that, the frontend cannot be published.
+> This repository is private: GitHub Pages works because the owner has GitHub Pro. The published site itself is public (anyone with the URL can open it); the code stays private.
 
 ### 3. Keycloak
 
