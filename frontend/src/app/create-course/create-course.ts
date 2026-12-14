@@ -14,7 +14,9 @@ export class CreateCourse {
   private courseService = inject(CourseService);
   private router = inject(Router);
 
-  redirectAfterCreate = input(true);
+  redirectAfterCreate = input(true, {
+    transform: (v: boolean | undefined) => v ?? true,
+  });
   created = output<CourseResponse>();
   cancelled = output<void>();
 
@@ -37,6 +39,7 @@ export class CreateCourse {
             const created = await firstValueFrom(this.courseService.create(f().value()));
             this.newCourse.set({ name: '' });
             this.created.emit(created);
+            console.log(this.redirectAfterCreate());
             if (this.redirectAfterCreate()) {
               await this.router.navigate(['/courses', created.id]);
             }

@@ -11,6 +11,11 @@ export interface CodelabCreatedResponse {
   name: string;
 }
 
+export interface CodelabResponse {
+  id: number;
+  name: string;
+}
+
 export interface CodelabUpdateRequest {
   name: string;
   subModuleIds: number[];

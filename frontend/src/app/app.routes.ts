@@ -1,7 +1,8 @@
 import { Routes } from '@angular/router';
 import { Home } from './home/home';
-import {CreateClass} from './create-class/create-class';
-import {CreateCourse} from './create-course/create-course';
+import { CreateClass } from './create-class/create-class';
+import { CreateCourse } from './create-course/create-course';
+import { CreateModule } from './create-module/create-module';
 import { CourseDetail } from './course-detail/course-detail';
 import { EditCourse } from './edit-course/edit-course';
 import { Profile } from './profile/profile';
@@ -11,6 +12,10 @@ import { ClassOverview } from './class-overview/class-overview';
 import { CoachProfileDetails } from './coach-details/coach-details';
 import { StudentProfileDetails } from './student-details/student-details';
 import { SubmoduleOverview } from './submodules/submodule-overview/submodule-overview';
+import { SubmoduleUpdate } from './submodules/submodule-update/submodule-update';
+import { ModuleDetail } from './modules/module-detail/module-detail';
+import { EditModule } from './modules/edit-module/edit-module';
+import { SubmoduleCreate } from './submodules/submodule-create/submodule-create';
 import { Dashboard } from './dashboard/dashboard/dashboard';
 
 export const routes: Routes = [
@@ -45,25 +50,48 @@ export const routes: Routes = [
     title: 'Coach',
   },
   {
-    path: 'create-course',
+    path: 'courses/new',
     component: CreateCourse,
     title: 'Create a new course',
   },
   {
-    path: 'edit-course/:id',
+    path: 'courses/:courseId',
+    component: CourseDetail,
+  },
+  {
+    path: 'courses/:courseId/edit',
     component: EditCourse,
     title: 'Edit a course',
   },
   {
-    path: 'courses/:id',
-    component: CourseDetail,
-    title: 'Course overview',
+    path: 'modules/new',
+    component: CreateModule,
+    title: 'Create a new module',
   },
-
   {
-    path: 'modules/:moduleId/submodules',
+    path: 'modules/:moduleId',
+    component: ModuleDetail,
+    title: 'Module overview',
+  },
+  {
+    path: 'modules/:moduleId/edit',
+    component: EditModule,
+    title: 'Edit a module',
+  },
+  {
+    path: 'submodules/new',
+    component: SubmoduleCreate,
+    title: 'Create a new Sub-Module',
+  },
+  {
+    path: 'submodules/:submoduleId',
     component: SubmoduleOverview,
-    title: 'Submodule overview',
+    title: 'Sub-Module overview',
+  },
+  {
+    path: 'submodules/:submoduleId/edit',
+    component: SubmoduleUpdate,
+    title: 'Edit a Sub-Module',
   },
   {
     path: 'codelabs/create',
@@ -76,7 +104,7 @@ export const routes: Routes = [
     title: 'Codelab details',
   },
   {
-    path: 'codelab/:id/edit', // <-- Add this route!
+    path: 'codelab/:id/edit',
     component: CodelabForm,
     title: 'Edit codelab',
   },

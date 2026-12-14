@@ -1,0 +1,41 @@
+<div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ title() }}</h5>
+        <button type="button" class="btn-close" aria-label="Close" (click)="closed.emit()"></button>
+      </div>
+
+      <div class="modal-body">
+        @if (loading()) {
+          <p>Loading…</p>
+        } @else if (items().length === 0) {
+          <p class="text-muted mb-0">{{ emptyMessage() }}</p>
+        } @else {
+          <label for="item-select" class="form-label">{{ label() }}</label>
+          <select id="item-select" class="form-select" #sel
+                  (change)="selectedId.set(sel.value ? +sel.value : null)">
+            <option value="">Choose…</option>
+            @for (item of items(); track item.id) {
+              <option [value]="item.id">{{ item.name }}</option>
+            }
+          </select>
+        }
+
+        @if (error(); as err) {
+          <div class="alert alert-danger mt-3 mb-0">{{ err }}</div>
+        }
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closed.emit()">Cancel</button>
+        <button type="button" class="btn btn-primary"
+                [disabled]="selectedId() === null || adding()"
+                (click)="add()">
+          {{ adding() ? 'Adding…' : 'Add' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show"></div>

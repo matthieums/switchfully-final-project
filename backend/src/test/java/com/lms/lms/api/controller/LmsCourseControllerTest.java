@@ -15,7 +15,9 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.support.TransactionTemplate;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static io.restassured.RestAssured.given;
 
@@ -279,5 +281,128 @@ class LmsCourseControllerTest extends IntegrationTestBase {
                 .then()
                 .statusCode(403);
     }
-}
 
+    // ---------------------------------------------------------------------
+    // GET /courses/{id}
+    // ---------------------------------------------------------------------
+
+    @Test
+    void givenExistingCourse_whenGetCourseByCoach_shouldGet200WithModules() {
+        LmsCourse course = saveCourseWithModules("Java Course", "Basics", "OOP");
+
+        LmsCourseIncludeModulesResponse response = given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .get("/courses/{id}", course.getId())
+                .then()
+                .statusCode(200)
+                .extract()
+                .as(LmsCourseIncludeModulesResponse.class);
+
+        assertThat(response.name()).isEqualTo("Java Course");
+        assertThat(response.modules())
+                .extracting(LmsModuleResponse::getName)
+                .containsExactlyInAnyOrder("Basics", "OOP");
+    }
+
+    @Test
+    void givenNonExistingCourse_whenGetCourse_shouldGet404() {
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .get("/courses/{id}", Long.MAX_VALUE)
+                .then()
+                .statusCode(404);
+    }
+
+    @Test
+    void givenUserStudent_whenGetCourse_shouldGet403() {
+        LmsCourse course = saveCourseWithModules("Java Course", "Basics");
+
+        given()
+                .auth().oauth2(getTokenForRoleStudent())
+                .port(port)
+                .when()
+                .get("/courses/{id}", course.getId())
+                .then()
+                .statusCode(403);
+    }
+
+    // ---------------------------------------------------------------------
+    // PUT /courses/{courseId}/modules/{moduleId}
+    // ---------------------------------------------------------------------
+
+    private Set<Long> moduleIdsOfCourse(Long courseId) {
+        return transactionTemplate.execute(status ->
+                courseRepository.findById(courseId).orElseThrow()
+                        .getModules().stream()
+                        .map(LmsModule::getId)
+                        .collect(Collectors.toSet()));
+    }
+
+    @Test
+    void givenExistingCourseAndModule_whenAddModule_shouldGet204AndLinkModule() {
+        LmsCourse course = saveCourseWithModules("Java Course");
+        LmsModule module = moduleRepository.save(new LmsModule("Streams"));
+
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .put("/courses/{courseId}/modules/{moduleId}", course.getId(), module.getId())
+                .then()
+                .statusCode(204);
+
+        assertThat(moduleIdsOfCourse(course.getId())).containsExactly(module.getId());
+    }
+
+    @Test
+    void givenCourseWithModules_whenAddModule_shouldKeepExistingModules() {
+        LmsCourse course = saveCourseWithModules("Java Course", "Basics");
+        Set<Long> before = moduleIdsOfCourse(course.getId());
+        LmsModule module = moduleRepository.save(new LmsModule("Streams"));
+
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .put("/courses/{courseId}/modules/{moduleId}", course.getId(), module.getId())
+                .then()
+                .statusCode(204);
+
+        assertThat(moduleIdsOfCourse(course.getId()))
+                .containsAll(before)
+                .contains(module.getId())
+                .hasSize(before.size() + 1);
+    }
+
+    @Test
+    void givenNonExistingCourse_whenAddModule_shouldGet404() {
+        LmsModule module = moduleRepository.save(new LmsModule("Streams"));
+
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .put("/courses/{courseId}/modules/{moduleId}", Long.MAX_VALUE, module.getId())
+                .then()
+                .statusCode(404);
+    }
+
+    @Test
+    void givenNonExistingModule_whenAddModule_shouldGet404() {
+        LmsCourse course = saveCourseWithModules("Java Course");
+
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .put("/courses/{courseId}/modules/{moduleId}", course.getId(), Long.MAX_VALUE)
+                .then()
+                .statusCode(404);
+
+        assertThat(moduleIdsOfCourse(course.getId())).isEmpty();
+    }
+}

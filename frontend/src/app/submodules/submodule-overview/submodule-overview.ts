@@ -1,22 +1,24 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, inject, input, numberAttribute } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { SubmoduleService } from '../../service/submoduleService'
+import { RouterLink } from '@angular/router';
+import { SubmoduleService } from '../../service/submoduleService';
+import { optionalNumber } from '../../shared/route-params';
 
 
 @Component({
-  imports: [],
+  imports: [RouterLink],
   selector: 'app-submodule-overview',
   styleUrl: './submodule-overview.scss',
   templateUrl: './submodule-overview.html',
 })
 export class SubmoduleOverview {
-  private submoduleService = inject(SubmoduleService);
+  private moduleService = inject(SubmoduleService);
 
-  moduleId = input.required<number>();
+  readonly submoduleId = input.required({ transform: numberAttribute });
+  readonly moduleId = input(undefined, { transform: optionalNumber });
 
-  submodulesResource = rxResource({
-    params: () => this.moduleId(),
-    stream: ({ params }) =>
-      this.submoduleService.getSubmoduleOverviews(params)
-   });
+  submodule = rxResource({
+    params: () => this.submoduleId(),
+    stream: ({ params }) => this.moduleService.getIncludeCodelabs(params),
+  });
 }
