@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { CodelabService, LmsCodelabCommentResponse } from '../service/codelabService';
+import {ToastService} from "../service/toastService";
 
 declare var bootstrap: any;
 
@@ -22,6 +23,7 @@ export class CodelabCommentModal {
   codelabId = signal<number | null>(null);
   confirmed = output<number>();
   private codelabService = inject(CodelabService);
+  private toastService = inject(ToastService);
 
   private modalEl = viewChild<ElementRef<HTMLElement>>('modalElement');
   private modalInstance?: any;
@@ -65,8 +67,12 @@ export class CodelabCommentModal {
       next: (createdComment) => {
         this.comments.update((current) => [...current, createdComment]);
         inputEl.value = ''; // Clear the input after posting
+        this.toastService.success('Comment added successfully.');
       },
-      error: (err) => console.error('Failed to post comment', err),
+      error: (err) => {
+        this.toastService.error('Something went wrong while saving the comment.');
+        console.error('Failed to post comment', err)
+      },
     });
   }
 
