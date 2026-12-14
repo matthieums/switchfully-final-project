@@ -1,35 +1,180 @@
 @if (codelab(); as currentCodelab) {
   <div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center">
-      <h2 class="mb-0">{{ currentCodelab.name }}</h2>
-      <a [routerLink]="['/codelab', currentCodelab.id, 'edit']" class="btn btn-primary">
-        Edit
-      </a>
-    </div>
+    <form [formRoot]="codelabForm">
+      <!-- Header: Codelab Name + Edit Name Button + Edit / Save & Cancel Buttons -->
+      <div class="d-flex justify-content-between align-items-start gap-3">
+        <div class="flex-grow-1">
+          @if (isEditing() && isEditingName()) {
+            <div class="d-flex align-items-center gap-2">
+              <div class="flex-grow-1" style="max-width: 450px;">
+                <input
+                  id="codelabName"
+                  class="form-control"
+                  type="text"
+                  [formField]="codelabForm.name"
+                  [class.is-invalid]="codelabForm.name().touched() && codelabForm.name().invalid()"
+                />
+                @if (codelabForm.name().touched()) {
+                  @for (error of codelabForm.name().errors(); track error) {
+                    <div class="invalid-feedback d-block">{{ error.message }}</div>
+                  }
+                }
+              </div>
+              <button
+                type="button"
+                class="btn btn-outline-secondary btn-sm"
+                (click)="isEditingName.set(false)"
+              >
+                Done
+              </button>
+            </div>
+          } @else {
+            <div class="d-flex align-items-center gap-2">
+              <h2 class="mb-0">
+                {{ isEditing() ? codelabModel().name : currentCodelab.name }}
+              </h2>
+              @if (isEditing()) {
+                <button
+                  type="button"
+                  class="btn btn-outline-secondary btn-sm"
+                  (click)="enableNameEdit()"
+                >
+                  <i class="bi bi-pencil me-1"></i> Edit name
+                </button>
+              }
+            </div>
+          }
+        </div>
 
-    <h4 class="mt-4">Submodules</h4>
-    <table class="table table-striped">
-      <thead>
-      <tr>
-        <th>ID</th>
-        <th>Name</th>
-      </tr>
-      </thead>
-      <tbody>
-        @for (subModule of currentCodelab.subModules; track subModule.subModuleId) {
+        <!-- Top-Right Action Buttons -->
+        <div class="d-flex gap-2">
+          @if (!isEditing()) {
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              (click)="enterEditMode()"
+            >
+              Edit
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              (click)="cancelEditMode()"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="btn btn-outline-success"
+              [disabled]="codelabForm().invalid()"
+            >
+              Save
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Submodules Section -->
+      <div class="mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h4 class="mb-0">Submodules</h4>
+
+          @if (isEditing() && !isAddingRow()) {
+            <button
+              type="button"
+              class="btn btn-outline-primary btn-sm"
+              (click)="startAddingSubModule()"
+              [disabled]="availableSubModules().length === 0"
+            >
+              + Add submodule
+            </button>
+          }
+        </div>
+
+        <table class="table table-striped align-middle">
+          <thead>
           <tr>
-            <td>{{ subModule.subModuleId }}</td>
-            <td>{{ subModule.name }}</td>
+            <th>ID</th>
+            <th>Name</th>
+            @if (isEditing()) {
+              <th class="text-end">Actions</th>
+            }
           </tr>
-        } @empty {
-          <tr>
-            <td colspan="2" class="text-muted text-center">
-              No submodules associated with this codelab yet.
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
+          </thead>
+          <tbody>
+            @for (subModule of displayedSubModules(); track subModule.subModuleId) {
+              <tr>
+                <td>{{ subModule.subModuleId }}</td>
+                <td>{{ subModule.name }}</td>
+                @if (isEditing()) {
+                  <td class="text-end">
+                    <button
+                      type="button"
+                      class="btn btn-outline-danger btn-sm"
+                      title="Remove submodule"
+                      (click)="removeSubModule(subModule.subModuleId)"
+                    >
+                      <i class="bi bi-trash-fill"></i>
+                    </button>
+                  </td>
+                }
+              </tr>
+            } @empty {
+              @if (!isAddingRow()) {
+                <tr>
+                  <td [attr.colspan]="isEditing() ? 3 : 2" class="text-muted text-center">
+                    No submodules associated with this codelab yet.
+                  </td>
+                </tr>
+              }
+            }
+
+          <!-- New Row with Dropdown when "+ Add submodule" is clicked in Edit Mode -->
+            @if (isEditing() && isAddingRow()) {
+              <tr>
+                <td>—</td>
+                <td>
+                  <select
+                    class="form-select form-select-sm"
+                    [value]="selectedNewSubModuleId() ?? ''"
+                    (change)="
+                      selectedNewSubModuleId.set(
+                        $any($event.target).value ? +$any($event.target).value : null
+                      )
+                    "
+                  >
+                    <option value="" disabled selected>Select a submodule...</option>
+                    @for (option of availableSubModules(); track option.subModuleId) {
+                      <option [value]="option.subModuleId">
+                        {{ option.name }}
+                      </option>
+                    }
+                  </select>
+                </td>
+                <td class="text-end">
+                  <button
+                    type="button"
+                    class="btn btn-success btn-sm me-1"
+                    [disabled]="selectedNewSubModuleId() === null"
+                    (click)="confirmAddSubModule()"
+                  >
+                    Add
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-outline-secondary btn-sm"
+                    (click)="cancelAddingSubModule()"
+                  >
+                    Cancel
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </form>
   </div>
 } @else {
   <p class="mt-4">Loading codelab...</p>

@@ -41,6 +41,16 @@ export interface ListOverviewLmsSubModulesResponse {
   subModules: OverviewLmsSubModuleResponse[];
 }
 
+export interface LmsCodelabCommentCreateRequest {
+  message: string;
+}
+
+export interface LmsCodelabCommentResponse {
+  id: number;
+  comment: string;
+  createdAt: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class CodelabService {
   private http = inject(HttpClient);
@@ -71,5 +81,13 @@ export class CodelabService {
           })),
         ),
       );
+  }
+  ///codelabs/{codelabId}/comments
+  getComments(codelabId: number): Observable<LmsCodelabCommentResponse[]> {
+    return this.http.get<LmsCodelabCommentResponse[]>(`${this.baseUrl}/${codelabId}/comments`);
+  }
+
+  createComment(codelabId: number, request: LmsCodelabCommentCreateRequest): Observable<LmsCodelabCommentResponse> {
+   return this.http.post<LmsCodelabCommentResponse>(`${this.baseUrl}/${codelabId}/comments`, request);
   }
 }

@@ -2,10 +2,11 @@ import { Component, inject, resource, computed, input } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { StudentProfileDetails } from '../student-details/student-details';
 import { CoachProfileDetails } from '../coach-details/coach-details';
+import { CodelabCommentModal } from '../codelab-comment-modal/codelab-comment-modal';
 import { AuthService } from '../auth.service/auth.service';
 
 @Component({
-  imports: [StudentProfileDetails, CoachProfileDetails],
+  imports: [StudentProfileDetails, CoachProfileDetails, CodelabCommentModal],
   selector: 'app-profile',
   styleUrl: './profile.scss',
   templateUrl: './profile.html',
