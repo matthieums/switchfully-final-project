@@ -3,7 +3,7 @@
   @if (auth.isCoach) {
     <div class="d-flex justify-content-end mb-3">
       <a class="btn btn-primary"
-         [routerLink]="['/edit-course', course().id]"
+         [routerLink]="['/courses', course().id, 'edit']"
          (click)="close()">
         <i class="bi bi-pencil me-1"></i> Manage course
       </a>
@@ -49,8 +49,17 @@
             <h4 class="h6 mt-2">{{ s.name }}</h4>
             <ul class="list-group mb-3">
               @for (cl of s.codelabs ?? []; track cl.id) {
-                <li class="list-group-item">
-                  <i class="bi bi-code-slash me-2 text-muted"></i>{{ cl.name }}
+                <li class="list-group-item d-flex align-items-center gap-2">
+                  <i class="bi bi-code-slash text-muted"></i>
+                  <span class="flex-grow-1">{{ cl.name }}</span>
+                  @if (auth.isStudent) {
+                  <button type="button" class="btn btn-sm btn-outline-secondary"
+                          title="Comments"
+                          [attr.aria-label]="'Comments on ' + cl.name"
+                          (click)="commentsFor.set(cl)">
+                    <i class="bi bi-chat-left-text"></i>
+                  </button>
+                  }
                 </li>
               } @empty {
                 <li class="list-group-item text-muted">No codelabs.</li>
@@ -67,3 +76,6 @@
   }
 
 </app-modal>
+@if (commentsFor(); as cl) {
+  <app-codelab-comment-modal [codelab]="cl" (closed)="commentsFor.set(null)" />
+}

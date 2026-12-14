@@ -2,11 +2,12 @@ import { Component, inject, resource, computed, input } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { StudentProfileDetails } from '../student-details/student-details';
 import { CoachProfileDetails } from '../coach-details/coach-details';
-import { CodelabCommentModal } from '../codelab-comment-modal/codelab-comment-modal';
 import { AuthService } from '../auth.service/auth.service';
+import { signal } from '@angular/core';
+import { CodelabSummary } from '../model/CourseDetails';
 
 @Component({
-  imports: [StudentProfileDetails, CoachProfileDetails, CodelabCommentModal],
+  imports: [StudentProfileDetails, CoachProfileDetails],
   selector: 'app-profile',
   styleUrl: './profile.scss',
   templateUrl: './profile.html',
@@ -24,5 +25,4 @@ export class Profile {
     const raw = this.id();
     return raw === undefined ? null : Number(raw);
   });
-
 }
