@@ -1,10 +1,7 @@
 package com.lms.lms.api.controller;
 
-import com.lms.lms.api.dto.LmsCourseCreatedResponse;
-import com.lms.lms.api.dto.LmsCourseCreateRequest;
-import com.lms.lms.api.dto.LmsCourseIncludeModulesResponse;
-import com.lms.lms.api.dto.LmsCourseUpdateRequest;
-import com.lms.lms.domain.LmsCourse;
+import com.lms.lms.api.dto.*;
+import com.lms.lms.mapper.LmsCourseDetailsMapper;
 import com.lms.lms.mapper.LmsCourseMapper;
 import com.lms.lms.service.LmsCourseService;
 import jakarta.validation.Valid;
@@ -51,8 +48,8 @@ public class LmsCourseController {
     @PreAuthorize("hasRole('STUDENT')")
     @GetMapping(path = "/me", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.OK)
-    public LmsCourseIncludeModulesResponse getCourseForStudent() {
-        return lmsCourseMapper.toResponseIncludeModules(lmsCourseService.getCourseOfCurrentStudent());
+    public LmsCourseDetails getCourseForStudent() {
+        return lmsCourseService.getCourseOfCurrentStudent();
     }
 
     @PreAuthorize("hasRole('COACH')")
@@ -68,4 +65,12 @@ public class LmsCourseController {
     public List<LmsCourseCreatedResponse> getAll() {
         return lmsCourseMapper.toResponse(lmsCourseService.getAll());
     }
+
+    @PreAuthorize("hasAnyRole('STUDENT', 'COACH')")
+    @GetMapping("/{id}/details")
+    @ResponseStatus(HttpStatus.OK)
+    public LmsCourseDetails getDetails(@PathVariable Long id) {
+        return lmsCourseService.getDetails(id);
+    }
+
 }
