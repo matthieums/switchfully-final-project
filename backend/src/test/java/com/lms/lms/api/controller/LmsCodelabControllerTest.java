@@ -3,7 +3,7 @@ package com.lms.lms.api.controller;
 import com.lms.lms.api.dto.CodelabCreateRequest;
 import com.lms.lms.api.dto.CodelabCreatedResponse;
 import com.lms.lms.api.dto.CodelabUpdateRequest;
-import com.lms.lms.api.dto.CodelabUpdatedResponse;
+import com.lms.lms.api.dto.CodelabDetailResponse;
 import com.lms.lms.api.dto.LmsSubModuleSummaryResponse;
 import com.lms.lms.domain.*;
 import com.lms.lms.repository.*;
@@ -122,7 +122,7 @@ class LmsCodelabControllerTest {
         );
 
         // 2. Act: Voer het PUT-request uit
-        CodelabUpdatedResponse response = given()
+        CodelabDetailResponse response = given()
                 .auth().oauth2(token)
                 .port(port)
                 .contentType(ContentType.JSON)
@@ -132,7 +132,7 @@ class LmsCodelabControllerTest {
                 .then()
                 .statusCode(200)
                 .extract()
-                .as(CodelabUpdatedResponse.class);
+                .as(CodelabDetailResponse.class);
 
         // 3. Assert: Controleer zowel de HTTP-response als de database
         Assertions.assertThat(response.id()).isEqualTo(existingCodelab.getId());

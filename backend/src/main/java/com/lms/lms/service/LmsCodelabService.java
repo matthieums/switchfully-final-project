@@ -3,7 +3,7 @@ package com.lms.lms.service;
 import com.lms.lms.api.dto.CodelabCreatedResponse;
 import com.lms.lms.api.dto.CodelabCreateRequest;
 import com.lms.lms.api.dto.CodelabUpdateRequest;
-import com.lms.lms.api.dto.CodelabUpdatedResponse;
+import com.lms.lms.api.dto.CodelabDetailResponse;
 import com.lms.lms.domain.LmsCodelab;
 import com.lms.lms.domain.LmsSubModule;
 import com.lms.lms.exception.CodelabNotFoundException;
@@ -11,7 +11,6 @@ import com.lms.lms.exception.NotFoundException;
 import com.lms.lms.mapper.LmsCodelabMapper;
 import com.lms.lms.repository.LmsCodelabRepository;
 import com.lms.lms.repository.LmsSubModuleRepository;
-import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,13 +30,21 @@ public class LmsCodelabService {
         this.lmsSubModuleRepository = lmsSubModuleRepository;
     }
 
+    public CodelabDetailResponse getCodelab(Long codelabId) {
+        LmsCodelab codelab = lmsCodelabRepository.findById(codelabId)
+                .orElseThrow(CodelabNotFoundException::new);
+        return lmsCodelabMapper.toDetailResponse(codelab);
+    }
+
+
     public CodelabCreatedResponse createCodelab(CodelabCreateRequest request) {
         LmsCodelab codelab = lmsCodelabRepository.save(
                 lmsCodelabMapper.toEntity(request));
         return lmsCodelabMapper.toCreatedResponse(codelab);
     }
 
-    public CodelabUpdatedResponse update(Long codelabId, CodelabUpdateRequest request) {
+
+    public CodelabDetailResponse update(Long codelabId, CodelabUpdateRequest request) {
         LmsCodelab codelab = lmsCodelabRepository.findById(codelabId)
                 .orElseThrow(CodelabNotFoundException::new);
 
@@ -51,7 +58,7 @@ public class LmsCodelabService {
             throw new NotFoundException("Submodule not found");
         }
         codelab.updateSubModules(newSubModules);
-        return lmsCodelabMapper.toUpdatedResponse(codelab);
+        return lmsCodelabMapper.toDetailResponse(codelab);
     }
 
 }

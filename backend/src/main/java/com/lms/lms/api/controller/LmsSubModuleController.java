@@ -61,6 +61,13 @@ public class LmsSubModuleController {
 
     }
 
+    @PreAuthorize("hasRole('COACH')")
+    @ResponseStatus(HttpStatus.OK)
+    @GetMapping("/submodules")
+    public ListOverviewLmsSubModulesResponse getAllLmsSubModules(){
+        return lmsSubModuleService.getAllLmsSubModules();
+    }
+
 
 
 

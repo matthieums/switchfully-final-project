@@ -5,6 +5,8 @@ import {CreateCourse} from './create-course/create-course';
 import { CourseDetail } from './course-detail/course-detail';
 import { EditCourse } from './edit-course/edit-course';
 import { Profile } from './profile/profile';
+import { CodelabForm } from './codelab-form/codelab-form';
+import { CodelabDetail } from './codelab-detail/codelab-detail';
 import { ClassOverview } from './class-overview/class-overview';
 import { CoachProfileDetails } from './coach-details/coach-details';
 import { StudentProfileDetails } from './student-details/student-details';
@@ -62,6 +64,21 @@ export const routes: Routes = [
     path: 'modules/:moduleId/submodules',
     component: SubmoduleOverview,
     title: 'Submodule overview',
+  },
+  {
+    path: 'codelabs/create',
+    component: CodelabForm,
+    title: 'Create a new codelab',
+  },
+  {
+    path: 'codelab/:id',
+    component: CodelabDetail,
+    title: 'Codelab details',
+  },
+  {
+    path: 'codelab/:id/edit', // <-- Add this route!
+    component: CodelabForm,
+    title: 'Edit codelab',
   },
   {
     path: 'dashboard',
