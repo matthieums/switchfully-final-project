@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, pipe, map, catchError, throwError, of } from 'rxjs';
 import { ModuleResponse } from '../modules/module.model'
 import { ClassSummary } from '../model/ClassSummary';
+import { CourseDetails } from '../model/CourseDetails';
 
 export interface CourseRequest {
   name: string;
@@ -49,5 +50,9 @@ export class CourseService {
       map((course) => (course ? [course] : [])),
       catchError((e) => (e.status === 404 || e.status === 409 ? of([]) : throwError(() => e))),
     );
+  }
+
+  getCourseDetails(id: number) {
+    return this.http.get<CourseDetails>(`${this.base}/${id}/details`)
   }
 }
