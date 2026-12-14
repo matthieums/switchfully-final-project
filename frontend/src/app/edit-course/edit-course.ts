@@ -13,10 +13,10 @@ import { CourseService, CourseRequest } from '../service/courseService';
 export class EditCourse {
   private readonly courseService = inject(CourseService);
   private readonly router = inject(Router);
-  readonly id = input.required({ transform: numberAttribute });
+  readonly courseId = input.required({ transform: numberAttribute });
 
   protected readonly course = rxResource({
-    params: () => this.id(),
+    params: () => this.courseId(),
     stream: ({ params }) => this.courseService.getById(params),
   });
 
@@ -38,8 +38,8 @@ export class EditCourse {
       submission: {
         action: async (f) => {
           try {
-            await firstValueFrom(this.courseService.update(this.id(), f().value()));
-            await this.router.navigate(['/courses', this.id()]);
+            await firstValueFrom(this.courseService.update(this.courseId(), f().value()));
+            await this.router.navigate(['/courses', this.courseId()]);
             return undefined;
           } catch {
             return { kind: 'serverError', message: 'The changes could not be saved.' };
@@ -50,6 +50,6 @@ export class EditCourse {
   );
 
   protected cancel() {
-    this.router.navigate(['/courses', this.id()]);
+    this.router.navigate(['/courses', this.courseId()]);
   }
 }

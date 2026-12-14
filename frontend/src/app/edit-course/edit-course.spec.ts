@@ -21,7 +21,7 @@ describe('EditCourse', () => {
 
   async function render() {
     fixture = TestBed.createComponent(EditCourse);
-    fixture.componentRef.setInput('id', '1');
+    fixture.componentRef.setInput('courseId', '1');
     await fixture.whenStable();
   }
 
@@ -43,8 +43,8 @@ describe('EditCourse', () => {
 
   beforeEach(async () => {
     serviceMock = {
-      getById: vi.fn().mockReturnValue(of({ id: 1, name: 'Java Fundamentals' })),
-      update: vi.fn().mockReturnValue(of({ id: 1, name: 'Spring Boot' })),
+      getById: vi.fn().mockReturnValue(of({ courseId: 1, name: 'Java Fundamentals' })),
+      update: vi.fn().mockReturnValue(of({ courseId: 1, name: 'Spring Boot' })),
     };
     routerMock = { navigate: vi.fn().mockResolvedValue(true) };
 

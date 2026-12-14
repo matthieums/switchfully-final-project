@@ -1,84 +1,68 @@
-import { Component, inject, input, signal, output } from '@angular/core';
+import { Component, inject, input, numberAttribute, linkedSignal } from '@angular/core';
 import { SubmoduleService } from '../../service/submoduleService';
-import { UpdateSubmoduleResponse, UpdateSubmoduleRequest } from '../submodule.model';
-
-import {
-  ReactiveFormsModule,
-  FormGroup,
-  FormControl,
-  Validators,
-  FormsModule,
-} from '@angular/forms';
+import { form, FormField, FormRoot, required, validate } from '@angular/forms/signals';
+import { Router } from '@angular/router';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { firstValueFrom } from 'rxjs';
+import { UpdateSubmoduleRequest } from '../submodule.model';
 
 @Component({
-  imports: [ReactiveFormsModule, FormsModule],
+  imports: [FormField, FormRoot],
   selector: 'app-submodule-update',
   styleUrl: './submodule-update.scss',
   templateUrl: './submodule-update.html',
 })
 export class SubmoduleUpdate {
-  private submoduleService = inject(SubmoduleService);
+  private readonly submoduleService = inject(SubmoduleService);
+  private readonly router = inject(Router);
+  readonly submoduleId = input.required({ transform: numberAttribute });
 
-  isSaving = signal(false);
-  successMessage = signal('');
-  errorMessage = signal('');
-
-  submoduleUpdated = output<UpdateSubmoduleResponse>();
-
-  submoduleId = input.required<number>();
-  currentName = input.required<string>();
-
-  showForm = signal(false);
-
-  updateForm = new FormGroup({
-    newName: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(100), Validators.pattern(/\S/)],
-    }),
+  protected readonly subModule = rxResource({
+    params: () => this.submoduleId(),
+    stream: ({ params }) => this.submoduleService.getIncludeCodelabs(params),
   });
 
-  startEditing(): void {
-    this.successMessage.set('');
-    this.errorMessage.set('');
-    this.updateForm.controls.newName.setValue(this.currentName());
-    this.showForm.set(true);
+  protected readonly model = linkedSignal<UpdateSubmoduleRequest>(() => ({
+    newName: this.subModule.hasValue() ? this.subModule.value().name : '',
+  }));
+
+  protected readonly updateForm = form(
+    this.model,
+    (request) => {
+      required(request.newName, { message: 'You must enter a valid name.' });
+      validate(request.newName, ({ value }) =>
+        value().trim().length === 0 && value().length > 0
+          ? { kind: 'blank', message: 'The name cannot be only spaces.' }
+          : undefined,
+      );
+    },
+    {
+      submission: {
+        action: async (f) => {
+          try {
+            await firstValueFrom(
+              this.submoduleService.updateSubmodule(this.submoduleId(), {
+                newName: f().value().newName.trim(),
+              }),
+            );
+          } catch {
+            return { kind: 'serverError', message: 'The changes could not be saved.' };
+          }
+          await this.backToSubmodule();
+          return undefined;
+        },
+      },
+    },
+  );
+
+  protected cancel() {
+    this.backToSubmodule();
   }
 
-  cancelEditing(): void {
-    this.updateForm.reset();
-    this.errorMessage.set('');
-    this.showForm.set(false);
-  }
-
-  updateSubmodule(): void {
-    if (
-      this.updateForm.invalid ||
-      this.isSaving() ||
-      this.updateForm.controls.newName.value === this.currentName()
-    ) {
-      return;
-    }
-
-    this.isSaving.set(true);
-    this.successMessage.set('');
-    this.errorMessage.set('');
-
-    const request: UpdateSubmoduleRequest = {
-      newName: this.updateForm.controls.newName.value,
-    };
-
-    this.submoduleService.updateSubmodule(this.submoduleId(), request).subscribe({
-      next: (response) => {
-        this.successMessage.set(`${response.oldName} was renamed to ${response.updatedName}.`);
-
-        this.isSaving.set(false);
-        this.showForm.set(false);
-        this.submoduleUpdated.emit(response);
-      },
-      error: () => {
-        this.errorMessage.set('Could not update submodule.');
-        this.isSaving.set(false);
-      },
+  // back to the sub-module page, keeping ?courseId=…&moduleId=… if present
+  private backToSubmodule() {
+    return this.router.navigate(['/submodules', this.submoduleId()], {
+      queryParamsHandling: 'preserve',
     });
   }
 }

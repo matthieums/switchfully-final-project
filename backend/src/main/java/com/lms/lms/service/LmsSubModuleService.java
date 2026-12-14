@@ -1,11 +1,13 @@
 package com.lms.lms.service;
 
 import com.lms.lms.api.dto.ListOverviewLmsSubModulesResponse;
+import com.lms.lms.api.dto.LmsSubModuleIncludeCodelabsResponse;
 import com.lms.lms.api.dto.UpdateLmsSubModuleRequest;
 import com.lms.lms.api.dto.UpdatedLmsSubModuleResponse;
 import com.lms.lms.domain.LmsModule;
 import com.lms.lms.domain.LmsSubModule;
 import com.lms.lms.exception.ModuleNotFoundException;
+import com.lms.lms.exception.NotFoundException;
 import com.lms.lms.mapper.LmsSubModuleMapper;
 import com.lms.lms.repository.LmsModuleRepository;
 import com.lms.lms.repository.LmsSubModuleRepository;
@@ -54,6 +56,15 @@ public class LmsSubModuleService {
                 .orElseThrow(ModuleNotFoundException::new);
 
         return LmsSubModuleMapper.toListOverviewResponse(module.getSubModules().stream().toList());
+    }
+
+    @Transactional
+    public LmsSubModuleIncludeCodelabsResponse getLmsSubModulesIncludeCodelabs(long subModuleId) {
+
+        LmsSubModule subModule = lmsSubModuleRepository.findById(subModuleId)
+                .orElseThrow(() -> new NotFoundException("SubModule not found."));
+
+        return LmsSubModuleMapper.toSubModuleIncludeCodelabsResponse(subModule);
     }
 
     @Transactional
