@@ -11,7 +11,7 @@ import { CourseRef } from '../../model/CourseDetails';
 type CourseModal = { type: 'create' } | { type: 'course'; course: CourseRef } | null;
 
 @Component({
-  imports: [Modal, RouterLink, CreateCourse, CourseDetailModal],
+  imports: [Modal, CreateCourse, CourseDetailModal],
   selector: 'app-course-view',
   styleUrl: './course-view.scss',
   templateUrl: './course-view.html',

@@ -74,9 +74,10 @@ describe('CourseDetailModal', () => {
     element.click();
     await settle();
   }
-
   const moduleButtons = () =>
-    Array.from(el().querySelectorAll<HTMLButtonElement>('.modal-body .list-group-item-action'));
+    Array.from(
+      el().querySelectorAll<HTMLButtonElement>('.modal-body button.list-group-item-action'),
+    );
 
   describe('loading', () => {
     it('requests the details of the given course', async () => {
