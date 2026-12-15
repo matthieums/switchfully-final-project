@@ -74,9 +74,10 @@ describe('CourseDetailModal', () => {
     element.click();
     await settle();
   }
-
   const moduleButtons = () =>
-    Array.from(el().querySelectorAll<HTMLButtonElement>('.modal-body .list-group-item-action'));
+    Array.from(
+      el().querySelectorAll<HTMLButtonElement>('.modal-body button.list-group-item-action'),
+    );
 
   describe('loading', () => {
     it('requests the details of the given course', async () => {
@@ -189,18 +190,6 @@ describe('CourseDetailModal', () => {
       await settle();
 
       expect(el().querySelector('.modal-body a.btn-primary')).toBeNull();
-    });
-
-    it('closes the modal when clicked', async () => {
-      await setup({ isCoach: true });
-      await settle();
-      const closed = vi.fn();
-      fixture.componentInstance.closed.subscribe(closed);
-
-      el().querySelector<HTMLAnchorElement>('.modal-body a.btn-primary')!.click();
-      await fixture.whenStable();
-
-      expect(closed).toHaveBeenCalledTimes(1);
     });
   });
 

@@ -563,7 +563,7 @@ class LmsSubModuleControllerTest extends IntegrationTestBase  {
     }
 
     @Test
-    void givenStudentRole_whenFetchingAllSubModules_thenReturns403() {
+    void givenStudentRole_whenFetchingAllSubModules_thenReturns200() {
         String token = getTokenForRole("ROLE_STUDENT");
 
         given()
@@ -572,7 +572,7 @@ class LmsSubModuleControllerTest extends IntegrationTestBase  {
                 .when()
                 .get("/submodules")
                 .then()
-                .statusCode(403);
+                .statusCode(200);
     }
 
     @Test
