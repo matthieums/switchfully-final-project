@@ -34,7 +34,6 @@ public class LmsCodelabService {
         return lmsCodelabMapper.toDetailResponse(codelab);
     }
 
-
     public CodelabCreatedResponse createCodelab(CodelabCreateRequest request) {
         LmsCodelab codelab = lmsCodelabRepository.save(
                 lmsCodelabMapper.toEntity(request));

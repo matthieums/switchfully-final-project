@@ -4,13 +4,16 @@
   <p>Something went wrong while loading this sub-module.</p>
 } @else if (submodule.value(); as s) {
 
-  @if (moduleId(); as mId) {
-    <a [routerLink]="['/modules', mId]"
-       [queryParams]="{ moduleId: null }"
-       queryParamsHandling="merge"
-       class="back-link d-inline-block mb-2">
-      ← Back to module
-    </a>
+  @if (hasQueryParams()) {
+    <app-breadcrumb [items]="breadcrumbs()" />
+  } @else {
+    <button
+      type="button"
+      (click)="goBack()"
+      class="btn btn-link back-link d-inline-block mb-2 p-0 text-decoration-none"
+    >
+      ← Back
+    </button>
   }
 
   <!-- Page header: title + edit -->
@@ -22,24 +25,28 @@
       Edit sub-module
     </a>
   </div>
-
   <div class="card">
     <div class="card-body">
       <!-- Section header: title + add actions -->
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="h5 mb-0">Codelabs</h2>
         <div class="d-flex gap-2">
-          <button type="button" class="btn btn-outline-primary btn-sm" (click)="showAddModal.set(true)">
+          <button
+            type="button"
+            class="btn btn-outline-primary btn-sm"
+            (click)="showAddModal.set(true)"
+          >
             Add existing
           </button>
-          <a class="btn btn-primary btn-sm"
-             [routerLink]="['/codelabs', 'new']"
-             [queryParams]="{ submoduleId: submoduleId() }"
-             queryParamsHandling="merge">
-            + New codelab
-          </a>
+            <a class="btn btn-primary btn-sm"
+               [routerLink]="['/codelabs', 'new']"
+               [queryParams]="{ submoduleId: submoduleId() }"
+               queryParamsHandling="merge">
+              + New codelab
+            </a>
         </div>
       </div>
+
 
       @if (s.codelabs.length === 0) {
         <div class="text-center text-muted border border-dashed rounded p-4">
@@ -77,13 +84,13 @@
 
   @if (showAddModal()) {
     <app-add-existing-modal
-      title="Add existing sub-module"
-      label="Sub-module"
+      title="Add existing codelab"
+      label="Codelab"
       [items]="availableCodelabs()"
       [loading]="allCodelabs.isLoading()"
       emptyMessage="All codelabs are already in this sub-module."
-      [addFn]="addCodelabToSubModule"
+      [addFn]="addCodelabToSubmodule"
       (added)="submodule.reload(); showAddModal.set(false)"
-      (closed)="showAddModal.set(false)"/>
+      (closed)="showAddModal.set(false)" />
   }
 }

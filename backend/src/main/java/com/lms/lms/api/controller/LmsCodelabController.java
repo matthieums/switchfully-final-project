@@ -33,6 +33,7 @@ public class LmsCodelabController {
         return lmsCodelabService.getCodelab(codelabId);
     }
 
+
     @PreAuthorize("hasRole('COACH')")
     @GetMapping()
     @ResponseStatus(HttpStatus.OK)

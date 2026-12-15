@@ -56,6 +56,10 @@ export class CodelabService {
   private http = inject(HttpClient);
   private readonly baseUrl = 'http://localhost:8080/codelabs';
 
+  getAll(): Observable<CodelabResponse[]> {
+    return this.http.get<CodelabResponse[]>(this.baseUrl);
+  }
+
   getById(id: number): Observable<CodelabDetailResponse> {
     return this.http.get<CodelabDetailResponse>(`${this.baseUrl}/${id}`);
   }
@@ -87,8 +91,14 @@ export class CodelabService {
     return this.http.get<LmsCodelabCommentResponse[]>(`${this.baseUrl}/${codelabId}/comments`);
   }
 
-  createComment(codelabId: number, request: LmsCodelabCommentCreateRequest): Observable<LmsCodelabCommentResponse> {
-   return this.http.post<LmsCodelabCommentResponse>(`${this.baseUrl}/${codelabId}/comments`, request);
+  createComment(
+    codelabId: number,
+    request: LmsCodelabCommentCreateRequest,
+  ): Observable<LmsCodelabCommentResponse> {
+    return this.http.post<LmsCodelabCommentResponse>(
+      `${this.baseUrl}/${codelabId}/comments`,
+      request,
+    );
   }
 
   getAllCodelabs(): Observable<CodelabResponse[]> {
