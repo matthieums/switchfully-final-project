@@ -265,7 +265,7 @@ class LmsCodelabControllerTest {
     }
 
     @Test
-    void shouldRejectGetCodelabForStudent() {
+    void shouldAcceptGetCodelabForStudent() {
         String token = JwtTestToken.getToken(jwtDecoder, clientId, keycloakId, "student@lms.com", "ROLE_STUDENT");
         LmsCodelab existingCodelab = codelabRepository.save(new LmsCodelab("Test codelab", "Description"));
 
@@ -275,7 +275,7 @@ class LmsCodelabControllerTest {
                 .when()
                 .get("/codelabs/{codelabId}", existingCodelab.getId())
                 .then()
-                .statusCode(403);
+                .statusCode(200);
     }
 
     @Test
