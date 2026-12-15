@@ -11,12 +11,17 @@ import com.lms.lms.mapper.LmsSubModuleMapper;
 import com.lms.lms.repository.LmsModuleRepository;
 import com.lms.lms.repository.LmsSubModuleRepository;
 import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 
 import java.util.HashSet;
 import java.util.Set;
 
 @Service
+@Validated
 @Transactional
 public class LmsModuleService {
 
@@ -39,10 +44,10 @@ public class LmsModuleService {
         this.lmsSubModuleRepository = lmsSubModuleRepository;
     }
 
-
+    @PreAuthorize("hasRole('COACH')")
     public LmsSubModuleResponse createSubModule(
             long moduleId,
-            LmsCreateSubModuleRequest request) {
+            @NotNull @Valid LmsCreateSubModuleRequest request) {
 
 
         LmsModule module = lmsModuleRepository
@@ -59,6 +64,7 @@ public class LmsModuleService {
 
     }
 
+    @PreAuthorize("hasRole('COACH')")
     public LmsSubModuleSummaryResponse createSubModule(
             LmsCreateSubModuleRequest request) {
         LmsSubModule subModule = LmsSubModuleMapper.toEntity(request);
