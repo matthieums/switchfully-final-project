@@ -3,8 +3,7 @@
   @if (auth.isCoach) {
     <div class="d-flex justify-content-end mb-3">
       <a class="btn btn-primary"
-         [routerLink]="['/courses', course().id, 'edit']"
-         (click)="close()">
+         [routerLink]="['/courses', course().id, 'edit']">
         <i class="bi bi-pencil me-1"></i> Manage course
       </a>
     </div>
