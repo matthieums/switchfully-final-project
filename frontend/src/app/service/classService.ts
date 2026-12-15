@@ -35,6 +35,6 @@ export class ClassService {
   }
 
   assignCourse(classId: number, courseId: number) {
-    return this.http.put('http://localhost:8080/class/', null);
+    return this.http.put(`http://localhost:8080/class/${classId}/courses/${courseId}`, null);
   }
 }
