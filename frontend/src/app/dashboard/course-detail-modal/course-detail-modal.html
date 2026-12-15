@@ -49,16 +49,20 @@
             <h4 class="h6 mt-2">{{ s.name }}</h4>
             <ul class="list-group mb-3">
               @for (cl of s.codelabs ?? []; track cl.id) {
-                <li class="list-group-item d-flex align-items-center gap-2">
+                <li class="list-group-item list-group-item-action d-flex align-items-center gap-2 position-relative">
                   <i class="bi bi-code-slash text-muted"></i>
-                  <span class="flex-grow-1">{{ cl.name }}</span>
+                  <a [routerLink]="['/codelab', cl.id]"
+                     class="flex-grow-1 stretched-link text-reset text-decoration-none">
+                    {{ cl.name }}
+                  </a>
                   @if (auth.isStudent) {
-                  <button type="button" class="btn btn-sm btn-outline-secondary"
-                          title="Comments"
-                          [attr.aria-label]="'Comments on ' + cl.name"
-                          (click)="commentsFor.set(cl)">
-                    <i class="bi bi-chat-left-text"></i>
-                  </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary position-relative"
+                            style="z-index: 2"
+                            title="Comments"
+                            [attr.aria-label]="'Comments on ' + cl.name"
+                            (click)="commentsFor.set(cl)">
+                      <i class="bi bi-chat-left-text"></i>
+                    </button>
                   }
                 </li>
               } @empty {
