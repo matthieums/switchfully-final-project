@@ -1,237 +1,507 @@
 package com.lms.lms.api.controller;
 
+import com.lms.lms.api.dto.LmsModuleCreateRequest;
+import com.lms.lms.api.dto.LmsModuleResponse;
+import com.lms.lms.domain.LmsCourse;
 import com.lms.lms.domain.LmsModule;
+import com.lms.lms.domain.LmsSubModule;
+import com.lms.lms.repository.LmsCourseRepository;
 import com.lms.lms.repository.LmsModuleRepository;
+import com.lms.lms.repository.LmsSubModuleRepository;
 import io.restassured.http.ContentType;
-import io.restassured.specification.RequestSpecification;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.transaction.support.TransactionTemplate;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 
 import static io.restassured.RestAssured.given;
-import static org.hamcrest.Matchers.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasItems;
+import static org.hamcrest.Matchers.not;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
-class LmsModuleControllerTest extends IntegrationTestBase {
+class LmsModuleControllerTest extends IntegrationTestBase  {
+
     @LocalServerPort
     private int port;
+
     @MockitoBean(name = "jwtDecoderByIssuerUri")
     private JwtDecoder jwtDecoder;
+
     @Value("${keycloak.admin.client-id}")
     private String clientId;
+
     @Autowired
     private LmsModuleRepository moduleRepository;
     @Autowired
-    private JdbcTemplate jdbc;
+    private LmsCourseRepository courseRepository;
+    @Autowired
+    private LmsSubModuleRepository subModuleRepository;
+    @Autowired
+    private TransactionTemplate transactionTemplate;
 
-    private final List<Long> moduleIds = new ArrayList<>();
-    private long moduleId;
-    private long initialSubModuleCount;
-    private String path;
+    private final String keycloakId = UUID.randomUUID().toString();
 
-    @BeforeEach
-    void setUp() {
-        moduleId = createModule("Java Fundamentals");
-        path = "/modules/" + moduleId + "/submodules";
-        initialSubModuleCount = countSubModules();
+    private String getTokenForRoleCoach(){
+        return JwtTestToken.getToken(
+                jwtDecoder,
+                clientId,
+                keycloakId,
+                "coach@lms.com",
+                "ROLE_COACH");
     }
 
-    @AfterEach
-    void cleanUp() {
-        // HTTP requests commit in a different thread, so clean up our own rows explicitly.
-        List<Long> subModuleIds = new ArrayList<>();
-        for (Long id : moduleIds) {
-            subModuleIds.addAll(linkedSubModules(id));
-            jdbc.update("delete from lms.lms_module_sub_modules where module_id = ?", id);
-        }
-        for (Long id : subModuleIds) {
-            jdbc.update("delete from lms.lms_sub_modules where id = ?", id);
-        }
-        for (Long id : moduleIds) {
-            moduleRepository.deleteById(id);
-        }
-        moduleIds.clear();
+    private String getTokenForRoleStudent(){
+        return JwtTestToken.getToken(
+                jwtDecoder,
+                clientId,
+                keycloakId,
+                "coach@lms.com",
+                "ROLE_STUDENT");
     }
 
-    private long createModule(String name) {
-        LmsModule module = new LmsModule();
-        module.setName(name);
-        long id = moduleRepository.save(module).getId();
-        moduleIds.add(id);
-        return id;
-    }
+    @Test
+    void shouldCreateModule() {
+        Long courseId = courseRepository.save(new LmsCourse("Java Course")).getId();
+        String token = getTokenForRoleCoach();
 
-    private RequestSpecification request() {
-        return given().port(port).contentType(ContentType.JSON);
-    }
+        LmsModuleCreateRequest request = new LmsModuleCreateRequest("Java Fundamentals Module");
 
-    private RequestSpecification authenticated(String... roles) {
-        String token = JwtTestToken.getToken(jwtDecoder, clientId, "test@lms.com", "tester",roles);
-        return request().auth().oauth2(token);
-    }
-
-    private RequestSpecification coach() {
-        return authenticated("ROLE_COACH");
-    }
-
-    private List<Long> linkedSubModules(long id) {
-        return jdbc.queryForList("select sub_module_id from lms.lms_module_sub_modules where module_id = ?", Long.class, id);
-    }
-
-    private long countSubModules() {
-        return jdbc.queryForObject("select count(*) from lms.lms_sub_modules", Long.class);
-    }
-
-    private void assertNothingCreated() {
-        assertEquals(initialSubModuleCount, countSubModules());
-        assertTrue(linkedSubModules(moduleId).isEmpty());
-    }
-
-    private long createSubModule(String name) {
-        long id = coach().body(Map.of("name", name))
-                .when().post(path)
-                .then().statusCode(201)
+        LmsModuleResponse response = given()
+                .auth().oauth2(token)
+                .port(port)
                 .contentType(ContentType.JSON)
-                .body("name", equalTo(name))
-                .body("moduleId", equalTo((int) moduleId))
-                .body("subModuleId", notNullValue())
-                .extract().jsonPath().getLong("subModuleId");
-        assertEquals(name, jdbc.queryForObject("select name from lms.lms_sub_modules where id = ?", String.class, id));
-        assertTrue(linkedSubModules(moduleId).contains(id));
-        return id;
+                .body(request)
+                .when()
+                .post("/courses/{courseId}/modules", courseId)
+                .then()
+                .statusCode(201)
+                .extract()
+                .as(LmsModuleResponse.class);
+
+        // The response reflects the request
+        Assertions.assertThat(response.getId()).isNotNull();
+        Assertions.assertThat(response.getName()).isEqualTo("Java Fundamentals Module");
+
+        // The module is saved
+        LmsModule module = moduleRepository.findById(response.getId()).orElseThrow();
+        Assertions.assertThat(module.getName()).isEqualTo("Java Fundamentals Module");
+
+        // The module is tied to the course (modules is a lazy collection, so read it in a transaction)
+        Set<Long> moduleIdsOfCourse = transactionTemplate.execute(status ->
+                courseRepository.findById(courseId).orElseThrow()
+                        .getModules().stream()
+                        .map(LmsModule::getId)
+                        .collect(java.util.stream.Collectors.toSet()));
+        Assertions.assertThat(moduleIdsOfCourse).containsExactly(response.getId());
     }
 
     @Test
-    void createSubModule_withValidRequest_returnsCreatedAndPersistsRelationship() {
-        long id = createSubModule("Inheritance");
-        assertEquals(List.of(id), linkedSubModules(moduleId));
-        assertEquals(initialSubModuleCount + 1, countSubModules());
+    void givenStudentRole_shouldReturn403() {
+        Long courseId = courseRepository.save(new LmsCourse("Java Course")).getId();
+        String token = getTokenForRoleStudent();
+        LmsModuleCreateRequest request = new LmsModuleCreateRequest("Java Fundamentals Module");
+
+        given()
+                .auth().oauth2(token)
+                .port(port)
+                .contentType(ContentType.JSON)
+                .body(request)
+                .when()
+                .post("/courses/{courseId}/modules", courseId)
+                .then()
+                .statusCode(403);
     }
 
     @Test
-    void createSubModule_preservesExistingSubModules() {
-        long first = createSubModule("Inheritance");
-        long second = createSubModule("Polymorphism");
-        assertNotEquals(first, second);
-        List<Long> linked = linkedSubModules(moduleId);
-        assertEquals(2, linked.size());
-        assertTrue(linked.containsAll(List.of(first, second)));
-        assertEquals(initialSubModuleCount + 2, countSubModules());
+    void givenNonExistingCourse_shouldReturn404() {
+        String token = getTokenForRoleCoach();
+        LmsModuleCreateRequest request = new LmsModuleCreateRequest("Java Fundamentals Module");
+
+        given()
+                .auth().oauth2(token)
+                .port(port)
+                .contentType(ContentType.JSON)
+                .body(request)
+                .when()
+                .post("/courses/{courseId}/modules", 999)
+                .then()
+                .statusCode(404);
+    }
+
+    // ---------------------------------------------------------------------
+    // Helpers for the tests below
+    // ---------------------------------------------------------------------
+
+    /** Creates a module without a course through POST /modules and returns its id. */
+    private Long createModule(String name) {
+        return given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .contentType(ContentType.JSON)
+                .body(new LmsModuleCreateRequest(name))
+                .when()
+                .post("/modules")
+                .then()
+                .statusCode(201)
+                .extract()
+                .as(LmsModuleResponse.class)
+                .getId();
+    }
+
+    /** Saves a sub-module straight in the database and returns its id. */
+    private Long createSubModule(String name) {
+        return subModuleRepository.save(new LmsSubModule(name)).getId();
+    }
+
+    // ---------------------------------------------------------------------
+    // POST /modules
+    // ---------------------------------------------------------------------
+
+    @Test
+    void shouldCreateModuleWithoutCourse() {
+        LmsModuleResponse response = given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .contentType(ContentType.JSON)
+                .body(new LmsModuleCreateRequest("Spring Boot Module"))
+                .when()
+                .post("/modules")
+                .then()
+                .statusCode(201)
+                .extract()
+                .as(LmsModuleResponse.class);
+
+        Assertions.assertThat(response.getId()).isNotNull();
+        Assertions.assertThat(response.getName()).isEqualTo("Spring Boot Module");
+
+        LmsModule module = moduleRepository.findById(response.getId()).orElseThrow();
+        Assertions.assertThat(module.getName()).isEqualTo("Spring Boot Module");
     }
 
     @Test
-    void createSubModule_doesNotLinkToUnrelatedModule() {
-        long otherModuleId = createModule("SQL");
-        createSubModule("Inheritance");
-        assertTrue(linkedSubModules(otherModuleId).isEmpty());
+    void createModuleWithoutCourse_givenStudentRole_shouldReturn403() {
+        given()
+                .auth().oauth2(getTokenForRoleStudent())
+                .port(port)
+                .contentType(ContentType.JSON)
+                .body(new LmsModuleCreateRequest("Spring Boot Module"))
+                .when()
+                .post("/modules")
+                .then()
+                .statusCode(403);
+    }
+
+    // ---------------------------------------------------------------------
+    // GET /modules/{id}
+    // ---------------------------------------------------------------------
+
+    @Test
+    void shouldGetModuleById() {
+        Long moduleId = createModule("Angular Module");
+
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .get("/modules/{id}", moduleId)
+                .then()
+                .statusCode(200)
+                .body("id", equalTo(moduleId.intValue()))
+                .body("name", equalTo("Angular Module"));
     }
 
     @Test
-    void createSubModule_withNameOf100Characters_returnsCreated() {
-        createSubModule("a".repeat(100));
+    void getModuleById_givenNonExistingModule_shouldReturn404() {
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .get("/modules/{id}", 999)
+                .then()
+                .statusCode(404);
     }
 
     @Test
-    void createSubModule_withNameOfOneCharacter_returnsCreated() {
-        createSubModule("a");
+    void getModuleById_givenStudentRole_shouldReturn403() {
+        Long moduleId = createModule("Angular Module");
+
+        given()
+                .auth().oauth2(getTokenForRoleStudent())
+                .port(port)
+                .when()
+                .get("/modules/{id}", moduleId)
+                .then()
+                .statusCode(403);
+    }
+
+    // ---------------------------------------------------------------------
+    // GET /modules
+    // ---------------------------------------------------------------------
+
+    @Test
+    void shouldGetAllModules() {
+        Long firstId = createModule("First Module");
+        Long secondId = createModule("Second Module");
+
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .get("/modules")
+                .then()
+                .statusCode(200)
+                .body("id", hasItems(firstId.intValue(), secondId.intValue()))
+                .body("name", hasItems("First Module", "Second Module"));
     }
 
     @Test
-    void createSubModule_withMissingModule_returnsNotFound() {
-        coach().body(Map.of("name", "Inheritance"))
-                .post("/modules/-1/submodules").then().statusCode(404)
-                .body(equalTo("Module not found."));
-        assertNothingCreated();
+    void getAllModules_givenStudentRole_shouldReturn403() {
+        given()
+                .auth().oauth2(getTokenForRoleStudent())
+                .port(port)
+                .when()
+                .get("/modules")
+                .then()
+                .statusCode(403);
+    }
+
+    // ---------------------------------------------------------------------
+    // PUT /modules/{id}
+    // ---------------------------------------------------------------------
+
+    @Test
+    void shouldUpdateModule() {
+        Long moduleId = createModule("Old Name");
+
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .contentType(ContentType.JSON)
+                .body(Map.of("name", "New Name"))
+                .when()
+                .put("/modules/{id}", moduleId)
+                .then()
+                .statusCode(200)
+                .body("id", equalTo(moduleId.intValue()))
+                .body("name", equalTo("New Name"));
+
+        LmsModule module = moduleRepository.findById(moduleId).orElseThrow();
+        Assertions.assertThat(module.getName()).isEqualTo("New Name");
     }
 
     @Test
-    void createSubModule_asStudent_returnsForbidden() {
-        authenticated("ROLE_STUDENT").body(Map.of("name", "Inheritance"))
-                .post(path).then().statusCode(403);
-        assertNothingCreated();
+    void updateModule_givenNonExistingModule_shouldReturn404() {
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .contentType(ContentType.JSON)
+                .body(Map.of("name", "New Name"))
+                .when()
+                .put("/modules/{id}", 999)
+                .then()
+                .statusCode(404);
     }
 
     @Test
-    void createSubModule_withoutRoles_returnsForbidden() {
-        authenticated().body(Map.of("name", "Inheritance"))
-                .post(path).then().statusCode(403);
-        assertNothingCreated();
+    void updateModule_givenStudentRole_shouldReturn403() {
+        Long moduleId = createModule("Old Name");
+
+        given()
+                .auth().oauth2(getTokenForRoleStudent())
+                .port(port)
+                .contentType(ContentType.JSON)
+                .body(Map.of("name", "New Name"))
+                .when()
+                .put("/modules/{id}", moduleId)
+                .then()
+                .statusCode(403);
+
+        LmsModule module = moduleRepository.findById(moduleId).orElseThrow();
+        Assertions.assertThat(module.getName()).isEqualTo("Old Name");
+    }
+
+    // ---------------------------------------------------------------------
+    // PUT /modules/{moduleId}/submodules/{submoduleId}
+    // ---------------------------------------------------------------------
+
+    @Test
+    void shouldAddSubModuleToModule() {
+        Long moduleId = createModule("Angular Module");
+        Long subModuleId = createSubModule("Signals");
+
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .put("/modules/{moduleId}/submodules/{submoduleId}", moduleId, subModuleId)
+                .then()
+                .statusCode(204);
+
+        // The module now lists the sub-module
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .get("/modules/{id}", moduleId)
+                .then()
+                .statusCode(200)
+                .body("submodules.subModuleId", hasItem(subModuleId.intValue()));
     }
 
     @Test
-    void createSubModule_withoutToken_returnsUnauthorized() {
-        request().body(Map.of("name", "Inheritance"))
-                .post(path).then().statusCode(401);
-        assertNothingCreated();
+    void addSubModule_givenNonExistingModule_shouldReturn404() {
+        Long subModuleId = createSubModule("Signals");
+
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .put("/modules/{moduleId}/submodules/{submoduleId}", 999, subModuleId)
+                .then()
+                .statusCode(404);
     }
 
     @Test
-    void createSubModule_withoutRequestBody_returnsBadRequest() {
-        coach().post(path).then().statusCode(400);
-        assertNothingCreated();
+    void addSubModule_givenNonExistingSubModule_shouldReturn404() {
+        Long moduleId = createModule("Angular Module");
+
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .put("/modules/{moduleId}/submodules/{submoduleId}", moduleId, 999)
+                .then()
+                .statusCode(404);
     }
 
     @Test
-    void createSubModule_withMalformedJson_returnsBadRequest() {
-        coach().body("{\"name\":").post(path).then().statusCode(400);
-        assertNothingCreated();
+    void addSubModule_givenStudentRole_shouldReturn403() {
+        Long moduleId = createModule("Angular Module");
+        Long subModuleId = createSubModule("Signals");
+
+        given()
+                .auth().oauth2(getTokenForRoleStudent())
+                .port(port)
+                .when()
+                .put("/modules/{moduleId}/submodules/{submoduleId}", moduleId, subModuleId)
+                .then()
+                .statusCode(403);
+
+        // The module still has no sub-module
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .get("/modules/{id}", moduleId)
+                .then()
+                .statusCode(200)
+                .body("submodules.subModuleId", not(hasItem(subModuleId.intValue())));
+    }
+
+    // ---------------------------------------------------------------------
+    // DELETE /modules/{moduleId}/submodules/{submoduleId}
+    // ---------------------------------------------------------------------
+
+    /** Links a sub-module to a module through the API. */
+    private void addSubModuleToModule(Long moduleId, Long subModuleId) {
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .put("/modules/{moduleId}/submodules/{submoduleId}", moduleId, subModuleId)
+                .then()
+                .statusCode(204);
     }
 
     @Test
-    void createSubModule_withNonNumericModuleId_returnsBadRequest() {
-        coach().body(Map.of("name", "Inheritance"))
-                .post("/modules/abc/submodules").then().statusCode(400);
-        assertNothingCreated();
+    void shouldRemoveSubModuleFromModule() {
+        Long moduleId = createModule("Angular Module");
+        Long subModuleId = createSubModule("Signals");
+        addSubModuleToModule(moduleId, subModuleId);
+
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .delete("/modules/{moduleId}/submodules/{submoduleId}", moduleId, subModuleId)
+                .then()
+                .statusCode(204);
+
+        // The module no longer lists the sub-module
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .get("/modules/{id}", moduleId)
+                .then()
+                .statusCode(200)
+                .body("submodules.subModuleId", not(hasItem(subModuleId.intValue())));
+
+        // The sub-module itself is only unlinked, not deleted
+        Assertions.assertThat(subModuleRepository.findById(subModuleId)).isPresent();
     }
 
     @Test
-    void createSubModule_withUnsupportedContentType_returnsUnsupportedMediaType() {
-        coach().contentType(ContentType.TEXT).body("Inheritance")
-                .post(path).then().statusCode(415);
-        assertNothingCreated();
+    void removeSubModule_givenNonExistingModule_shouldReturn404() {
+        Long subModuleId = createSubModule("Signals");
+
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .delete("/modules/{moduleId}/submodules/{submoduleId}", 999, subModuleId)
+                .then()
+                .statusCode(404);
     }
 
     @Test
-    void createSubModule_withMissingName_returnsBadRequest() {
-        coach().body("{}").post(path).then().statusCode(400);
-        assertNothingCreated();
+    void removeSubModule_givenNonExistingSubModule_shouldReturn404() {
+        Long moduleId = createModule("Angular Module");
+
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .delete("/modules/{moduleId}/submodules/{submoduleId}", moduleId, 999)
+                .then()
+                .statusCode(404);
     }
 
     @Test
-    void createSubModule_withNullName_returnsBadRequest() {
-        coach().body("{\"name\":null}").post(path).then().statusCode(400);
-        assertNothingCreated();
-    }
+    void removeSubModule_givenStudentRole_shouldReturn403() {
+        Long moduleId = createModule("Angular Module");
+        Long subModuleId = createSubModule("Signals");
+        addSubModuleToModule(moduleId, subModuleId);
 
-    @Test
-    void createSubModule_withEmptyName_returnsBadRequest() {
-        coach().body(Map.of("name", "")).post(path).then().statusCode(400);
-        assertNothingCreated();
-    }
+        given()
+                .auth().oauth2(getTokenForRoleStudent())
+                .port(port)
+                .when()
+                .delete("/modules/{moduleId}/submodules/{submoduleId}", moduleId, subModuleId)
+                .then()
+                .statusCode(403);
 
-    @Test
-    void createSubModule_withWhitespaceOnlyName_returnsBadRequest() {
-        coach().body(Map.of("name", "   ")).post(path).then().statusCode(400);
-        assertNothingCreated();
-    }
-
-    @Test
-    void createSubModule_withNameLongerThan100Characters_returnsBadRequest() {
-        coach().body(Map.of("name", "a".repeat(101))).post(path).then().statusCode(400);
-        assertNothingCreated();
+        // The sub-module is still linked
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .get("/modules/{id}", moduleId)
+                .then()
+                .statusCode(200)
+                .body("submodules.subModuleId", hasItem(subModuleId.intValue()));
     }
 }

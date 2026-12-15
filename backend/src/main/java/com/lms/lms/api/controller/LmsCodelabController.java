@@ -1,9 +1,6 @@
 package com.lms.lms.api.controller;
 
-import com.lms.lms.api.dto.CodelabCreatedResponse;
-import com.lms.lms.api.dto.CodelabCreateRequest;
-import com.lms.lms.api.dto.CodelabUpdateRequest;
-import com.lms.lms.api.dto.CodelabDetailResponse;
+import com.lms.lms.api.dto.*;
 import com.lms.lms.service.LmsCodelabService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
@@ -12,6 +9,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/codelabs")
@@ -30,8 +29,15 @@ public class LmsCodelabController {
     @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "Get codelab details")
     public CodelabDetailResponse getLmsCodelab(@PathVariable long codelabId) {
-        logger.info("GET /codelabs endpoint hit with payload: {}");
+        logger.info("GET /codelabs endpoint hit with payload: {}", codelabId);
         return lmsCodelabService.getCodelab(codelabId);
+    }
+
+    @PreAuthorize("hasRole('COACH')")
+    @GetMapping()
+    @ResponseStatus(HttpStatus.OK)
+    public List<CodelabResponse> getAllCodelabs() {
+        return lmsCodelabService.getAllCodelabs();
     }
 
 
