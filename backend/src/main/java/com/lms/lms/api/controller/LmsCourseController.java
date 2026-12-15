@@ -1,7 +1,6 @@
 package com.lms.lms.api.controller;
 
 import com.lms.lms.api.dto.*;
-import com.lms.lms.mapper.LmsCourseDetailsMapper;
 import com.lms.lms.mapper.LmsCourseMapper;
 import com.lms.lms.service.LmsCourseService;
 import jakarta.validation.Valid;
@@ -28,9 +27,10 @@ public class LmsCourseController {
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     public LmsCourseCreatedResponse createCourse(@Valid @RequestBody LmsCourseCreateRequest request) {
-        return lmsCourseMapper.toResponse(lmsCourseService.createCourse(request));
+        return LmsCourseMapper.toResponse(lmsCourseService.createCourse(request));
     }
 
+    @PreAuthorize("hasRole('COACH')")
     @PutMapping("/{courseId}/modules/{moduleId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void addModule(@PathVariable Long courseId, @PathVariable Long moduleId) {
@@ -38,11 +38,19 @@ public class LmsCourseController {
     }
 
     @PreAuthorize("hasRole('COACH')")
+    @DeleteMapping("/{courseId}/modules/{moduleId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removeModule(@PathVariable Long courseId, @PathVariable Long moduleId){
+        lmsCourseService.removeModule(courseId, moduleId);
+    }
+
+
+    @PreAuthorize("hasRole('COACH')")
     @PutMapping(path = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.OK)
     public LmsCourseCreatedResponse updateCourse(@PathVariable Long id,
                                                  @Valid @RequestBody LmsCourseUpdateRequest request) {
-        return lmsCourseMapper.toResponse(lmsCourseService.updateCourse(id, request));
+        return LmsCourseMapper.toResponse(lmsCourseService.updateCourse(id, request));
     }
 
     @PreAuthorize("hasRole('STUDENT')")

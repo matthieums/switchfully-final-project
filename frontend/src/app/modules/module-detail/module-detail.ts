@@ -5,7 +5,7 @@ import { RouterLink } from '@angular/router';
 import {optionalNumber} from "../../shared/route-params";
 import { SubmoduleService } from '../../service/submoduleService';
 import { AddExistingModal } from '../../shared/add-existing-modal/add-existing-modal';
-import { map } from 'rxjs';
+import { firstValueFrom, map } from 'rxjs';
 
 @Component({
   imports: [RouterLink, AddExistingModal],
@@ -18,6 +18,8 @@ export class ModuleDetail {
   private submoduleService = inject(SubmoduleService);
   readonly moduleId = input.required({ transform: numberAttribute });
   readonly courseId = input(undefined, { transform: optionalNumber });
+  protected readonly removingId = signal<number | null>(null);
+  protected readonly removeError = signal<string | null>(null);
 
   module = rxResource({
     params: () => this.moduleId(),
@@ -36,10 +38,23 @@ export class ModuleDetail {
 
   protected readonly availableSubmodules = computed(() => {
     const assignedIds = new Set((this.module.value()?.submodules ?? []).map((s) => s.subModuleId));
-    return (this.allSubmodules.value() ?? [])
-      .filter((s) => !assignedIds.has(s.id));
+    return (this.allSubmodules.value() ?? []).filter((s) => !assignedIds.has(s.id));
   });
 
   protected readonly addSubmoduleToModule = (submoduleId: number) =>
     this.moduleService.addSubModule(this.moduleId(), submoduleId);
+
+  protected async removeSubModule(submoduleId : number, submoduleName: string){
+    this.removingId.set(submoduleId);
+    this.removeError.set(null);
+
+    try {
+      await firstValueFrom(this.moduleService.removeSubModule(this.moduleId(), submoduleId));
+      this.module.reload();
+    } catch {
+      this.removeError.set(`Could not remove "${submoduleName}" from this module.`);
+    } finally {
+      this.removingId.set(null);
+    }
+  }
 }

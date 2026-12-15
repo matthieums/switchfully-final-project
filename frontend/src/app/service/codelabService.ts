@@ -90,4 +90,8 @@ export class CodelabService {
   createComment(codelabId: number, request: LmsCodelabCommentCreateRequest): Observable<LmsCodelabCommentResponse> {
    return this.http.post<LmsCodelabCommentResponse>(`${this.baseUrl}/${codelabId}/comments`, request);
   }
+
+  getAllCodelabs(): Observable<CodelabResponse[]> {
+    return this.http.get<CodelabResponse[]>(`${this.baseUrl}`);
+  };
 }

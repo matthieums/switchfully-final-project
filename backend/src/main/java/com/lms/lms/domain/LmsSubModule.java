@@ -54,4 +54,12 @@ public class LmsSubModule {
     public Set<LmsCodelab> getCodelabs() {
         return codelabs;
     }
+
+    public void remove(LmsCodelab codelab) {
+        this.codelabs.remove(codelab);
+    }
+
+    public void addCodelab(LmsCodelab codelab){
+        this.codelabs.add(codelab);
+    }
 }
