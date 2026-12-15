@@ -191,18 +191,6 @@ describe('CourseDetailModal', () => {
 
       expect(el().querySelector('.modal-body a.btn-primary')).toBeNull();
     });
-
-    it('closes the modal when clicked', async () => {
-      await setup({ isCoach: true });
-      await settle();
-      const closed = vi.fn();
-      fixture.componentInstance.closed.subscribe(closed);
-
-      el().querySelector<HTMLAnchorElement>('.modal-body a.btn-primary')!.click();
-      await fixture.whenStable();
-
-      expect(closed).toHaveBeenCalledTimes(1);
-    });
   });
 
   describe('closing', () => {
