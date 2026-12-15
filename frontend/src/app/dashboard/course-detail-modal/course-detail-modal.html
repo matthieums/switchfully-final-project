@@ -32,7 +32,7 @@
           @for (mod of modules(); track mod.id; let i = $index) {
             <button type="button" class="list-group-item list-group-item-action"
                     [class.active]="selectedModule() === i"
-                    (click)="selectedModule.set(i)">
+                    (click)="selectModule(i)">
               {{ mod.name }}
               <span class="badge text-bg-secondary float-end">{{ mod.submodules?.length ?? 0 }}</span>
             </button>

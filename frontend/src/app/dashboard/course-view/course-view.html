@@ -74,17 +74,15 @@
 
 }
 
-@if (modal(); as m) {
-  @if (m.type === 'create') {
+@if (creating()) {
+  <app-modal title="Create a new course" (closed)="creating.set(false)">
+    <app-create-course
+      [redirectAfterCreate]="false"
+      (created)="onCreated()"
+      (cancelled)="creating.set(false)" />
+  </app-modal>
+}
 
-    <app-modal title="Create a new course" (closed)="closeModal()">
-      <app-create-course
-        [redirectAfterCreate]="false"
-        (created)="onCreated()"
-        (cancelled)="closeModal()" />
-    </app-modal>
-
-  } @else if (m.type === 'course') {
-    <app-course-detail-modal [course]="m.course" (closed)="closeModal()" />
-  }
+@if (openedCourse(); as c) {
+  <app-course-detail-modal [course]="c" (closed)="closeCourse()" />
 }
