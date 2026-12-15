@@ -4,13 +4,16 @@
   <p>Something went wrong while loading this sub-module.</p>
 } @else if (submodule.value(); as s) {
 
-  @if (moduleId(); as mId) {
-    <a [routerLink]="['/modules', mId]"
-       [queryParams]="{ moduleId: null }"
-       queryParamsHandling="merge"
-       class="back-link d-inline-block mb-2">
-      ← Back to module
-    </a>
+  @if (hasQueryParams()) {
+    <app-breadcrumb [items]="breadcrumbs()" />
+  } @else {
+    <button
+      type="button"
+      (click)="goBack()"
+      class="btn btn-link back-link d-inline-block mb-2 p-0 text-decoration-none"
+    >
+      ← Back
+    </button>
   }
 
   <!-- Page header: title + edit -->

@@ -1,32 +1,105 @@
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, input } from '@angular/core';
+import { Location } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { required, maxLength, form, FormField, FormRoot } from '@angular/forms/signals';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import {
   CodelabService,
   CodelabDetailResponse,
   LmsSubModuleSummaryResponse,
 } from '../service/codelabService';
 import { ToastService } from '../service/toastService';
+import { SubmoduleService } from '../service/submoduleService';
+import { ModuleService } from '../service/module-service';
+import { CourseService } from '../service/courseService';
+import { optionalNumber } from '../shared/route-params';
+import { Breadcrumb, BreadcrumbItem } from '../breadcrumb/breadcrumb';
 
 @Component({
   selector: 'app-codelab-detail',
-  standalone: true,
-  imports: [FormField, FormRoot],
+  imports: [FormField, FormRoot, Breadcrumb],
   templateUrl: './codelab-detail.html',
   styleUrl: './codelab-detail.scss',
 })
 export class CodelabDetail implements OnInit {
   private route = inject(ActivatedRoute);
+  private location = inject(Location);
   private codelabService = inject(CodelabService);
   private toastService = inject(ToastService);
+  private submoduleService = inject(SubmoduleService);
+  private moduleService = inject(ModuleService);
+  private courseService = inject(CourseService);
 
-  // Core data & mode signals
+  readonly submoduleId = input(undefined, { transform: optionalNumber });
+  readonly moduleId = input(undefined, { transform: optionalNumber });
+  readonly courseId = input(undefined, { transform: optionalNumber });
+
+  private readonly parentSubmodule = rxResource({
+    params: () => this.submoduleId(),
+    stream: ({ params }) => (params ? this.submoduleService.getIncludeCodelabs(params) : of(null)),
+  });
+
+  private readonly parentModule = rxResource({
+    params: () => this.moduleId(),
+    stream: ({ params }) => (params ? this.moduleService.getIncludeSubModules(params) : of(null)),
+  });
+
+  private readonly course = rxResource({
+    params: () => this.courseId(),
+    stream: ({ params }) => (params ? this.courseService.getById(params) : of(null)),
+  });
+
   protected readonly codelab = signal<CodelabDetailResponse | null>(null);
   protected readonly isEditing = signal<boolean>(false);
   protected readonly isEditingName = signal<boolean>(false);
 
-  // Form & submodule signals (from your CodelabForm)
+  //Navigation
+  protected readonly hasQueryParams = computed(() =>
+    Boolean(this.courseId() || this.moduleId() || this.submoduleId()),
+  );
+
+  protected readonly breadcrumbs = computed<BreadcrumbItem[]>(() => {
+    const items: BreadcrumbItem[] = [{ label: 'Courses', link: ['/dashboard'] }];
+
+    const c = this.course.value();
+    const cId = this.courseId();
+    if (c && cId) {
+      items.push({ label: c.name, link: ['/courses', cId] });
+    }
+
+    const m = this.parentModule.value();
+    const mId = this.moduleId();
+    if (m && mId) {
+      items.push({
+        label: m.name,
+        link: ['/modules', mId],
+        queryParams: cId ? { courseId: cId } : undefined,
+      });
+    }
+
+    const s = this.parentSubmodule.value();
+    const sId = this.submoduleId();
+    if (s && sId) {
+      items.push({
+        label: s.name,
+        link: ['/submodules', sId],
+        queryParams: {
+          ...(cId ? { courseId: cId } : {}),
+          ...(mId ? { moduleId: mId } : {}),
+        },
+      });
+    }
+
+    const lab = this.codelab();
+    if (lab) {
+      items.push({ label: lab.name });
+    }
+
+    return items;
+  });
+
+  // Form & submodule signals
   protected readonly codelabModel = signal<{ name: string }>({ name: '' });
   protected readonly assignedSubModules = signal<LmsSubModuleSummaryResponse[]>([]);
   protected readonly allSubModules = signal<LmsSubModuleSummaryResponse[]>([]);
@@ -38,7 +111,6 @@ export class CodelabDetail implements OnInit {
     return this.allSubModules().filter((sm) => !assignedIds.has(sm.subModuleId));
   });
 
-  // Switch between saved submodules (view mode) and draft submodules (edit mode)
   protected readonly displayedSubModules = computed(() => {
     return this.isEditing() ? this.assignedSubModules() : (this.codelab()?.subModules ?? []);
   });
@@ -66,7 +138,6 @@ export class CodelabDetail implements OnInit {
               }),
             );
 
-            // Update local view state immediately without needing a page reload
             this.codelab.set({
               ...current,
               name: formValue.name,
@@ -101,6 +172,10 @@ export class CodelabDetail implements OnInit {
         this.toastService.error('Failed to load codelab details.');
       }
     }
+  }
+
+  protected goBack(): void {
+    this.location.back();
   }
 
   protected enterEditMode(): void {

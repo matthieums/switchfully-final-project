@@ -4,10 +4,16 @@
   <p>Something went wrong while loading this module.</p>
 } @else if (module.value(); as m) {
 
-  @if (courseId(); as cId) {
-    <a [routerLink]="['/courses', cId]" class="back-link d-inline-block mb-2">
-      ← Back to course
-    </a>
+  @if (hasQueryParams()) {
+    <app-breadcrumb [items]="breadcrumbs()" />
+  } @else {
+    <button
+      type="button"
+      (click)="goBack()"
+      class="btn btn-link back-link d-inline-block mb-2 p-0 text-decoration-none"
+    >
+      ← Back
+    </button>
   }
 
   <!-- Page header: title + edit -->
