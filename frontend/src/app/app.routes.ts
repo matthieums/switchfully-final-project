@@ -94,7 +94,7 @@ export const routes: Routes = [
     title: 'Edit a Sub-Module',
   },
   {
-    path: 'codelabs/create',
+    path: 'codelabs/new',
     component: CodelabForm,
     title: 'Create a new codelab',
   },

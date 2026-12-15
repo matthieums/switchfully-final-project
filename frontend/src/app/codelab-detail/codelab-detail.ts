@@ -99,7 +99,6 @@ export class CodelabDetail implements OnInit {
     return items;
   });
 
-  // Form & submodule signals
   protected readonly codelabModel = signal<{ name: string }>({ name: '' });
   protected readonly assignedSubModules = signal<LmsSubModuleSummaryResponse[]>([]);
   protected readonly allSubModules = signal<LmsSubModuleSummaryResponse[]>([]);

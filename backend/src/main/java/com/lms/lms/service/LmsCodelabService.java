@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @Service
@@ -36,6 +37,11 @@ public class LmsCodelabService {
         return lmsCodelabMapper.toDetailResponse(codelab);
     }
 
+    public List<CodelabDetailResponse> getAllCodelabs() {
+        return lmsCodelabRepository.findAll().stream()
+                .map(lmsCodelabMapper::toDetailResponse)
+                .toList();
+    }
 
     public CodelabCreatedResponse createCodelab(CodelabCreateRequest request) {
         LmsCodelab codelab = lmsCodelabRepository.save(

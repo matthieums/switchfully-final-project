@@ -32,12 +32,13 @@
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="h5 mb-0">Codelabs</h2>
         <div class="d-flex gap-2">
-          <a class="btn btn-outline-primary btn-sm"
-             [routerLink]="['/codelabs', 'new']"
-             [queryParams]="{ submoduleId: submoduleId() }"
-             queryParamsHandling="merge">
+          <button
+            type="button"
+            class="btn btn-outline-primary btn-sm"
+            (click)="showAddModal.set(true)"
+          >
             Add existing
-          </a>
+          </button>
           <a class="btn btn-primary btn-sm"
              [routerLink]="['/codelabs', 'new']"
              [queryParams]="{ submoduleId: submoduleId() }"
@@ -66,4 +67,16 @@
       }
     </div>
   </div>
+
+  @if (showAddModal()) {
+    <app-add-existing-modal
+      title="Add existing codelab"
+      label="Codelab"
+      [items]="availableCodelabs()"
+      [loading]="allCodelabs.isLoading()"
+      emptyMessage="All codelabs are already in this sub-module."
+      [addFn]="addCodelabToSubmodule"
+      (added)="submodule.reload(); showAddModal.set(false)"
+      (closed)="showAddModal.set(false)" />
+  }
 }

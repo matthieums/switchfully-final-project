@@ -13,6 +13,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/codelabs")
 public class LmsCodelabController {
@@ -32,6 +34,15 @@ public class LmsCodelabController {
     public CodelabDetailResponse getLmsCodelab(@PathVariable long codelabId) {
         logger.info("GET /codelabs endpoint hit with payload: {}");
         return lmsCodelabService.getCodelab(codelabId);
+    }
+
+    @PreAuthorize("hasRole('COACH')")
+    @GetMapping
+    @ResponseStatus(HttpStatus.OK)
+    @Operation(summary = "Get codelab details")
+    public List<CodelabDetailResponse> getAllLmsCodelabs() {
+        logger.info("GET /codelabs endpoint hit with payload: {}");
+        return lmsCodelabService.getAllCodelabs();
     }
 
 
