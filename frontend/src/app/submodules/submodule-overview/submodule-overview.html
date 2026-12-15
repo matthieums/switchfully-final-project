@@ -25,7 +25,6 @@
       Edit sub-module
     </a>
   </div>
-
   <div class="card">
     <div class="card-body">
       <!-- Section header: title + add actions -->
@@ -38,15 +37,16 @@
             (click)="showAddModal.set(true)"
           >
             Add existing
-
-          <a class="btn btn-primary btn-sm"
-             [routerLink]="['/codelabs', 'new']"
-             [queryParams]="{ submoduleId: submoduleId() }"
-             queryParamsHandling="merge">
-            + New codelab
-          </a>
+          </button>
+            <a class="btn btn-primary btn-sm"
+               [routerLink]="['/codelabs', 'new']"
+               [queryParams]="{ submoduleId: submoduleId() }"
+               queryParamsHandling="merge">
+              + New codelab
+            </a>
         </div>
       </div>
+
 
       @if (s.codelabs.length === 0) {
         <div class="text-center text-muted border border-dashed rounded p-4">

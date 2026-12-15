@@ -2,14 +2,13 @@ import { Component, computed, inject, input, numberAttribute, signal } from '@an
 import { Location } from '@angular/common';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { map, of } from 'rxjs';
+import { firstValueFrom, map, of } from 'rxjs';
 import { ModuleService } from '../../service/module-service';
 import { SubmoduleService } from '../../service/submoduleService';
 import { CourseService } from '../../service/courseService';
 import { optionalNumber } from '../../shared/route-params';
 import { AddExistingModal } from '../../shared/add-existing-modal/add-existing-modal';
 import { Breadcrumb, BreadcrumbItem } from '../../breadcrumb/breadcrumb';
-import { firstValueFrom, map } from 'rxjs';
 
 @Component({
   imports: [RouterLink, AddExistingModal, Breadcrumb],
@@ -50,14 +49,13 @@ export class ModuleDetail {
 
   protected readonly availableSubmodules = computed(() => {
     const assignedIds = new Set((this.module.value()?.submodules ?? []).map((s) => s.subModuleId));
-    return (this.allSubmodules.value() ?? [])
-      .filter((s) => !assignedIds.has(s.id));
+    return (this.allSubmodules.value() ?? []).filter((s) => !assignedIds.has(s.id));
   });
 
   protected readonly addSubmoduleToModule = (submoduleId: number) =>
     this.moduleService.addSubModule(this.moduleId(), submoduleId);
 
-  protected async removeSubModule(submoduleId : number, submoduleName: string){
+  protected async removeSubModule(submoduleId: number, submoduleName: string) {
     this.removingId.set(submoduleId);
     this.removeError.set(null);
 

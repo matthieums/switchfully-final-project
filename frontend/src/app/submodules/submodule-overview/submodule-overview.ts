@@ -2,11 +2,12 @@ import { Component, computed, inject, input, numberAttribute, signal } from '@an
 import { Location } from '@angular/common';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { of, switchMap } from 'rxjs';
+import { firstValueFrom, of, switchMap } from 'rxjs';
 import { SubmoduleService } from '../../service/submoduleService';
 import { ModuleService } from '../../service/module-service';
 import { CourseService } from '../../service/courseService';
 import { CodelabService } from '../../service/codelabService';
+import { ToastService } from '../../service/toastService';
 import { optionalNumber } from '../../shared/route-params';
 import { Breadcrumb, BreadcrumbItem } from '../../breadcrumb/breadcrumb';
 import { AddExistingModal } from '../../shared/add-existing-modal/add-existing-modal';
@@ -22,6 +23,7 @@ export class SubmoduleOverview {
   private readonly moduleService = inject(ModuleService);
   private readonly courseService = inject(CourseService);
   private readonly codelabService = inject(CodelabService);
+  private readonly toastService = inject(ToastService);
   private readonly location = inject(Location);
 
   readonly submoduleId = input.required({ transform: numberAttribute });
@@ -43,7 +45,9 @@ export class SubmoduleOverview {
     stream: ({ params }) => (params ? this.courseService.getById(params) : of(null)),
   });
 
+  // Add & Remove Codelab state
   protected readonly showAddModal = signal(false);
+  protected readonly removingId = signal<number | null>(null);
 
   protected readonly allCodelabs = rxResource({
     stream: () => this.codelabService.getAll(),
@@ -66,6 +70,30 @@ export class SubmoduleOverview {
         });
       }),
     );
+
+  protected async removeCodelab(codelabId: number, codelabName: string): Promise<void> {
+    this.removingId.set(codelabId);
+    try {
+      const codelab = await firstValueFrom(this.codelabService.getById(codelabId));
+      const updatedSubIds = codelab.subModules
+        .map((sm) => sm.subModuleId)
+        .filter((id) => id !== this.submoduleId());
+
+      await firstValueFrom(
+        this.codelabService.update(codelabId, {
+          name: codelab.name,
+          subModuleIds: updatedSubIds,
+        }),
+      );
+
+      this.toastService.success(`Removed "${codelabName}" from sub-module.`);
+      this.submodule.reload();
+    } catch (error) {
+      this.toastService.error(`Failed to remove "${codelabName}".`);
+    } finally {
+      this.removingId.set(null);
+    }
+  }
 
   // Navigation
   readonly hasQueryParams = computed(() => Boolean(this.courseId() || this.moduleId()));

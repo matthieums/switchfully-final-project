@@ -33,14 +33,6 @@ public class LmsCodelabController {
         return lmsCodelabService.getCodelab(codelabId);
     }
 
-    @PreAuthorize("hasRole('COACH')")
-    @GetMapping
-    @ResponseStatus(HttpStatus.OK)
-    @Operation(summary = "Get codelab details")
-    public List<CodelabDetailResponse> getAllLmsCodelabs() {
-        logger.info("GET /codelabs endpoint hit with payload: {}");
-        return lmsCodelabService.getAllCodelabs();
-    }
 
     @PreAuthorize("hasRole('COACH')")
     @GetMapping()
