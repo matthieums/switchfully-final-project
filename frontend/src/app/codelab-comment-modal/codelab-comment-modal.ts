@@ -1,82 +1,48 @@
-import {
-  Component,
-  ElementRef,
-  afterNextRender,
-  output,
-  signal,
-  viewChild,
-  inject,
-} from '@angular/core';
+import { Component, inject, input, output, resource, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { CodelabService, LmsCodelabCommentResponse } from '../service/codelabService';
-import {ToastService} from "../service/toastService";
-
-declare var bootstrap: any;
+import { firstValueFrom } from 'rxjs';
+import { Modal } from '../dashboard/dashboard-modal/dashboard-modal';
+import { CodelabService } from '../service/codelabService';
+import { ToastService } from '../service/toastService';
+import { CodelabSummary } from '../model/CourseDetails';
 
 @Component({
   selector: 'app-codelab-comment-modal',
-  standalone: true,
-  imports: [DatePipe],
+  imports: [Modal, DatePipe],
   templateUrl: './codelab-comment-modal.html',
 })
 export class CodelabCommentModal {
-  codelabId = signal<number | null>(null);
-  confirmed = output<number>();
-  private codelabService = inject(CodelabService);
-  private toastService = inject(ToastService);
+  private readonly codelabService = inject(CodelabService);
+  private readonly toastService = inject(ToastService);
 
-  private modalEl = viewChild<ElementRef<HTMLElement>>('modalElement');
-  private modalInstance?: any;
+  readonly codelab = input.required<CodelabSummary>();
+  readonly closed = output<void>();
 
-  comments = signal<LmsCodelabCommentResponse[]>([]);
-  isLoading = signal<boolean>(false);
+  protected readonly draft = signal('');
+  protected readonly isPosting = signal(false);
 
-  constructor() {
-    afterNextRender(() => {
-      const el = this.modalEl()?.nativeElement;
-      if (el) {
-        this.modalInstance = new bootstrap.Modal(el);
-      }
-    });
-  }
+  protected readonly comments = resource({
+    params: () => this.codelab().id,
+    loader: ({ params: id }) => firstValueFrom(this.codelabService.getComments(id)),
+  });
 
-  open(id: number): void {
-    this.codelabId.set(id);
-    this.comments.set([]);
-    this.isLoading.set(true);
-    this.modalInstance?.show();
+  protected submit(): void {
+    const text = this.draft().trim();
+    if (!text || this.isPosting()) return;
 
-    this.codelabService.getComments(id).subscribe({
-      next: (data) => {
-        this.comments.set(data);
-        this.isLoading.set(false);
-      },
-      error: (err) => {
-        console.error('Failed to load comments', err);
-        this.isLoading.set(false);
-      },
-    });
-  }
-
-  submitComment(inputEl: HTMLInputElement): void {
-    const id = this.codelabId();
-    const text = inputEl.value.trim();
-    if (id === null || !text) return;
-
-    this.codelabService.createComment(id, { message: text }).subscribe({
-      next: (createdComment) => {
-        this.comments.update((current) => [...current, createdComment]);
-        inputEl.value = ''; // Clear the input after posting
+    this.isPosting.set(true);
+    this.codelabService.createComment(this.codelab().id, { message: text }).subscribe({
+      next: (created) => {
+        this.comments.value.update((list) => [...(list ?? []), created]);
+        this.draft.set('');
+        this.isPosting.set(false);
         this.toastService.success('Comment added successfully.');
       },
       error: (err) => {
+        console.error('Failed to post comment', err);
+        this.isPosting.set(false);
         this.toastService.error('Something went wrong while saving the comment.');
-        console.error('Failed to post comment', err)
       },
     });
-  }
-
-  close(): void {
-    this.modalInstance?.hide();
   }
 }

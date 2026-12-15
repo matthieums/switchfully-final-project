@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, pipe, map, catchError, throwError, of } from 'rxjs';
+import { Observable, map, catchError, throwError, of } from 'rxjs';
 import { ModuleResponse } from '../modules/module.model'
 import { ClassSummary } from '../model/ClassSummary';
 import { CourseDetails } from '../model/CourseDetails';
@@ -50,6 +50,10 @@ export class CourseService {
       map((course) => (course ? [course] : [])),
       catchError((e) => (e.status === 404 || e.status === 409 ? of([]) : throwError(() => e))),
     );
+  }
+
+  removeModule(courseId: number, moduleId: number){
+    return this.http.delete(`http://localhost:8080/courses/${courseId}/modules/${moduleId}`);
   }
 
   getCourseDetails(id: number) {

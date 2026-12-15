@@ -100,4 +100,8 @@ export class CodelabService {
       request,
     );
   }
+
+  getAllCodelabs(): Observable<CodelabResponse[]> {
+    return this.http.get<CodelabResponse[]>(`${this.baseUrl}`);
+  };
 }

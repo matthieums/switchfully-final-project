@@ -50,4 +50,15 @@ export class SubmoduleService {
       request,
     );
   }
+
+  removeSubModule(submoduleId: number, codelabId: number) {
+    return this.http.delete(`${this.baseUrl}/submodules/${submoduleId}/codelabs/${codelabId}`);
+  }
+
+  addSubModule(submoduleId: number, codelabId: number) {
+    return this.http.put(
+      `http://localhost:8080/submodules/${submoduleId}/codelabs/${codelabId}`,
+      null,
+    );
+  }
 }

@@ -65,4 +65,7 @@ public class LmsCourse {
         return Set.copyOf(modules);
     }
 
+    public void removeModule(LmsModule module) {
+        modules.remove(module);
+    }
 }

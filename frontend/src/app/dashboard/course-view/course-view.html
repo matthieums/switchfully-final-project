@@ -1,6 +1,5 @@
 @if (auth.isCoach) {
 
-  <!-- ============ COACH: header with search and create ============ -->
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <h2 class="h4 mb-0">Courses</h2>
     <div class="d-flex gap-2">
@@ -15,7 +14,6 @@
 
 } @else {
 
-  <!-- ============ STUDENT: simple header ============ -->
   <div class="d-flex justify-content-between align-items-center mb-3">
     <h2 class="h4 mb-0">My course</h2>
   </div>
@@ -59,15 +57,6 @@
               <i class="bi bi-diagram-3 me-1"></i> View composition
             </p>
           </div>
-
-          @if (auth.isCoach) {
-            <a class="btn btn-sm btn-light position-absolute top-0 end-0 m-2"
-               style="z-index: 2"
-               [routerLink]="['/edit-course', c.id]"
-               [attr.aria-label]="'Edit ' + c.name">
-              <i class="bi bi-pencil"></i>
-            </a>
-          }
         </div>
       </div>
     } @empty {
@@ -85,17 +74,15 @@
 
 }
 
-@if (modal(); as m) {
-  @if (m.type === 'create') {
+@if (creating()) {
+  <app-modal title="Create a new course" (closed)="creating.set(false)">
+    <app-create-course
+      [redirectAfterCreate]="false"
+      (created)="onCreated()"
+      (cancelled)="creating.set(false)" />
+  </app-modal>
+}
 
-    <app-modal title="Create a new course" (closed)="closeModal()">
-      <app-create-course
-        [redirectAfterCreate]="false"
-        (created)="onCreated()"
-        (cancelled)="closeModal()" />
-    </app-modal>
-
-  } @else if (m.type === 'course') {
-    <app-course-detail-modal [course]="m.course" (closed)="closeModal()" />
-  }
+@if (openedCourse(); as c) {
+  <app-course-detail-modal [course]="c" (closed)="closeCourse()" />
 }

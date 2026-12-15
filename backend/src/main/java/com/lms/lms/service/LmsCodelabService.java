@@ -1,9 +1,6 @@
 package com.lms.lms.service;
 
-import com.lms.lms.api.dto.CodelabCreatedResponse;
-import com.lms.lms.api.dto.CodelabCreateRequest;
-import com.lms.lms.api.dto.CodelabUpdateRequest;
-import com.lms.lms.api.dto.CodelabDetailResponse;
+import com.lms.lms.api.dto.*;
 import com.lms.lms.domain.LmsCodelab;
 import com.lms.lms.domain.LmsSubModule;
 import com.lms.lms.exception.CodelabNotFoundException;
@@ -67,4 +64,9 @@ public class LmsCodelabService {
         return lmsCodelabMapper.toDetailResponse(codelab);
     }
 
+    public List<CodelabResponse> getAllCodelabs() {
+        return lmsCodelabRepository.findAll().stream()
+                .map(LmsCodelabMapper::toResponse)
+                .toList();
+    }
 }

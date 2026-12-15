@@ -1,9 +1,6 @@
 package com.lms.lms.api.controller;
 
-import com.lms.lms.api.dto.CodelabCreatedResponse;
-import com.lms.lms.api.dto.CodelabCreateRequest;
-import com.lms.lms.api.dto.CodelabUpdateRequest;
-import com.lms.lms.api.dto.CodelabDetailResponse;
+import com.lms.lms.api.dto.*;
 import com.lms.lms.service.LmsCodelabService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
@@ -27,12 +24,12 @@ public class LmsCodelabController {
         this.lmsCodelabService = lmsCodelabService;
     }
 
-    @PreAuthorize("hasRole('COACH')")
+    @PreAuthorize("hasAnyRole('STUDENT', 'COACH')")
     @GetMapping("/{codelabId}")
     @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "Get codelab details")
     public CodelabDetailResponse getLmsCodelab(@PathVariable long codelabId) {
-        logger.info("GET /codelabs endpoint hit with payload: {}");
+        logger.info("GET /codelabs endpoint hit with payload: {}", codelabId);
         return lmsCodelabService.getCodelab(codelabId);
     }
 
@@ -42,6 +39,13 @@ public class LmsCodelabController {
     @Operation(summary = "Get codelab details")
     public List<CodelabDetailResponse> getAllLmsCodelabs() {
         logger.info("GET /codelabs endpoint hit with payload: {}");
+        return lmsCodelabService.getAllCodelabs();
+    }
+
+    @PreAuthorize("hasRole('COACH')")
+    @GetMapping()
+    @ResponseStatus(HttpStatus.OK)
+    public List<CodelabResponse> getAllCodelabs() {
         return lmsCodelabService.getAllCodelabs();
     }
 

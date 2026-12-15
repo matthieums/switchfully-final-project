@@ -3,13 +3,13 @@
     <button type="button" class="nav-link" role="tab"
             [class.active]="activeTab() === 'classes'"
             [attr.aria-selected]="activeTab() === 'classes'"
-            (click)="select('classes')">Classes</button>
+            (click)="selectTab('classes')">Classes</button>
   </li>
   <li class="nav-item" role="presentation">
     <button type="button" class="nav-link" role="tab"
             [class.active]="activeTab() === 'courses'"
             [attr.aria-selected]="activeTab() === 'courses'"
-            (click)="select('courses')">Courses</button>
+            (click)="selectTab('courses')">Courses</button>
   </li>
 </ul>
 

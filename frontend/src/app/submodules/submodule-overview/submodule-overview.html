@@ -1,4 +1,4 @@
-@if (submodule.isLoading()) {
+@if (submodule.isLoading() && !submodule.hasValue()) {
   <p>Loading sub-module...</p>
 } @else if (submodule.error()) {
   <p>Something went wrong while loading this sub-module.</p>
@@ -38,7 +38,7 @@
             (click)="showAddModal.set(true)"
           >
             Add existing
-          </button>
+
           <a class="btn btn-primary btn-sm"
              [routerLink]="['/codelabs', 'new']"
              [queryParams]="{ submoduleId: submoduleId() }"
@@ -56,12 +56,26 @@
       } @else {
         <div class="list-group">
           @for (codelab of s.codelabs; track codelab.id) {
-            <a class="list-group-item list-group-item-action d-flex align-items-center"
-               [routerLink]="['/codelabs', codelab.id]"
-               [queryParams]="{ submoduleId: submoduleId() }"
-               queryParamsHandling="merge">
-              <span class="ms-2">{{ codelab.name }}</span>
-            </a>
+            <div class="list-group-item list-group-item-action d-flex align-items-center position-relative">
+              <a class="list-group-item list-group-item-action d-flex align-items-center"
+                 [routerLink]="['/codelabs', codelab.id]"
+                 [queryParams]="{ submoduleId: submoduleId() }"
+                 queryParamsHandling="merge">
+                <span class="ms-2">{{ codelab.name }}</span>
+              </a>
+
+              <button
+                type="button"
+                class="btn btn-outline-danger btn-sm ms-auto position-relative"
+                style="z-index: 2"
+                title="Remove codelab from module"
+                [attr.aria-label]="'Remove ' + codelab.name"
+                [disabled]="removingId() === codelab.id"
+                (click)="removeCodelab(codelab.id, codelab.name)"
+              >
+                <i class="bi bi-trash-fill"></i>
+              </button>
+            </div>
           }
         </div>
       }

@@ -405,4 +405,74 @@ class LmsCourseControllerTest extends IntegrationTestBase {
 
         assertThat(moduleIdsOfCourse(course.getId())).isEmpty();
     }
+
+    // ---------------------------------------------------------------------
+    // DELETE /courses/{courseId}/modules/{moduleId}
+    // ---------------------------------------------------------------------
+
+    @Test
+    void givenCourseWithModule_whenRemoveModule_shouldGet204AndUnlinkModule() {
+        LmsCourse course = saveCourseWithModules("Java Course", "Basics");
+        Long moduleId = moduleIdsOfCourse(course.getId()).iterator().next();
+
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .delete("/courses/{courseId}/modules/{moduleId}", course.getId(), moduleId)
+                .then()
+                .statusCode(204);
+
+        assertThat(moduleIdsOfCourse(course.getId())).isEmpty();
+    }
+
+    @Test
+    void givenCourseWithModule_whenRemoveModule_shouldNotDeleteModuleItself() {
+        LmsCourse course = saveCourseWithModules("Java Course", "Basics");
+        Long moduleId = moduleIdsOfCourse(course.getId()).iterator().next();
+
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .delete("/courses/{courseId}/modules/{moduleId}", course.getId(), moduleId)
+                .then()
+                .statusCode(204);
+
+        assertThat(moduleRepository.findById(moduleId)).isPresent();
+    }
+
+    @Test
+    void givenCourseWithModules_whenRemoveOneModule_shouldKeepOtherModules() {
+        LmsCourse course = saveCourseWithModules("Java Course", "Basics", "OOP", "Streams");
+        Set<Long> before = moduleIdsOfCourse(course.getId());
+        Long toRemove = before.iterator().next();
+
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .delete("/courses/{courseId}/modules/{moduleId}", course.getId(), toRemove)
+                .then()
+                .statusCode(204);
+
+        assertThat(moduleIdsOfCourse(course.getId()))
+                .hasSize(before.size() - 1)
+                .doesNotContain(toRemove)
+                .containsExactlyInAnyOrderElementsOf(
+                        before.stream().filter(id -> !id.equals(toRemove)).toList());
+    }
+
+    @Test
+    void givenNonExistingCourse_whenRemoveModule_shouldGet404() {
+        LmsModule module = moduleRepository.save(new LmsModule("Streams"));
+
+        given()
+                .auth().oauth2(getTokenForRoleCoach())
+                .port(port)
+                .when()
+                .delete("/courses/{courseId}/modules/{moduleId}", Long.MAX_VALUE, module.getId())
+                .then()
+                .statusCode(404);
+    }
 }
