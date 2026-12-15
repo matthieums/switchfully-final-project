@@ -1,17 +1,18 @@
 import { Component, computed, inject, resource, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { RouterLink } from '@angular/router';
 import { CourseService } from '../../service/courseService';
 import { AuthService } from '../../auth.service/auth.service';
 import { Modal } from '../dashboard-modal/dashboard-modal';
 import { CreateCourse } from '../../create-course/create-course';
 import { CourseDetailModal } from '../course-detail-modal/course-detail-modal';
 import { CourseRef } from '../../model/CourseDetails';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 type CourseModal = { type: 'create' } | { type: 'course'; course: CourseRef } | null;
 
 @Component({
-  imports: [Modal, RouterLink, CreateCourse, CourseDetailModal],
+  imports: [Modal, CreateCourse, CourseDetailModal],
   selector: 'app-course-view',
   styleUrl: './course-view.scss',
   templateUrl: './course-view.html',
@@ -19,6 +20,9 @@ type CourseModal = { type: 'create' } | { type: 'course'; course: CourseRef } | 
 export class CourseView {
   private courseService = inject(CourseService);
   protected readonly auth = inject(AuthService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private readonly queryParams = toSignal(this.route.queryParamMap, { requireSync: true });
 
   protected readonly courses = resource({
     loader: () =>
@@ -38,20 +42,37 @@ export class CourseView {
 
   protected readonly modal = signal<CourseModal>(null);
 
+  protected readonly openedCourse = computed(() => {
+    const id = Number(this.queryParams().get('course'));
+    if (!id) return null;
+    return (this.courses.value() ?? []).find((c) => c.id === id) ?? null;
+  });
+
+  protected readonly creating = signal(false);
+
   openCreate() {
-    this.modal.set({ type: 'create' });
+    this.creating.set(true);
   }
 
   openCourse(course: CourseRef) {
-    this.modal.set({ type: 'course', course });
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { course: course.id },
+      queryParamsHandling: 'merge',
+    });
   }
 
-  closeModal() {
-    this.modal.set(null);
+  closeCourse() {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { course: null, module: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   onCreated() {
-    this.closeModal();
+    this.creating.set(false);
     this.courses.reload();
   }
 }

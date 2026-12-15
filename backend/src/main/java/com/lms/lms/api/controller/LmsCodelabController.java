@@ -25,7 +25,7 @@ public class LmsCodelabController {
         this.lmsCodelabService = lmsCodelabService;
     }
 
-    @PreAuthorize("hasRole('COACH')")
+    @PreAuthorize("hasAnyRole('STUDENT', 'COACH')")
     @GetMapping("/{codelabId}")
     @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "Get codelab details")
