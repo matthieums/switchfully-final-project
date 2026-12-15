@@ -47,9 +47,9 @@
               </button>
             </h3>
             <p class="small mb-0 mt-auto pt-2">
-              @if (c.courseId !== null) {
+              @if (c.course !== null) {
                 <span class="badge text-bg-light border">
-                  <i class="bi bi-journal-text me-1"></i> Course #{{ c.courseId }}
+                  <i class="bi bi-journal-text me-1"></i>{{ c.course?.name }}
                 </span>
               } @else {
                 <span class="text-muted">No course assigned</span>

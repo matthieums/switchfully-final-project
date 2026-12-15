@@ -1,6 +1,6 @@
 package com.lms.lms.mapper;
 
-import com.lms.lms.api.dto.LmsCourseCreatedResponse;
+import com.lms.lms.api.dto.LmsCourseResponse;
 import com.lms.lms.api.dto.LmsCourseIncludeModulesResponse;
 import com.lms.lms.domain.LmsCourse;
 import org.springframework.stereotype.Component;
@@ -14,14 +14,14 @@ public class LmsCourseMapper {
         this.lmsModuleMapper = lmsModuleMapper;
     }
 
-    public static LmsCourseCreatedResponse toResponse(LmsCourse course) {
-        return new LmsCourseCreatedResponse(
+    public static LmsCourseResponse toResponse(LmsCourse course) {
+        return new LmsCourseResponse(
                 course.getId(),
                 course.getName()
         );
     }
 
-        public List<LmsCourseCreatedResponse> toResponse(List<LmsCourse> courses) {
+        public List<LmsCourseResponse> toResponse(List<LmsCourse> courses) {
             return courses.stream()
                     .map(LmsCourseMapper::toResponse)
                     .toList();

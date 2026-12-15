@@ -3,7 +3,6 @@ package com.lms.lms.mapper;
 import com.lms.lms.api.dto.ClassMemberResponse;
 import com.lms.lms.api.dto.ClassOverviewResponse;
 import com.lms.lms.api.dto.ClassResponse;
-import com.lms.lms.api.dto.StudentResponse;
 import com.lms.lms.domain.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,7 +32,7 @@ class LmsClassMapperTest {
 
         // Assert
         assertThat(response.getName()).isEqualTo("Java");
-        assertThat(response.getCourseId()).isEqualTo(course.getId());
+        assertThat(response.getCourse().id()).isEqualTo(course.getId());
     }
 
     @Test
@@ -47,7 +46,7 @@ class LmsClassMapperTest {
 
         // Assert
         assertThat(response.getName()).isEqualTo("Java");
-        assertThat(response.getCourseId()).isNull();
+        assertThat(response.getCourse()).isNull();
     }
 
     private LmsStudent student(Long id, String firstname, String lastname, String displayName) {
@@ -73,7 +72,7 @@ class LmsClassMapperTest {
                 LmsClassMapper.toOverviewResponse(lmsClass, List.of(), List.of());
 
         assertThat(response.name()).isEqualTo("Java");
-        assertThat(response.courseId()).isNull();
+        assertThat(response.course()).isNull();
     }
 
     @Test
@@ -120,6 +119,6 @@ class LmsClassMapperTest {
         ClassOverviewResponse response =
                 LmsClassMapper.toOverviewResponse(lmsClass, List.of(), List.of());
 
-        assertThat(response.courseId()).isEqualTo(course.getId());
+        assertThat(response.course().id()).isEqualTo(course.getId());
     }
 }

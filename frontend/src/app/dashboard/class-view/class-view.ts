@@ -31,6 +31,7 @@ export class ClassView {
     return term ? list.filter((c) => c.name.toLowerCase().includes(term)) : list;
   });
   protected readonly currentClassId = computed(() => this.classes.value()?.[0]?.id ?? null);
+  protected readonly currentClass = computed(() => this.classes.value()?.[0]?? null);
 
   openCreate() {
     this.modal.set({ type: 'create' });

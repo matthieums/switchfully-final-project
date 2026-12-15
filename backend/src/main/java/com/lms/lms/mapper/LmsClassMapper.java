@@ -4,6 +4,7 @@ import com.lms.lms.api.dto.ClassOverviewResponse;
 import com.lms.lms.api.dto.ClassResponse;
 import com.lms.lms.domain.LmsClass;
 import com.lms.lms.domain.LmsCoach;
+import com.lms.lms.domain.LmsCourse;
 import com.lms.lms.domain.LmsStudent;
 import org.springframework.stereotype.Component;
 
@@ -13,11 +14,11 @@ import java.util.List;
 public class LmsClassMapper {
 
     public static ClassResponse toResponse(LmsClass lmsClass) {
+        LmsCourse course = lmsClass.getCourse();
         return new ClassResponse()
                 .withId(lmsClass.getId())
                 .withName(lmsClass.getName())
-                .withCourseId(lmsClass.getCourseId());
-    }
+                .withCourse(course == null ? null : LmsCourseMapper.toResponse(course));    }
 
     public static List<ClassResponse> toResponse(List<LmsClass> lmsClasses) {
         return lmsClasses.stream()
@@ -33,7 +34,7 @@ public class LmsClassMapper {
         return new ClassOverviewResponse(
                 lmsClass.getId(),
                 lmsClass.getName(),
-                lmsClass.getCourse() == null ? null : lmsClass.getCourse().getId(),
+                lmsClass.getCourse() == null ? null : LmsCourseMapper.toResponse(lmsClass.getCourse()),
                 StudentMapper.toClassMember(students),
                 LmsCoachMapper.toClassMember(coaches)
         );

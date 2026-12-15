@@ -206,14 +206,16 @@ class ClassControllerTest extends IntegrationTestBase {
                         .body("coaches", hasSize(1))
                         .body("coaches[0].displayName", equalTo("Alice"));
             }
+
             @Test
             void includesCourseId() {
                 LmsCourse course = courseRepository.save(new LmsCourse("coursexyz"));
                 LmsClass c = persistClassWithCoach("Java 2027", course);
 
                 getOverview(coachToken(), c.getId())
+                        .log().body()
                         .statusCode(200)
-                        .body("courseId", equalTo(course.getId().intValue()));
+                        .body("course.id", equalTo(course.getId().intValue()));
             }
 
             @Test
