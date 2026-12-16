@@ -103,3 +103,7 @@ public class SubModuleMcpTools {
 The method signatures above are examples and should be adapted to
 the existing service implementation.
 
+
+### General rules for MCP  
+- In the application.properties you can add a general rule the MCP always has to follow. That way you don't repeat yourself.
+

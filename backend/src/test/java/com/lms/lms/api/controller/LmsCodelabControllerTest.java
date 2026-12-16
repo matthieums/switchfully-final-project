@@ -21,6 +21,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.List;
 import java.util.Set;
@@ -48,6 +49,24 @@ class LmsCodelabControllerTest {
 
     @Autowired
     private LmsCoachService coachService;
+
+    @Autowired
+    private LmsUserRepository userRepository;
+
+    @Autowired
+    private LmsStudentRepository studentRepository;
+
+    @Autowired
+    private LmsClassRepository classRepository;
+
+    @Autowired
+    private LmsCourseRepository courseRepository;
+
+    @Autowired
+    private LmsModuleRepository moduleRepository;
+
+    @Autowired
+    private JdbcTemplate jdbc;
 
     private String keycloakId;
 
@@ -266,14 +285,56 @@ class LmsCodelabControllerTest {
 
     @Test
     void shouldAcceptGetCodelabForStudent() {
-        String token = JwtTestToken.getToken(jwtDecoder, clientId, keycloakId, "student@lms.com", "ROLE_STUDENT");
-        LmsCodelab existingCodelab = codelabRepository.save(new LmsCodelab("Test codelab", "Description"));
+        String studentKeycloakId = UUID.randomUUID().toString();
+        String email = "student-" + studentKeycloakId + "@test.com";
+
+        LmsSubModule subModule =
+                subModuleRepository.save(createSubModule("Test Submodule"));
+
+        LmsCodelab codelab = new LmsCodelab("Test codelab", "Description");
+        codelab.addSubModule(subModule);
+        codelab = codelabRepository.save(codelab);
+
+        LmsModule module = moduleRepository.save(new LmsModule("Test Module"));
+
+        jdbc.update(
+                "insert into lms.lms_module_sub_modules (module_id, sub_module_id) values (?, ?)",
+                module.getId(),
+                subModule.getId()
+        );
+
+        LmsCourse course = new LmsCourse("Test Course");
+        course.addModule(module);
+        course = courseRepository.save(course);
+
+        LmsClass lmsClass = classRepository.save(
+                new LmsClass("Test Class", course));
+
+        LmsUser user = new LmsUser(
+                studentKeycloakId,
+                "Test",
+                "Student",
+                "Test Student",
+                email
+        );
+
+        LmsStudent student = new LmsStudent(user);
+        student.setLmsClass(lmsClass);
+        studentRepository.save(student);
+
+        String token = JwtTestToken.getToken(
+                jwtDecoder,
+                clientId,
+                studentKeycloakId,
+                email,
+                "ROLE_STUDENT"
+        );
 
         given()
                 .auth().oauth2(token)
                 .port(port)
                 .when()
-                .get("/codelabs/{codelabId}", existingCodelab.getId())
+                .get("/codelabs/{codelabId}", codelab.getId())
                 .then()
                 .statusCode(200);
     }

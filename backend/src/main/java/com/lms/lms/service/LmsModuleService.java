@@ -11,12 +11,17 @@ import com.lms.lms.mapper.LmsSubModuleMapper;
 import com.lms.lms.repository.LmsModuleRepository;
 import com.lms.lms.repository.LmsSubModuleRepository;
 import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 
 import java.util.HashSet;
 import java.util.Set;
 
 @Service
+@Validated
 @Transactional
 public class LmsModuleService {
 
@@ -39,10 +44,10 @@ public class LmsModuleService {
         this.lmsSubModuleRepository = lmsSubModuleRepository;
     }
 
-
+    @PreAuthorize("hasRole('COACH')")
     public LmsSubModuleResponse createSubModule(
             long moduleId,
-            LmsCreateSubModuleRequest request) {
+            @NotNull @Valid LmsCreateSubModuleRequest request) {
 
 
         LmsModule module = lmsModuleRepository
@@ -59,22 +64,28 @@ public class LmsModuleService {
 
     }
 
+    @PreAuthorize("hasRole('COACH')")
     public LmsSubModuleSummaryResponse createSubModule(
-            LmsCreateSubModuleRequest request) {
+            @NotNull @Valid LmsCreateSubModuleRequest request) {
         LmsSubModule subModule = LmsSubModuleMapper.toEntity(request);
         lmsSubModuleService.save(subModule);
 
         return LmsSubModuleMapper.toSummaryResponse(subModule);
     }
 
-    public LmsModuleResponse createModule(Long courseId, LmsModuleCreateRequest request) {
+
+    @PreAuthorize("hasRole('COACH')")
+    public LmsModuleResponse createModule(
+            Long courseId,
+            @NotNull @Valid LmsModuleCreateRequest request) {
         LmsCourse course = lmsCourseService.findById(courseId);
         LmsModule module = lmsModuleRepository.save(lmsModuleMapper.toEntity(request));
         course.addModule(module);
         return lmsModuleMapper.toResponse(module);
     }
 
-    public LmsModuleResponse createModule(LmsModuleCreateRequest request) {
+    @PreAuthorize("hasRole('COACH')")
+    public LmsModuleResponse createModule( @NotNull @Valid LmsModuleCreateRequest request) {
         LmsModule module = lmsModuleRepository.save(lmsModuleMapper.toEntity(request));
         return lmsModuleMapper.toResponse(module);
     }
@@ -84,6 +95,7 @@ public class LmsModuleService {
                 .orElseThrow(() -> new NotFoundException("Module not found."));
     }
 
+    @PreAuthorize("hasRole('COACH')")
     public LmsModule update(Long id, LmsModuleUpdateRequest request){
         LmsModule module = lmsModuleRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Module not found."));
@@ -93,10 +105,12 @@ public class LmsModuleService {
         return module;
     }
 
+    @PreAuthorize("hasRole('COACH')")
     public Set<LmsModule> getAll() {
         return new HashSet<>(lmsModuleRepository.findAll());
     }
 
+    @PreAuthorize("hasRole('COACH')")
     public void addModule(Long moduleId, Long submoduleId) {
         LmsModule module = lmsModuleRepository.findById(moduleId)
                 .orElseThrow(() -> new NotFoundException("Module not found."));
@@ -116,4 +130,12 @@ public class LmsModuleService {
 
         module.removeSubModule(subModule);
     }
+
+    @PreAuthorize("hasRole('COACH')")
+    public LmsModuleResponse getModuleDetails(Long moduleId) {
+        return lmsModuleMapper.toResponseIncludeSubModules(
+                findById(moduleId)
+        );
+    }
+
 }
