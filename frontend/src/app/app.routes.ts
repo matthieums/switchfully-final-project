@@ -99,12 +99,12 @@ export const routes: Routes = [
     title: 'Create a new codelab',
   },
   {
-    path: 'codelab/:id',
+    path: 'codelabs/:id',
     component: CodelabDetail,
     title: 'Codelab details',
   },
   {
-    path: 'codelab/:id/edit',
+    path: 'codelabs/:id/edit',
     component: CodelabForm,
     title: 'Edit codelab',
   },

@@ -1,0 +1,65 @@
+/* ===== Quartz recolor: "Academic" palette ===== */
+:root {
+  /* Background gradient */
+  --lms-grad-start: #0b3d2e	;   /* deep slate */
+  --lms-grad-mid:   #1e3a5f;   /* navy */
+  --lms-grad-end:   #0d7377;   /* deep teal */
+
+  /* Accent (replaces Quartz pink) */
+  --lms-accent:      #f59e0b;  /* amber */
+  --lms-accent-rgb:  245, 158, 11;
+  --lms-accent-dark: #d97706;
+
+  /* Bootstrap variables */
+  --bs-primary: var(--lms-accent);
+  --bs-primary-rgb: var(--lms-accent-rgb);
+  --bs-link-color: #fcd34d;
+  --bs-link-color-rgb: 252, 211, 77;
+  --bs-link-hover-color: #fde68a;
+  --bs-link-hover-color-rgb: 253, 230, 138;
+}
+
+/* Main background gradient */
+body {
+  background-image: linear-gradient(135deg,
+  var(--lms-grad-start) 0%,
+  var(--lms-grad-mid) 50%,
+  var(--lms-grad-end) 100%) !important;
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+/* Primary buttons */
+.btn-primary {
+  --bs-btn-bg: var(--lms-accent);
+  --bs-btn-border-color: var(--lms-accent);
+  --bs-btn-color: #1a1a1a;
+  --bs-btn-hover-bg: var(--lms-accent-dark);
+  --bs-btn-hover-border-color: var(--lms-accent-dark);
+  --bs-btn-hover-color: #1a1a1a;
+  --bs-btn-active-bg: var(--lms-accent-dark);
+  --bs-btn-active-border-color: var(--lms-accent-dark);
+  --bs-btn-disabled-bg: var(--lms-accent);
+  --bs-btn-disabled-border-color: var(--lms-accent);
+  --bs-btn-focus-shadow-rgb: var(--lms-accent-rgb);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--lms-accent);
+  --bs-btn-border-color: var(--lms-accent);
+  --bs-btn-hover-bg: var(--lms-accent);
+  --bs-btn-hover-border-color: var(--lms-accent);
+  --bs-btn-hover-color: #1a1a1a;
+  --bs-btn-active-bg: var(--lms-accent-dark);
+  --bs-btn-active-color: #1a1a1a;
+}
+
+/* Progress bars, pills, badges, form focus */
+.progress-bar { background-color: var(--lms-accent); color: #1a1a1a; }
+.nav-pills { --bs-nav-pills-link-active-bg: var(--lms-accent); --bs-nav-pills-link-active-color: #1a1a1a; }
+.badge.bg-primary, .bg-primary { background-color: var(--lms-accent) !important; color: #1a1a1a; }
+.form-control:focus, .form-select:focus {
+  border-color: var(--lms-accent);
+  box-shadow: 0 0 0 .25rem rgba(var(--lms-accent-rgb), .35);
+}
+.form-check-input:checked { background-color: var(--lms-accent); border-color: var(--lms-accent); }

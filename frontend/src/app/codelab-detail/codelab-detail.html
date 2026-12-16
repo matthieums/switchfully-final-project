@@ -1,3 +1,17 @@
+
+
+@if (hasQueryParams()) {
+  <app-breadcrumb [items]="breadcrumbs()" />
+} @else {
+  <button
+    type="button"
+    (click)="goBack()"
+    class="btn btn-link back-link d-inline-block mb-2 p-0 text-decoration-none"
+  >
+    ← Back
+  </button>
+}
+
 @if (codelab(); as currentCodelab) {
   <div class="container mt-4">
     <form [formRoot]="codelabForm">
