@@ -97,7 +97,9 @@ describe('CodelabForm', () => {
       name: 'Angular Signals',
     });
     expect(toastServiceMock.success).toHaveBeenCalledWith('Codelab created successfully.');
-    expect(router.navigate).toHaveBeenCalledWith(['/codelab', 99]);
+    expect(router.navigate).toHaveBeenCalledWith(['/codelabs', 99], {
+      queryParamsHandling: 'preserve',
+    });
   });
 
   it('shows error toast when create fails', async () => {
