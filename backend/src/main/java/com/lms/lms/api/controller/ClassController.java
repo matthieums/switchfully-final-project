@@ -4,7 +4,6 @@ import com.lms.lms.api.dto.ClassCreateRequest;
 import com.lms.lms.api.dto.ClassResponse;
 import com.lms.lms.api.dto.ClassOverviewResponse;
 import com.lms.lms.service.LmsClassService;
-import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -48,6 +47,13 @@ public class ClassController {
     @GetMapping("/available")
     public List<ClassResponse> available() {
         return lmsClassService.availableClasses();
+    }
+
+    @PreAuthorize("hasRole('COACH')")
+    @PutMapping("/{classId}/courses/{courseId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void assignCourse(@PathVariable Long classId, @PathVariable Long courseId){
+        lmsClassService.assignCourse(classId, courseId);
     }
 
 }

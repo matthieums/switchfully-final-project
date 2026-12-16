@@ -5,10 +5,11 @@ import com.lms.lms.domain.LmsClass;
 import com.lms.lms.domain.LmsCoach;
 import com.lms.lms.domain.LmsCourse;
 import com.lms.lms.domain.LmsStudent;
-import com.lms.lms.exception.ForbiddenException;
 import com.lms.lms.exception.LmsClassNotFoundException;
+import com.lms.lms.exception.NotFoundException;
 import com.lms.lms.mapper.LmsClassMapper;
 import com.lms.lms.repository.LmsClassRepository;
+import com.lms.lms.repository.LmsCourseRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,15 +24,17 @@ public class LmsClassService {
     private final LmsCoachService lmsCoachService;
     private final StudentService studentService;
     private final AuthorizationService authorizationService;
+    private final LmsCourseRepository lmsCourseRepository;
 
 
-    public LmsClassService(LmsClassRepository classRepository, LmsCourseService courseService, UserService userService, LmsCoachService lmsCoachService, StudentService studentService, AuthorizationService authorizationService) {
+    public LmsClassService(LmsClassRepository classRepository, LmsCourseService courseService, UserService userService, LmsCoachService lmsCoachService, StudentService studentService, AuthorizationService authorizationService, LmsCourseRepository lmsCourseRepository) {
         this.classRepository = classRepository;
         this.courseService = courseService;
         this.userService = userService;
         this.lmsCoachService = lmsCoachService;
         this.studentService = studentService;
         this.authorizationService = authorizationService;
+        this.lmsCourseRepository = lmsCourseRepository;
     }
 
     @Transactional()
@@ -87,4 +90,14 @@ public class LmsClassService {
                 .toList();
     }
 
+    @Transactional
+    public void assignCourse(Long classId, Long courseId) {
+        LmsClass lmsClass = classRepository.findById(classId)
+                .orElseThrow(() -> new NotFoundException("Class not found."));
+
+        LmsCourse lmsCourse = lmsCourseRepository.findById(courseId)
+                .orElseThrow(() -> new NotFoundException("Course not found."));
+
+        lmsClass.setCourse(lmsCourse);
+    }
 }

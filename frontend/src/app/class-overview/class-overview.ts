@@ -1,4 +1,4 @@
-import { Component, resource, input, computed, inject } from '@angular/core';
+import { Component, resource, input, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { ClassDetails } from '../model/ClassDetails';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -6,14 +6,18 @@ import { ClassService } from '../service/classService';
 import { LoadingSpinner } from '../loading-spinner/loading-spinner';
 import { AuthService } from '../auth.service/auth.service';
 import { RouterLink } from '@angular/router';
+import { AddExistingModal } from '../shared/add-existing-modal/add-existing-modal';
+import { CourseService } from '../service/courseService';
+import { rxResource } from '@angular/core/rxjs-interop';
 @Component({
-  imports: [LoadingSpinner, RouterLink],
+  imports: [LoadingSpinner, RouterLink, AddExistingModal],
   selector: 'app-class-overview',
   styleUrl: './class-overview.scss',
   templateUrl: './class-overview.html',
 })
 export class ClassOverview {
   classService = inject(ClassService);
+  private courseService = inject(CourseService);
   auth = inject(AuthService);
   id = input.required<number>();
 
@@ -39,4 +43,19 @@ export class ClassOverview {
         return 'Something went wrong. Please try again.';
     }
   });
+
+  protected readonly showCourseModal = signal(false);
+
+  protected readonly allCourses = rxResource({
+    stream: () => this.courseService.getAll(),
+  });
+
+  // every course except the one already assigned (if any)
+  protected readonly availableCourses = computed(() => {
+    const currentId = this.classInfo.value()?.course?.id;
+    return (this.allCourses.value() ?? []).filter((c) => c.id !== currentId);
+  });
+
+  protected readonly assignCourse = (courseId: number) =>
+    this.classService.assignCourse(this.id(), courseId);
 }

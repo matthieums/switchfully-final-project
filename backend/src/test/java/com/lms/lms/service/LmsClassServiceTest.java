@@ -181,7 +181,7 @@ class LmsClassServiceTest {
                 LmsClass c = classWithId(5L, "Java", course);
                 givenClass(c, List.of(), List.of());
 
-                assertThat(classService.classOverview(5L).courseId()).isEqualTo(9L);
+                assertThat(classService.classOverview(5L).course().id()).isEqualTo(9L);
             }
 
             @Test
@@ -189,7 +189,7 @@ class LmsClassServiceTest {
                 LmsClass c = classWithId(5L, "Java", null);
                 givenClass(c, List.of(), List.of());
 
-                assertThat(classService.classOverview(5L).courseId()).isNull();
+                assertThat(classService.classOverview(5L).course()).isNull();
             }
 
             @Test

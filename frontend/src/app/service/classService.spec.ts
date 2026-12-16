@@ -50,7 +50,7 @@ describe('ClassService', () => {
       const details: ClassDetails = {
         id: 5,
         name: 'Java 2027',
-        courseId: null,
+        course: null,
         students: [{ id: 1, displayName: 'Annie' }],
         coaches: [{ id: 10, displayName: 'Carl' }],
       };
@@ -76,8 +76,8 @@ describe('ClassService', () => {
   describe('getMyClasses', () => {
     it('requests /class and returns the list', async () => {
       const classes: ClassSummary[] = [
-        { id: 1, name: 'Java 2027', courseId: 9 },
-        { id: 2, name: 'Angular', courseId: null },
+        { id: 1, name: 'Java 2027', course: {id: 9, name: 'test'} },
+        { id: 2, name: 'Angular', course: null },
       ];
       const result = firstValueFrom(service.getMyClasses());
 

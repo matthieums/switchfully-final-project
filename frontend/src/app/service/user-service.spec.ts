@@ -18,7 +18,7 @@ describe('UserService', () => {
     lastname: 'Doe',
     displayName: 'John Doe',
     email: 'john.doe@example.com',
-    lmsClass: { id: 3, name: 'Angular Fundamentals', courseId: null },
+    lmsClass: { id: 3, name: 'Angular Fundamentals', course: null },
   };
 
   const coach: CoachDetails = {
@@ -27,7 +27,7 @@ describe('UserService', () => {
     lastname: 'Coach',
     displayName: 'Coach Carl',
     email: 'carl@example.com',
-    lmsClasses: [{ id: 3, name: 'Angular Fundamentals', courseId: null }],
+    lmsClasses: [{ id: 3, name: 'Angular Fundamentals', course: null }],
   };
 
   beforeEach(() => {

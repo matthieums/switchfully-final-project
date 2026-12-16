@@ -3,7 +3,6 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ClassDetails } from '../model/ClassDetails';
 import { ClassSummary } from '../model/ClassSummary';
-import { StudentDetails } from '../model/StudentDetails';
 
 export interface ClassCreateRequest {
   name: string;
@@ -35,4 +34,7 @@ export class ClassService {
     return this.http.get<ClassSummary[]>('http://localhost:8080/class/available');
   }
 
+  assignCourse(classId: number, courseId: number) {
+    return this.http.put(`http://localhost:8080/class/${classId}/courses/${courseId}`, null);
+  }
 }

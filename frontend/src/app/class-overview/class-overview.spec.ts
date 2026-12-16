@@ -17,7 +17,7 @@ describe('ClassOverview', () => {
   const details: ClassDetails = {
     id: 5,
     name: 'Java 2027',
-    courseId: 9,
+    course: { id: 9, name: 'Full Stack Java Developer' },
     students: [
       { id: 1, displayName: 'Annie' },
       { id: 2, displayName: 'Bobby' },
@@ -67,14 +67,15 @@ describe('ClassOverview', () => {
       await settle();
 
       expect(el().querySelector('h2')?.textContent).toContain('Java 2027');
-      expect(el().textContent).toContain('Course #9');
+      expect(el().textContent).toContain('Full Stack Java Developer');
     });
 
     it('shows a fallback when there is no course', async () => {
-      await setup(of({ ...details, courseId: null }));
+      await setup(of({ ...details, course: null }));
       await settle();
 
       expect(el().textContent).toContain('No course assigned');
+      expect(el().textContent).not.toContain('Full Stack Java Developer');
     });
 
     it('lists the coaches with a count', async () => {
