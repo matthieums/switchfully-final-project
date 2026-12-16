@@ -13,6 +13,7 @@ import com.lms.lms.repository.LmsModuleRepository;
 import com.lms.lms.repository.LmsSubModuleRepository;
 import jakarta.validation.Valid;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,6 +35,7 @@ public class LmsSubModuleService {
         lmsSubModuleRepository.save(subModule);
     }
 
+    @PreAuthorize("hasRole('COACH')")
     @Transactional
     public UpdatedLmsSubModuleResponse updateSubModule(long subModuleId, @Valid UpdateLmsSubModuleRequest request) {
 
@@ -45,6 +47,7 @@ public class LmsSubModuleService {
         return LmsSubModuleMapper.toUpdateResponse(oldName, subModule.getName());
     }
 
+    @PreAuthorize("hasRole('COACH')")
     @Transactional
     public ListOverviewLmsSubModulesResponse getOverviewLmsSubModules(long moduleId) {
 
@@ -58,6 +61,7 @@ public class LmsSubModuleService {
         return LmsSubModuleMapper.toListOverviewResponse(module.getSubModules().stream().toList());
     }
 
+    @PreAuthorize("hasRole('COACH')")
     @Transactional
     public LmsSubModuleIncludeCodelabsResponse getLmsSubModulesIncludeCodelabs(long subModuleId) {
 
@@ -67,6 +71,7 @@ public class LmsSubModuleService {
         return LmsSubModuleMapper.toSubModuleIncludeCodelabsResponse(subModule);
     }
 
+    @PreAuthorize("hasRole('COACH')")
     @Transactional
     public ListOverviewLmsSubModulesResponse getAllLmsSubModules() {
         return LmsSubModuleMapper.toListOverviewResponse(lmsSubModuleRepository.findAll());

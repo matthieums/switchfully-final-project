@@ -66,21 +66,26 @@ public class LmsModuleService {
 
     @PreAuthorize("hasRole('COACH')")
     public LmsSubModuleSummaryResponse createSubModule(
-            LmsCreateSubModuleRequest request) {
+            @NotNull @Valid LmsCreateSubModuleRequest request) {
         LmsSubModule subModule = LmsSubModuleMapper.toEntity(request);
         lmsSubModuleService.save(subModule);
 
         return LmsSubModuleMapper.toSummaryResponse(subModule);
     }
 
-    public LmsModuleResponse createModule(Long courseId, LmsModuleCreateRequest request) {
+
+    @PreAuthorize("hasRole('COACH')")
+    public LmsModuleResponse createModule(
+            Long courseId,
+            @NotNull @Valid LmsModuleCreateRequest request) {
         LmsCourse course = lmsCourseService.findById(courseId);
         LmsModule module = lmsModuleRepository.save(lmsModuleMapper.toEntity(request));
         course.addModule(module);
         return lmsModuleMapper.toResponse(module);
     }
 
-    public LmsModuleResponse createModule(LmsModuleCreateRequest request) {
+    @PreAuthorize("hasRole('COACH')")
+    public LmsModuleResponse createModule( @NotNull @Valid LmsModuleCreateRequest request) {
         LmsModule module = lmsModuleRepository.save(lmsModuleMapper.toEntity(request));
         return lmsModuleMapper.toResponse(module);
     }
@@ -90,6 +95,7 @@ public class LmsModuleService {
                 .orElseThrow(() -> new NotFoundException("Module not found."));
     }
 
+    @PreAuthorize("hasRole('COACH')")
     public LmsModule update(Long id, LmsModuleUpdateRequest request){
         LmsModule module = lmsModuleRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Module not found."));
@@ -99,10 +105,12 @@ public class LmsModuleService {
         return module;
     }
 
+    @PreAuthorize("hasRole('COACH')")
     public Set<LmsModule> getAll() {
         return new HashSet<>(lmsModuleRepository.findAll());
     }
 
+    @PreAuthorize("hasRole('COACH')")
     public void addModule(Long moduleId, Long submoduleId) {
         LmsModule module = lmsModuleRepository.findById(moduleId)
                 .orElseThrow(() -> new NotFoundException("Module not found."));
@@ -112,4 +120,12 @@ public class LmsModuleService {
 
         module.add(subModule);
     }
+
+    @PreAuthorize("hasRole('COACH')")
+    public LmsModuleResponse getModuleDetails(Long moduleId) {
+        return lmsModuleMapper.toResponseIncludeSubModules(
+                findById(moduleId)
+        );
+    }
+
 }

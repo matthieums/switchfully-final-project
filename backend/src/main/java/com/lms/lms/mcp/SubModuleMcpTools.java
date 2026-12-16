@@ -25,7 +25,6 @@ public class SubModuleMcpTools {
                     "If the user has not specified wheter they want a parent module," +
                     "ask them before executing."
     )
-    @PreAuthorize("hasRole('COACH')")
     public LmsSubModuleResponse createSubModule(
             @McpToolParam(description = "Parent module ID. Omit for a standalone submodule", required = false)
             Long moduleId,
@@ -43,5 +42,13 @@ public class SubModuleMcpTools {
 
         return lmsModuleService.createSubModule(moduleId, request);
     }
+
+    @McpTool(
+            name = "update_sub_module",
+            description = "a coach creates a module"
+    )
+    public void updateSubModule(){ }
+
+
 
 }
