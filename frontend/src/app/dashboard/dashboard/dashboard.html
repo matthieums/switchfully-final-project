@@ -1,42 +1,84 @@
-<ul class="nav nav-tabs mb-3" role="tablist">
-  <li class="nav-item" role="presentation">
-    <button type="button" class="nav-link" role="tab"
-            [class.active]="activeTab() === 'classes'"
-            [attr.aria-selected]="activeTab() === 'classes'"
-            (click)="selectTab('classes')">Classes</button>
-  </li>
-  <li class="nav-item" role="presentation">
-    <button type="button" class="nav-link" role="tab"
-            [class.active]="activeTab() === 'courses'"
-            [attr.aria-selected]="activeTab() === 'courses'"
-            (click)="selectTab('courses')">Courses</button>
-  </li>
-  @if (auth.isCoach) {
-    <li class="nav-item" role="presentation">
-      <button type="button" class="nav-link" role="tab"
-              [class.active]="activeTab() === 'modules'"
-              [attr.aria-selected]="activeTab() === 'modules'"
-              (click)="selectTab('modules')">Modules</button>
-    </li>
-    <li class="nav-item" role="presentation">
-      <button type="button" class="nav-link" role="tab"
-              [class.active]="activeTab() === 'submodules'"
-              [attr.aria-selected]="activeTab() === 'submodules'"
-              (click)="selectTab('submodules')">Submodules</button>
-    </li>
-    <li class="nav-item" role="presentation">
-      <button type="button" class="nav-link" role="tab"
-              [class.active]="activeTab() === 'codelabs'"
-              [attr.aria-selected]="activeTab() === 'codelabs'"
-              (click)="selectTab('codelabs')">Codelabs</button>
-    </li>
-  }
-</ul>
+<div class="d-flex flex-column flex-md-row min-vh-100">
 
-@switch (activeTab()) {
-  @case ('classes') { <app-class-view /> }
-  @case ('courses') { <app-course-view /> }
-  @case ('modules') { <app-module-view /> }
-  @case ('submodules') { <app-submodule-view /> }
-  @case ('codelabs') { <app-codelab-view /> }
-}
+  <!-- Krijtbord Zijbalk -->
+  <aside class="chalkboard-sidebar p-3 d-flex flex-column" aria-label="Dashboard navigation">
+    <div class="sidebar-brand pb-3 mb-3 px-2 d-flex align-items-center gap-2">
+      <i class="bi bi-easel2-fill fs-4 text-warning"></i>
+      <span class="fs-5">Academy Board</span>
+    </div>
+
+    <ul class="nav flex-row flex-md-column gap-1" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button type="button" class="nav-link w-100 text-start" role="tab"
+                [class.active]="activeTab() === 'classes'"
+                [attr.aria-selected]="activeTab() === 'classes'"
+                (click)="selectTab('classes')">
+          <i class="bi bi-people"></i>
+          <span>Classes</span>
+        </button>
+      </li>
+
+      <li class="nav-item" role="presentation">
+        <button type="button" class="nav-link w-100 text-start" role="tab"
+                [class.active]="activeTab() === 'courses'"
+                [attr.aria-selected]="activeTab() === 'courses'"
+                (click)="selectTab('courses')">
+          <i class="bi bi-journal-bookmark"></i>
+          <span>Courses</span>
+        </button>
+      </li>
+
+      @if (auth.isCoach) {
+        <li class="nav-item mt-md-3 pt-md-2 border-top border-white border-opacity-10" role="presentation">
+          <small class="text-uppercase text-white-50 px-3 d-none d-md-block mb-1" style="font-size: 0.7rem; letter-spacing: 0.08em;">
+            Curriculum
+          </small>
+        </li>
+
+        <li class="nav-item" role="presentation">
+          <button type="button" class="nav-link w-100 text-start" role="tab"
+                  [class.active]="activeTab() === 'modules'"
+                  [attr.aria-selected]="activeTab() === 'modules'"
+                  (click)="selectTab('modules')">
+            <i class="bi bi-collection"></i>
+            <span>Modules</span>
+          </button>
+        </li>
+
+        <li class="nav-item" role="presentation">
+          <button type="button" class="nav-link w-100 text-start" role="tab"
+                  [class.active]="activeTab() === 'submodules'"
+                  [attr.aria-selected]="activeTab() === 'submodules'"
+                  (click)="selectTab('submodules')">
+            <i class="bi bi-folder2-open"></i>
+            <span>Submodules</span>
+          </button>
+        </li>
+
+        <li class="nav-item" role="presentation">
+          <button type="button" class="nav-link w-100 text-start" role="tab"
+                  [class.active]="activeTab() === 'codelabs'"
+                  [attr.aria-selected]="activeTab() === 'codelabs'"
+                  (click)="selectTab('codelabs')">
+            <i class="bi bi-code-square"></i>
+            <span>Codelabs</span>
+          </button>
+        </li>
+      }
+    </ul>
+  </aside>
+
+  <!-- Hoofdinhoud -->
+  <main class="flex-grow-1 p-3 p-md-4 p-lg-5">
+    <div class="container-fluid px-0" style="max-width: 1200px;">
+      @switch (activeTab()) {
+        @case ('classes') { <app-class-view /> }
+        @case ('courses') { <app-course-view /> }
+        @case ('modules') { <app-module-view /> }
+        @case ('submodules') { <app-submodule-view /> }
+        @case ('codelabs') { <app-codelab-view /> }
+      }
+    </div>
+  </main>
+
+</div>

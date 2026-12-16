@@ -1,65 +1,124 @@
-/* ===== Quartz recolor: "Academic" palette ===== */
-:root {
-  /* Background gradient */
-  --lms-grad-start: #0b3d2e	;   /* deep slate */
-  --lms-grad-mid:   #1e3a5f;   /* navy */
-  --lms-grad-end:   #0d7377;   /* deep teal */
+// 1. Override Bootstrap Sass Variables BEFORE importing Bootstrap
+$primary: #2a5443;       // Frisser, lichter schoolbordgroen
+$secondary: #5c6b64;     // Gedempt grijsgroen
+$warning: #eab308;       // Krijtgeel
+$danger: #dc2626;        // Warm rood
+$body-bg: #f8f9f7;       // Zacht krijtpapier achtergrond
+$body-color: #182620;    // Donkergroene tekst
 
-  /* Accent (replaces Quartz pink) */
-  --lms-accent:      #f59e0b;  /* amber */
-  --lms-accent-rgb:  245, 158, 11;
-  --lms-accent-dark: #d97706;
+// Typography & Borders
+$font-family-sans-serif: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+$border-radius: 0.5rem;
+$border-radius-sm: 0.375rem;
+$border-color: #dfe4e0;
 
-  /* Bootstrap variables */
-  --bs-primary: var(--lms-accent);
-  --bs-primary-rgb: var(--lms-accent-rgb);
-  --bs-link-color: #fcd34d;
-  --bs-link-color-rgb: 252, 211, 77;
-  --bs-link-hover-color: #fde68a;
-  --bs-link-hover-color-rgb: 253, 230, 138;
+// Cards & Modals
+$card-bg: #ffffff;
+$card-border-color: #dfe4e0;
+$card-border-radius: 0.75rem;
+$card-box-shadow: 0 2px 6px 0 rgb(42 84 67 / 0.05);
+$list-group-border-color: #dfe4e0;
+$list-group-hover-bg: #f1f5f3;
+$list-group-action-hover-color: $primary;
+$modal-content-border-color: transparent;
+$modal-content-border-radius: 0.875rem;
+$modal-backdrop-bg: #162e24;
+$modal-backdrop-opacity: 0.45;
+
+// 2. Import Bootstrap
+@import "bootstrap/scss/bootstrap";
+
+// 3. Global Chalkboard Layout
+html, body, app-root, app-layout {
+  display: block;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
 }
 
-/* Main background gradient */
-body {
-  background-image: linear-gradient(135deg,
-  var(--lms-grad-start) 0%,
-  var(--lms-grad-mid) 50%,
-  var(--lms-grad-end) 100%) !important;
-  background-attachment: fixed;
+.app-shell {
+  display: flex;
   min-height: 100vh;
+  width: 100%;
 }
 
-/* Primary buttons */
-.btn-primary {
-  --bs-btn-bg: var(--lms-accent);
-  --bs-btn-border-color: var(--lms-accent);
-  --bs-btn-color: #1a1a1a;
-  --bs-btn-hover-bg: var(--lms-accent-dark);
-  --bs-btn-hover-border-color: var(--lms-accent-dark);
-  --bs-btn-hover-color: #1a1a1a;
-  --bs-btn-active-bg: var(--lms-accent-dark);
-  --bs-btn-active-border-color: var(--lms-accent-dark);
-  --bs-btn-disabled-bg: var(--lms-accent);
-  --bs-btn-disabled-border-color: var(--lms-accent);
-  --bs-btn-focus-shadow-rgb: var(--lms-accent-rgb);
+.chalkboard-sidebar {
+  background-color: $primary;
+  background-image: radial-gradient(circle at top left, rgba(255, 255, 255, 0.08), transparent 70%);
+  color: #f1f5f3;
+  width: 260px;
+  flex-shrink: 0;
+  border-right: 4px solid #8c6239; // Houten schoolbord-rand
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+
+  .sidebar-brand {
+    color: #ffffff;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.25);
+  }
+
+  .nav-link {
+    color: rgba(255, 255, 255, 0.82);
+    border-radius: $border-radius;
+    padding: 0.65rem 1rem;
+    font-weight: 500;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+
+    &:hover {
+      color: #ffffff;
+      background-color: rgba(255, 255, 255, 0.12);
+    }
+
+    &.active {
+      color: #182620;
+      background-color: #fef08a; // Krijtgeel
+      font-weight: 600;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+    }
+  }
 }
 
-.btn-outline-primary {
-  --bs-btn-color: var(--lms-accent);
-  --bs-btn-border-color: var(--lms-accent);
-  --bs-btn-hover-bg: var(--lms-accent);
-  --bs-btn-hover-border-color: var(--lms-accent);
-  --bs-btn-hover-color: #1a1a1a;
-  --bs-btn-active-bg: var(--lms-accent-dark);
-  --bs-btn-active-color: #1a1a1a;
+@media (max-width: 767.98px) {
+  .app-shell {
+    flex-direction: column;
+  }
+  .chalkboard-sidebar {
+    width: 100%;
+    height: auto;
+    position: static;
+    border-right: none;
+    border-bottom: 4px solid #8c6239;
+  }
 }
 
-/* Progress bars, pills, badges, form focus */
-.progress-bar { background-color: var(--lms-accent); color: #1a1a1a; }
-.nav-pills { --bs-nav-pills-link-active-bg: var(--lms-accent); --bs-nav-pills-link-active-color: #1a1a1a; }
-.badge.bg-primary, .bg-primary { background-color: var(--lms-accent) !important; color: #1a1a1a; }
-.form-control:focus, .form-select:focus {
-  border-color: var(--lms-accent);
-  box-shadow: 0 0 0 .25rem rgba(var(--lms-accent-rgb), .35);
+// 4. Component Polish
+.card {
+  box-shadow: $card-box-shadow;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
-.form-check-input:checked { background-color: var(--lms-accent); border-color: var(--lms-accent); }
+
+.card:has(.stretched-link):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px -2px rgb(42 84 67 / 0.1);
+  border-color: rgba($primary, 0.3);
+}
+
+.border-dashed {
+  border-style: dashed !important;
+}
+
+.btn { font-weight: 500; }
+
+.modal.d-block { animation: modalFadeIn 0.15s ease-out; }
+@keyframes modalFadeIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
