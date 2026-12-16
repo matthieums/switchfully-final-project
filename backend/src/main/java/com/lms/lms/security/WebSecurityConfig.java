@@ -42,6 +42,13 @@ public class WebSecurityConfig {
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))
+                        .protectedResourceMetadata(metadata -> metadata
+                                .protectedResourceMetadataCustomizer(builder -> builder
+                                        .authorizationServer(
+                                                "https://keycloak.switchfully.com/realms/endproject-team4"
+                                        )
+                                )
+                        )
                 );
         return http.build();
     }
