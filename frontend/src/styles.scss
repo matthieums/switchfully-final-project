@@ -50,8 +50,8 @@ html, body, app-root, app-layout {
   flex-shrink: 0;
   border-right: 4px solid #8c6239;
   position: sticky;
-  top: 0;
-  height: 100vh;
+  top: 57px;
+  height: calc(100vh - 57px);
   overflow-y: auto;
 
   .sidebar-brand {

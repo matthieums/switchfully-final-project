@@ -1,14 +1,104 @@
-<div>
-  <p class="lead text-muted mt-3">
-    Follow courses, join classes and track your learning, all in one place.
-  </p>
-  @if (!auth.isAuthenticated) {
-    <div class="mt-4">
-      <button class="btn btn-primary btn-lg" (click)="auth.register()">Get started</button>
-      <p class="mt-3 text-muted">
-        Already registered?
-        <a href="#" (click)="auth.login(); $event.preventDefault()">Log in here</a>
-      </p>
+<!-- Chalkboard Hero Section -->
+<section class="text-white py-5 px-3 px-md-5"
+         style="background-color: #2a5443; background-image: radial-gradient(circle at top right, rgba(255,255,255,0.09), transparent 65%); border-bottom: 6px solid #8c6239;">
+  <div class="container py-4 py-md-5" style="max-width: 1000px;">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <span class="badge rounded-pill px-3 py-2 mb-3 fw-semibold"
+              style="background-color: rgba(254, 240, 138, 0.16); color: #fef08a; border: 1px solid rgba(254, 240, 138, 0.35);">
+          <i class="bi bi-easel2-fill me-1"></i> Academy Board LMS
+        </span>
+
+        <h1 class="display-5 fw-bold mb-3" style="letter-spacing: -0.02em;">
+          Master your craft, one codelab at a time.
+        </h1>
+
+        <p class="lead mb-4" style="color: rgba(255, 255, 255, 0.85);">
+          Follow structured courses, collaborate in classes, and track your hands-on learning progress—all in one place.
+        </p>
+
+        @if (!auth.isAuthenticated) {
+          <div class="d-flex flex-wrap align-items-center gap-3">
+            <button class="btn btn-lg fw-semibold px-4"
+                    style="background-color: #fef08a; color: #182620;"
+                    (click)="auth.register()">
+              Get started
+            </button>
+
+            <button class="btn btn-outline-light btn-lg px-4"
+                    (click)="auth.login()">
+              Log in
+            </button>
+          </div>
+        } @else {
+          <div class="d-flex flex-wrap align-items-center gap-3">
+            <a routerLink="/dashboard"
+               class="btn btn-lg fw-semibold px-4 d-inline-flex align-items-center gap-2"
+               style="background-color: #fef08a; color: #182620;">
+              <span>Go to Dashboard</span>
+              <i class="bi bi-arrow-right"></i>
+            </a>
+
+            <a routerLink="/me" class="btn btn-outline-light btn-lg px-4">
+              View Profile
+            </a>
+          </div>
+        }
+      </div>
+
+      <!-- Decorative Chalkboard Icon Card (Desktop) -->
+      <div class="col-lg-4 d-none d-lg-flex justify-content-center">
+        <div class="p-4 rounded-4 text-center"
+             style="background-color: rgba(255, 255, 255, 0.06); border: 1px dashed rgba(255, 255, 255, 0.25); width: 240px;">
+          <i class="bi bi-code-square d-block mb-2" style="font-size: 3.5rem; color: #fef08a;"></i>
+          <div class="fw-semibold">Learn by Doing</div>
+          <small style="color: rgba(255, 255, 255, 0.7);">Modules • Submodules • Codelabs</small>
+        </div>
+      </div>
     </div>
-  }
-</div>
+  </div>
+</section>
+
+<!-- Feature Highlights -->
+<section class="container py-5" style="max-width: 1000px;">
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="card h-100 p-4">
+        <div class="rounded-3 d-inline-flex align-items-center justify-content-center mb-3"
+             style="width: 44px; height: 44px; background-color: rgba(42, 84, 67, 0.1); color: #2a5443;">
+          <i class="bi bi-people fs-5"></i>
+        </div>
+        <h2 class="h5 fw-bold">Guided Classes</h2>
+        <p class="text-muted small mb-0">
+          Stay aligned with your cohort and coaches with clear class overviews and shared learning tracks.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card h-100 p-4">
+        <div class="rounded-3 d-inline-flex align-items-center justify-content-center mb-3"
+             style="width: 44px; height: 44px; background-color: rgba(42, 84, 67, 0.1); color: #2a5443;">
+          <i class="bi bi-journal-bookmark fs-5"></i>
+        </div>
+        <h2 class="h5 fw-bold">Structured Courses</h2>
+        <p class="text-muted small mb-0">
+          Work through bite-sized modules and submodules designed to build skills step by step.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card h-100 p-4">
+        <div class="rounded-3 d-inline-flex align-items-center justify-content-center mb-3"
+             style="width: 44px; height: 44px; background-color: rgba(42, 84, 67, 0.1); color: #2a5443;">
+          <i class="bi bi-code-square fs-5"></i>
+        </div>
+        <h2 class="h5 fw-bold">Hands-on Codelabs</h2>
+        <p class="text-muted small mb-0">
+          Practice every concept directly through interactive exercises and track your completion.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>

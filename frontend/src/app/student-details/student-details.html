@@ -3,83 +3,83 @@
 } @else if (student.error()) {
   <div class="alert alert-danger" role="alert">
     <h5 class="alert-heading">Unable to load profile</h5>
-    <p class="mb-0">Something went wrong while retrieving your profile. Please try again later.</p>
+    <p class="mb-0">Something went wrong while retrieving this profile. Please try again later.</p>
   </div>
-
 } @else if (student.value(); as user) {
 
-  <div class="card shadow-sm border-0">
+  <div class="card overflow-hidden">
 
-    <!-- Profile header -->
-    <div class="card-header bg-white border-bottom p-4">
+    <!-- Chalkboard Profile Banner -->
+    <div class="card-header p-4 text-white d-flex align-items-center gap-3"
+         style="background-color: #2a5443; border-bottom: 4px solid #8c6239;">
+      <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold flex-shrink-0"
+           style="width: 56px; height: 56px; background-color: #fef08a; color: #182620; font-size: 1.25rem;">
+        {{ user.firstname[0] }}{{ user.lastname[0] }}
+      </div>
       <div>
-        <h2 class="h4 mb-1">{{ user.displayName }}</h2>
-        <p class="text-muted mb-0 small">My profile</p>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <h2 class="h4 mb-0 text-white">{{ user.displayName }}</h2>
+          <span class="badge rounded-pill bg-white text-dark">Student</span>
+        </div>
+        <p class="mb-0 small text-white-50">{{ user.email }}</p>
       </div>
     </div>
 
-    <!-- Profile information -->
+    <!-- Profile Information -->
     <div class="card-body p-4">
-
-      <h3 class="h6 text-uppercase text-muted mb-3">
+      <h3 class="h6 text-uppercase text-muted mb-3" style="letter-spacing: 0.05em;">
         Personal information
       </h3>
 
-      <div class="mb-3">
-        <label class="form-label text-muted small mb-1">
-          First name
-        </label>
-        <p class="form-control-plaintext fw-medium mb-0">
-          {{ user.firstname }}
-        </p>
-      </div>
+      <div class="row g-3">
+        <div class="col-sm-6">
+          <div class="p-3 rounded bg-light border">
+            <div class="text-muted small mb-1">First name</div>
+            <div class="fw-semibold">{{ user.firstname }}</div>
+          </div>
+        </div>
 
-      <div class="mb-3">
-        <label class="form-label text-muted small mb-1">
-          Last name
-        </label>
-        <p class="form-control-plaintext fw-medium mb-0">
-          {{ user.lastname }}
-        </p>
-      </div>
+        <div class="col-sm-6">
+          <div class="p-3 rounded bg-light border">
+            <div class="text-muted small mb-1">Last name</div>
+            <div class="fw-semibold">{{ user.lastname }}</div>
+          </div>
+        </div>
 
-      <div class="mb-3">
-        <label class="form-label text-muted small mb-1">
-          Email address
-        </label>
-        <p class="form-control-plaintext fw-medium mb-0">
-          {{ user.email }}
-        </p>
+        <div class="col-12">
+          <div class="p-3 rounded bg-light border">
+            <div class="text-muted small mb-1">Email address</div>
+            <div class="fw-semibold">{{ user.email }}</div>
+          </div>
+        </div>
       </div>
 
       <hr class="my-4">
 
-      <h3 class="h6 text-uppercase text-muted mb-3">
+      <h3 class="h6 text-uppercase text-muted mb-3" style="letter-spacing: 0.05em;">
         Class information
       </h3>
 
-      <div class="mb-2">
-        <label class="form-label text-muted small mb-1">
-          Current class
-        </label>
-        <p class="form-control-plaintext fw-medium mb-0">
-          @if (user.lmsClass; as c) {
-            <a [routerLink]="['/class', c.id]">{{ c.name }}</a>
-          } @else {
-            Not assigned to a class
-          }
-        </p>
-      </div>
-
+      @if (user.lmsClass; as c) {
+        <a [routerLink]="['/class', c.id]"
+           class="btn btn-outline-primary btn-sm rounded-pill px-3 d-inline-flex align-items-center gap-2">
+          <i class="bi bi-people"></i>
+          <span>{{ c.name }}</span>
+        </a>
+      } @else {
+        <div class="text-muted border border-dashed rounded p-3 text-center small">
+          Not assigned to a class yet.
+        </div>
+      }
     </div>
 
     <!-- Profile actions -->
-<!--    <div class="card-footer bg-white border-top p-3 d-flex justify-content-end">-->
-<!--      <button class="btn btn-primary" routerLink="/me/edit">-->
-<!--        <i class="bi bi-pencil me-2"></i>-->
-<!--        Edit profile-->
-<!--      </button>-->
-<!--    </div>-->
+    <!--    <div class="card-footer bg-white border-top p-3 d-flex justify-content-end">-->
+    <!--      <button class="btn btn-primary" routerLink="/me/edit">-->
+    <!--        <i class="bi bi-pencil me-2"></i>-->
+    <!--        Edit profile-->
+    <!--      </button>-->
+    <!--    </div>-->
 
   </div>
 }
