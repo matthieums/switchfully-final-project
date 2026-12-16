@@ -18,14 +18,14 @@ export class AuthService {
   }
   register() {
     return this.keycloak.register({
-      redirectUri: window.location.origin + '/me',
+      redirectUri: document.baseURI.replace(/\/$/, '') + '/me',
     });
   }
   login() {
     return this.keycloak.login();
   }
   logout() {
-    return this.keycloak.logout({ redirectUri: window.location.origin });
+    return this.keycloak.logout({ redirectUri: document.baseURI.replace(/\/$/, '') });
   }
   get isAuthenticated() {
     return !!this.keycloak.authenticated;
