@@ -4,10 +4,19 @@
   <div class="alert alert-danger" role="alert">{{ message }}</div>
 } @else if (classInfo.value(); as c) {
 
-  <h2>{{ c.name }} <span class="text-muted fs-6 fw-normal"> #{{ c.id }}</span></h2>
-  <p class="text-muted">
-    @if (c.courseId !== null) { Course #{{ c.courseId }} } @else { No course assigned }
-  </p>
+  <h2>{{ c.name }}</h2>
+  <div class="d-flex align-items-center gap-2 mb-3">
+    @if (c.course) {
+      <span class="text-muted">{{ c.course.name }}</span>
+    } @else {
+      <span class="text-muted">No course assigned</span>
+    }
+    @if (auth.isCoach) {
+      <button type="button" class="btn btn-outline-primary btn-sm" (click)="showCourseModal.set(true)">
+        {{ c.course ? 'Change course' : 'Assign course' }}
+      </button>
+    }
+  </div>
 
   <h3 class="h5 mt-4">Coaches ({{ c.coaches.length }})</h3>
   @if (c.coaches.length) {
@@ -24,24 +33,38 @@
   @if (c.students.length) {
     <table class="table table-striped">
       <thead>
-      <tr><th>Name</th></tr>
+      <tr>
+        <th>Name</th>
+      </tr>
       </thead>
       <tbody>
         @for (s of c.students; track s.id) {
-            <tr>
-              <td>
-                @if (auth.isCoach) {
-                  <a [routerLink]="['/students', s.id]">{{ s.displayName }}</a>
-                } @else {
-                  {{ s.displayName }}
-                }
-              </td>
-            </tr>
+          <tr>
+            <td>
+              @if (auth.isCoach) {
+                <a [routerLink]="['/students', s.id]">{{ s.displayName }}</a>
+              } @else {
+                {{ s.displayName }}
+              }
+            </td>
+          </tr>
         }
       </tbody>
     </table>
   } @else {
     <p class="text-muted">No students in this class yet.</p>
+  }
+
+  @if (showCourseModal()) {
+    <app-add-existing-modal
+      title="Assign a course"
+      label="Course"
+      [items]="availableCourses()"
+      [loading]="allCourses.isLoading()"
+      emptyMessage="There are no other courses to assign."
+      [addFn]="assignCourse"
+      (added)="classInfo.reload(); showCourseModal.set(false)"
+      (closed)="showCourseModal.set(false)" />
   }
 
 } @else {
