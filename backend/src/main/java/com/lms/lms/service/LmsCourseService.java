@@ -13,6 +13,7 @@ import com.lms.lms.mapper.LmsCourseDetailsMapper;
 import com.lms.lms.repository.LmsCourseRepository;
 import com.lms.lms.repository.LmsModuleRepository;
 import com.lms.lms.repository.LmsStudentRepository;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -58,7 +59,7 @@ public class LmsCourseService {
         LmsStudent student = lmsStudentRepository.findById(userService.currentUserId())
                 .orElseThrow(() -> new NotFoundException("Student not found."));
 
-        if(student.getLmsClass() == null){
+        if (student.getLmsClass() == null) {
             throw new ConflictException("Student does not belong to a class");
         }
 
@@ -66,7 +67,8 @@ public class LmsCourseService {
 
         return courseRepository.findWithModulesById(courseId)
                 .map(courseDetailsMapper::toDetails)
-                .orElseThrow(() -> new NotFoundException("Course not found."));    }
+                .orElseThrow(() -> new NotFoundException("Course not found."));
+    }
 
 
 
@@ -75,13 +77,24 @@ public class LmsCourseService {
                 .orElseThrow(() -> new NotFoundException("Course not found."));
 
         LmsModule module = lmsModuleRepository.findById(moduleId)
-                        .orElseThrow(() -> new NotFoundException("Module not found."));
+                .orElseThrow(() -> new NotFoundException("Module not found."));
 
         course.addModule(module);
     }
 
     public List<LmsCourse> getAll() {
         return courseRepository.findAll();
+    }
+
+    @PreAuthorize("""
+    hasRole('COACH') or
+    (hasRole('STUDENT') and
+    @studentAccessService.hasCourseAccess(#courseId))
+    """)
+    @Transactional(readOnly = true)
+    public LmsCourseDetails getDetails(Long courseId) {
+        return courseDetailsMapper.toDetails(courseRepository.findById(courseId)
+                .orElseThrow(CourseNotFoundException::new));
     }
 
     public void removeModule(Long courseId, Long moduleId) {
@@ -92,11 +105,5 @@ public class LmsCourseService {
                 .orElseThrow(() -> new NotFoundException("Module not found."));
 
         course.removeModule(module);
-    }
-
-    @Transactional(readOnly = true)
-    public LmsCourseDetails getDetails(Long courseId) {
-        return courseDetailsMapper.toDetails(courseRepository.findById(courseId)
-                .orElseThrow(CourseNotFoundException::new));
     }
 }

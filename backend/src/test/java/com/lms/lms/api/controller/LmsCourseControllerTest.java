@@ -2,7 +2,6 @@ package com.lms.lms.api.controller;
 
 import com.lms.lms.api.dto.*;
 import com.lms.lms.domain.*;
-import com.lms.lms.repository.*;
 import io.restassured.http.ContentType;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -145,7 +144,7 @@ class LmsCourseControllerTest extends IntegrationTestBase {
         String token = getTokenForRoleCoach();
         LmsCourseCreateRequest request = new LmsCourseCreateRequest("Java Course");
 
-        LmsCourseCreatedResponse response = given()
+        LmsCourseResponse response = given()
                 .auth().oauth2(token)
                 .port(port)
                 .contentType(ContentType.JSON)
@@ -155,7 +154,7 @@ class LmsCourseControllerTest extends IntegrationTestBase {
                 .then()
                 .statusCode(201)
                 .extract()
-                .as(LmsCourseCreatedResponse.class);
+                .as(LmsCourseResponse.class);
 
         assertThat(response.id()).isNotNull();
         assertThat(response.name()).isEqualTo("Java Course");
@@ -197,7 +196,7 @@ class LmsCourseControllerTest extends IntegrationTestBase {
     void givenExistingCourse_whenUpdateCourseName_shouldGet200AndUpdatedName() {
         String token = getTokenForRoleCoach();
 
-        LmsCourseCreatedResponse created = given()
+        LmsCourseResponse created = given()
                 .auth().oauth2(token)
                 .port(port)
                 .contentType(ContentType.JSON)
@@ -207,12 +206,12 @@ class LmsCourseControllerTest extends IntegrationTestBase {
                 .then()
                 .statusCode(201)
                 .extract()
-                .as(LmsCourseCreatedResponse.class);
+                .as(LmsCourseResponse.class);
 
         LmsCourseUpdateRequest updateRequest =
                 new LmsCourseUpdateRequest("Advanced Java Course");
 
-        LmsCourseCreatedResponse response = given()
+        LmsCourseResponse response = given()
                 .auth().oauth2(token)
                 .port(port)
                 .contentType(ContentType.JSON)
@@ -222,7 +221,7 @@ class LmsCourseControllerTest extends IntegrationTestBase {
                 .then()
                 .statusCode(200)
                 .extract()
-                .as(LmsCourseCreatedResponse.class);
+                .as(LmsCourseResponse.class);
 
         assertThat(response.id()).isEqualTo(created.id());
         assertThat(response.name()).isEqualTo("Advanced Java Course");
@@ -254,7 +253,7 @@ class LmsCourseControllerTest extends IntegrationTestBase {
     void givenExistingCourse_whenUpdateByStudent_shouldGet403() {
         String token = getTokenForRoleCoach();
 
-        LmsCourseCreatedResponse created = given()
+        LmsCourseResponse created = given()
                 .auth().oauth2(token)
                 .port(port)
                 .contentType(ContentType.JSON)
@@ -264,7 +263,7 @@ class LmsCourseControllerTest extends IntegrationTestBase {
                 .then()
                 .statusCode(201)
                 .extract()
-                .as(LmsCourseCreatedResponse.class);
+                .as(LmsCourseResponse.class);
 
         LmsCourseUpdateRequest updateRequest =
                 new LmsCourseUpdateRequest("Advanced Java Course");

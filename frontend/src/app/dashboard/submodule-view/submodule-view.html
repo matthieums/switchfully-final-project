@@ -1,8 +1,13 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
   <h2 class="h4 mb-0">Submodules</h2>
-  <input class="form-control w-auto" type="search" placeholder="Search submodules"
-         aria-label="Search submodules"
-         [value]="search()" (input)="search.set($any($event.target).value)">
+  <div class="d-flex gap-2">
+    <input class="form-control w-auto" type="search" placeholder="Search submodules"
+           aria-label="Search submodules"
+           [value]="search()" (input)="search.set($any($event.target).value)">
+    <a class="btn btn-primary text-nowrap" routerLink="/submodules/new">
+      <i class="bi bi-plus-lg me-1"></i> New submodule
+    </a>
+  </div>
 </div>
 
 @if (submodules.isLoading()) {

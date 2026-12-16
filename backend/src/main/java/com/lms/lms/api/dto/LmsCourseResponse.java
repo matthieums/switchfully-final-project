@@ -1,6 +1,6 @@
 package com.lms.lms.api.dto;
 
-public record LmsCourseCreatedResponse (
+public record LmsCourseResponse(
         Long id,
         String name
 ){}

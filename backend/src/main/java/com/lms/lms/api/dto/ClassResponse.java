@@ -3,7 +3,7 @@ package com.lms.lms.api.dto;
 public class ClassResponse {
     private Long id;
     private String name;
-    private Long courseId;
+    private LmsCourseResponse course;
 
     public ClassResponse() {
     }
@@ -23,8 +23,8 @@ public class ClassResponse {
         return this;
     }
 
-    public ClassResponse withCourseId(Long id) {
-            this.courseId = id;
+    public ClassResponse withCourse(LmsCourseResponse course) {
+            this.course = course;
             return this;
     }
 
@@ -36,7 +36,7 @@ public class ClassResponse {
         return name;
     }
 
-    public Long getCourseId() {
-        return courseId;
+    public LmsCourseResponse getCourse() {
+        return course;
     }
 }
