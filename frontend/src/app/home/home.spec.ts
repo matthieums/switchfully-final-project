@@ -1,4 +1,5 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Home } from './home';
 import { AuthService } from '../auth.service/auth.service';
 import { vi, type Mock } from 'vitest';
@@ -16,7 +17,7 @@ describe('Home', () => {
 
     await TestBed.configureTestingModule({
       imports: [Home],
-      providers: [{ provide: AuthService, useValue: authMock }],
+      providers: [provideRouter([]), { provide: AuthService, useValue: authMock }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Home);
@@ -24,47 +25,59 @@ describe('Home', () => {
   }
 
   const el = () => fixture.nativeElement as HTMLElement;
+  const button = (label: string) =>
+    Array.from(el().querySelectorAll('button')).find((b) => b.textContent?.trim() === label)!;
 
+  describe('when logged out', () => {
+    it('shows the "Get started" and "Log in" buttons', async () => {
+      await setup(false);
 
-  it('shows "Get started" and the login link when logged out', async () => {
-    await setup(false);
-    expect(el().textContent).toContain('Get started');
-    expect(el().textContent).toContain('Already registered?');
+      expect(button('Get started')).toBeDefined();
+      expect(button('Log in')).toBeDefined();
+      expect(el().textContent).not.toContain('Go to Dashboard');
+    });
+
+    it('calls register() when "Get started" is clicked', async () => {
+      await setup(false);
+
+      button('Get started').click();
+
+      expect(authMock.register).toHaveBeenCalledTimes(1);
+    });
+
+    it('calls login() when "Log in" is clicked', async () => {
+      await setup(false);
+
+      button('Log in').click();
+
+      expect(authMock.login).toHaveBeenCalledTimes(1);
+    });
   });
 
-  it('hides the buttons when logged in', async () => {
-    await setup(true);
-    expect(el().textContent).not.toContain('Get started');
-    expect(el().textContent).not.toContain('Already registered?');
+  describe('when logged in', () => {
+    it('shows links to the dashboard and profile instead of auth buttons', async () => {
+      await setup(true);
+
+      expect(button('Get started')).toBeUndefined();
+      expect(button('Log in')).toBeUndefined();
+      expect(el().querySelector('a[href="/dashboard"]')?.textContent).toContain('Go to Dashboard');
+      expect(el().querySelector('a[href="/me"]')?.textContent).toContain('View Profile');
+    });
   });
 
-  it('calls register() when "Get started" is clicked', async () => {
-    await setup(false);
-    el().querySelector<HTMLButtonElement>('button.btn-primary')!.click();
-    expect(authMock.register).toHaveBeenCalledTimes(1);
-  });
+  describe('content', () => {
+    it('shows the hero headline and tagline', async () => {
+      await setup(false);
 
-  it('calls login() when "Log in here" is clicked', async () => {
-    await setup(false);
-    el().querySelector<HTMLElement>('p a')!.click();
-    expect(authMock.login).toHaveBeenCalledTimes(1);
-  });
+      expect(el().querySelector('h1')?.textContent).toContain('Master your craft');
+      expect(el().querySelector('p.lead')?.textContent).toContain('Follow structured courses');
+    });
 
-  it('shows the tagline', async () => {
-    await setup(false);
-    expect(el().querySelector('p.lead')?.textContent).toContain('Follow courses');
-  });
+    it('renders the three feature highlight cards', async () => {
+      await setup(false);
 
-  it('shows the tagline when logged in', async () => {
-    await setup(true);
-    expect(el().querySelector('p.lead')?.textContent).toContain('Follow courses');
+      const headings = Array.from(el().querySelectorAll('h2')).map((h) => h.textContent?.trim());
+      expect(headings).toEqual(['Guided Classes', 'Structured Courses', 'Hands-on Codelabs']);
+    });
   });
-
-  it('prevents the default navigation on the login link', async () => {
-    await setup(false);
-    const event = new MouseEvent('click', { bubbles: true, cancelable: true });
-    el().querySelector('p a')!.dispatchEvent(event);
-    expect(event.defaultPrevented).toBe(true);
-  });
-
 });

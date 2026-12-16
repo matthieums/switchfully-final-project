@@ -20,7 +20,7 @@ describe('CoachProfileDetails', () => {
     email: 'carl@lms.com',
     lmsClasses: [
       { id: 3, name: 'Java 2027', course: null },
-      { id: 4, name: 'Angular 2027', course: { id: 9, name: 'test' }}
+      { id: 4, name: 'Angular 2027', course: { id: 9, name: 'test' } },
     ],
   };
 
@@ -72,7 +72,7 @@ describe('CoachProfileDetails', () => {
       await setup(of(coach));
       await settle();
 
-      const links = Array.from(el().querySelectorAll<HTMLAnchorElement>('.card-body ul a'));
+      const links = Array.from(el().querySelectorAll<HTMLAnchorElement>('.card-body a'));
       expect(links.map((a) => a.textContent?.trim())).toEqual(['Java 2027', 'Angular 2027']);
       expect(links.map((a) => a.getAttribute('href'))).toEqual(['/class/3', '/class/4']);
     });
@@ -81,10 +81,9 @@ describe('CoachProfileDetails', () => {
       await setup(of({ ...coach, lmsClasses: [] }));
       await settle();
 
-      expect(el().textContent).toContain('No classes yet.');
-      expect(el().querySelector('.card-body ul')).toBeNull();
+      expect(el().textContent).toContain('No classes assigned yet.');
+      expect(el().querySelectorAll('.card-body a')).toHaveLength(0);
     });
-
   });
 
   describe('when the request fails', () => {
