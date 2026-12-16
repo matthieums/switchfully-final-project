@@ -3,13 +3,10 @@
 @if (hasQueryParams()) {
   <app-breadcrumb [items]="breadcrumbs()" />
 } @else {
-  <button
-    type="button"
-    (click)="goBack()"
-    class="btn btn-link back-link d-inline-block mb-2 p-0 text-decoration-none"
-  >
+  <a routerLink="/dashboard" [queryParams]="{ tab: 'codelabs' }" class="btn btn-link back-link d-inline-block mb-2 p-0 text-decoration-none">
     ← Back
-  </button>
+  </a>
+
 }
 
 @if (codelab(); as currentCodelab) {

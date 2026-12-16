@@ -1,34 +1,33 @@
-// 1. Override Bootstrap Sass Variables BEFORE importing Bootstrap
-$primary: #2a5443;       // Frisser, lichter schoolbordgroen
-$secondary: #5c6b64;     // Gedempt grijsgroen
-$warning: #eab308;       // Krijtgeel
-$danger: #dc2626;        // Warm rood
-$body-bg: #f8f9f7;       // Zacht krijtpapier achtergrond
-$body-color: #182620;    // Donkergroene tekst
+// 1. Load and configure Bootstrap using @use ... with (...)
+@use "bootstrap/scss/bootstrap" with (
+  $primary: #2a5443,       // Frisser, lichter schoolbordgroen
+  $secondary: #5c6b64,     // Gedempt grijsgroen
+  $warning: #eab308,       // Krijtgeel
+  $danger: #dc2626,        // Warm rood
+  $body-bg: #f8f9f7,       // Zacht krijtpapier achtergrond
+  $body-color: #182620,    // Donkergroene tekst
 
-// Typography & Borders
-$font-family-sans-serif: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-$border-radius: 0.5rem;
-$border-radius-sm: 0.375rem;
-$border-color: #dfe4e0;
+  // Typography & Borders
+  $font-family-sans-serif: ('Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif),
+  $border-radius: 0.5rem,
+  $border-radius-sm: 0.375rem,
+  $border-color: #dfe4e0,
 
-// Cards & Modals
-$card-bg: #ffffff;
-$card-border-color: #dfe4e0;
-$card-border-radius: 0.75rem;
-$card-box-shadow: 0 2px 6px 0 rgb(42 84 67 / 0.05);
-$list-group-border-color: #dfe4e0;
-$list-group-hover-bg: #f1f5f3;
-$list-group-action-hover-color: $primary;
-$modal-content-border-color: transparent;
-$modal-content-border-radius: 0.875rem;
-$modal-backdrop-bg: #162e24;
-$modal-backdrop-opacity: 0.45;
+  // Cards & Modals
+  $card-bg: #ffffff,
+  $card-border-color: #dfe4e0,
+  $card-border-radius: 0.75rem,
+  $card-box-shadow: 0 2px 6px 0 rgb(42 84 67 / 0.05),
+  $list-group-border-color: #dfe4e0,
+  $list-group-hover-bg: #f1f5f3,
+  $list-group-action-hover-color: #2a5443,
+  $modal-content-border-color: transparent,
+  $modal-content-border-radius: 0.875rem,
+  $modal-backdrop-bg: #162e24,
+  $modal-backdrop-opacity: 0.45
+);
 
-// 2. Import Bootstrap
-@import "bootstrap/scss/bootstrap";
-
-// 3. Global Chalkboard Layout
+// 2. Global Chalkboard Layout
 html, body, app-root, app-layout {
   display: block;
   margin: 0;
@@ -44,12 +43,12 @@ html, body, app-root, app-layout {
 }
 
 .chalkboard-sidebar {
-  background-color: $primary;
+  background-color: bootstrap.$primary;
   background-image: radial-gradient(circle at top left, rgba(255, 255, 255, 0.08), transparent 70%);
   color: #f1f5f3;
   width: 260px;
   flex-shrink: 0;
-  border-right: 4px solid #8c6239; // Houten schoolbord-rand
+  border-right: 4px solid #8c6239;
   position: sticky;
   top: 0;
   height: 100vh;
@@ -64,7 +63,7 @@ html, body, app-root, app-layout {
 
   .nav-link {
     color: rgba(255, 255, 255, 0.82);
-    border-radius: $border-radius;
+    border-radius: bootstrap.$border-radius;
     padding: 0.65rem 1rem;
     font-weight: 500;
     transition: all 0.15s ease;
@@ -99,16 +98,16 @@ html, body, app-root, app-layout {
   }
 }
 
-// 4. Component Polish
+// 3. Component Polish
 .card {
-  box-shadow: $card-box-shadow;
+  box-shadow: bootstrap.$card-box-shadow;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .card:has(.stretched-link):hover {
   transform: translateY(-2px);
   box-shadow: 0 6px 12px -2px rgb(42 84 67 / 0.1);
-  border-color: rgba($primary, 0.3);
+  border-color: rgba(bootstrap.$primary, 0.3);
 }
 
 .border-dashed {
