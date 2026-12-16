@@ -1,38 +1,3 @@
-<ul class="nav nav-tabs mb-3" role="tablist">
-  <li class="nav-item" role="presentation">
-    <button type="button" class="nav-link" role="tab"
-            [class.active]="activeTab() === 'classes'"
-            [attr.aria-selected]="activeTab() === 'classes'"
-            (click)="selectTab('classes')">Classes</button>
-  </li>
-  <li class="nav-item" role="presentation">
-    <button type="button" class="nav-link" role="tab"
-            [class.active]="activeTab() === 'courses'"
-            [attr.aria-selected]="activeTab() === 'courses'"
-            (click)="selectTab('courses')">Courses</button>
-  </li>
-  @if (auth.isCoach) {
-    <li class="nav-item" role="presentation">
-      <button type="button" class="nav-link" role="tab"
-              [class.active]="activeTab() === 'modules'"
-              [attr.aria-selected]="activeTab() === 'modules'"
-              (click)="selectTab('modules')">Modules</button>
-    </li>
-    <li class="nav-item" role="presentation">
-      <button type="button" class="nav-link" role="tab"
-              [class.active]="activeTab() === 'submodules'"
-              [attr.aria-selected]="activeTab() === 'submodules'"
-              (click)="selectTab('submodules')">Submodules</button>
-    </li>
-    <li class="nav-item" role="presentation">
-      <button type="button" class="nav-link" role="tab"
-              [class.active]="activeTab() === 'codelabs'"
-              [attr.aria-selected]="activeTab() === 'codelabs'"
-              (click)="selectTab('codelabs')">Codelabs</button>
-    </li>
-  }
-</ul>
-
 @switch (activeTab()) {
   @case ('classes') { <app-class-view /> }
   @case ('courses') { <app-course-view /> }
@@ -40,3 +5,4 @@
   @case ('submodules') { <app-submodule-view /> }
   @case ('codelabs') { <app-codelab-view /> }
 }
+

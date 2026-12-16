@@ -5,15 +5,14 @@
 } @else if (module.value(); as m) {
 
   @if (hasQueryParams()) {
-    <app-breadcrumb [items]="breadcrumbs()" />
-  } @else {
-    <button
-      type="button"
-      (click)="goBack()"
-      class="btn btn-link back-link d-inline-block mb-2 p-0 text-decoration-none"
-    >
+    <button type="button" (click)="goBack()" class="btn btn-link back-link d-inline-block mb-2 p-0 text-decoration-none">
       ← Back
     </button>
+    <app-breadcrumb [items]="breadcrumbs()" />
+  } @else {
+    <a routerLink="/dashboard" [queryParams]="{ tab: 'modules' }" class="btn btn-link back-link d-inline-block mb-2 p-0 text-decoration-none">
+      ← Back
+    </a>
   }
 
   <!-- Page header: title + edit -->

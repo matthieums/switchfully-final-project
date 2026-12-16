@@ -1,6 +1,6 @@
 import { Component, inject, signal, computed, OnInit, input } from '@angular/core';
 import { Location } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { required, maxLength, form, FormField, FormRoot } from '@angular/forms/signals';
 import { firstValueFrom, of } from 'rxjs';
@@ -18,7 +18,7 @@ import { Breadcrumb, BreadcrumbItem } from '../breadcrumb/breadcrumb';
 
 @Component({
   selector: 'app-codelab-detail',
-  imports: [FormField, FormRoot, Breadcrumb],
+  imports: [FormField, FormRoot, Breadcrumb, RouterLink],
   templateUrl: './codelab-detail.html',
   styleUrl: './codelab-detail.scss',
 })
