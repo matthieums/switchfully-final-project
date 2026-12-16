@@ -53,7 +53,7 @@ public class DiscoveryMcpTools {
                     courses match.
                     """
     )
-    public List<LmsCourseCreatedResponse> getCourses() {
+    public List<LmsCourseResponse> getCourses() {
         return lmsCourseMapper.toResponse(lmsCourseService.getAll());
     }
 
