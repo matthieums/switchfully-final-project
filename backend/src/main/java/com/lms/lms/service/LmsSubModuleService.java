@@ -51,7 +51,7 @@ public class LmsSubModuleService {
         return LmsSubModuleMapper.toUpdateResponse(oldName, subModule.getName());
     }
 
-    @PreAuthorize("hasRole('COACH')")
+    @PreAuthorize("hasRole('STUDENT')")
     @Transactional
     public ListOverviewLmsSubModulesResponse getOverviewLmsSubModules(long moduleId) {
 
@@ -75,7 +75,7 @@ public class LmsSubModuleService {
         return LmsSubModuleMapper.toSubModuleIncludeCodelabsResponse(subModule);
     }
 
-    @PreAuthorize("hasRole('COACH')")
+    @PreAuthorize("hasAnyRole('COACH', 'STUDENT')")
     @Transactional
     public ListOverviewLmsSubModulesResponse getAllLmsSubModules() {
         return LmsSubModuleMapper.toListOverviewResponse(lmsSubModuleRepository.findAll());
