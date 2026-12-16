@@ -29,8 +29,8 @@ describe('ClassView', () => {
   const el = () => fixture.nativeElement as HTMLElement;
 
   const classes: ClassSummary[] = [
-    { id: 1, name: 'Java 2027', courseId: 9 },
-    { id: 2, name: 'Angular Bootcamp', courseId: null },
+    { id: 1, name: 'Java 2027', course: { id: 9, name: 'Full Stack Java Developer' } },
+    { id: 2, name: 'Angular Bootcamp', course: null },
   ];
 
   async function setup(response$: unknown, isCoach = true) {
@@ -102,13 +102,13 @@ describe('ClassView', () => {
       expect(cardNames()).toEqual(['Java 2027', 'Angular Bootcamp']);
     });
 
-    it('shows the course badge or the fallback', async () => {
+    it('shows the course name or the fallback', async () => {
       await setup(of(classes));
       await settle();
 
-      const text = el().textContent!;
-      expect(text).toContain('Course #9');
-      expect(text).toContain('No course assigned');
+      const cards = el().querySelectorAll('.card');
+      expect(cards[0].textContent).toContain('Full Stack Java Developer');
+      expect(cards[1].textContent).toContain('No course assigned');
     });
 
     it('shows an empty state when there are no classes', async () => {

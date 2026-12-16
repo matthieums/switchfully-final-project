@@ -19,8 +19,8 @@ describe('CoachProfileDetails', () => {
     displayName: 'Coach Carl',
     email: 'carl@lms.com',
     lmsClasses: [
-      { id: 3, name: 'Java 2027', courseId: null },
-      { id: 4, name: 'Angular 2027', courseId: 9 },
+      { id: 3, name: 'Java 2027', course: null },
+      { id: 4, name: 'Angular 2027', course: { id: 9, name: 'test' }}
     ],
   };
 

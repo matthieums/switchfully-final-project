@@ -18,7 +18,7 @@ describe('StudentProfileDetails', () => {
     lastname: 'Lee',
     displayName: 'Annie',
     email: 'ann@lms.com',
-    lmsClass: { id: 3, name: 'Java 2027', courseId: null },
+    lmsClass: { id: 3, name: 'Java 2027', course: null },
   };
 
   async function setup(response$: unknown, id: number | null = 7) {
