@@ -4,11 +4,13 @@ import com.lms.lms.api.dto.ListOverviewLmsSubModulesResponse;
 import com.lms.lms.api.dto.LmsSubModuleIncludeCodelabsResponse;
 import com.lms.lms.api.dto.UpdateLmsSubModuleRequest;
 import com.lms.lms.api.dto.UpdatedLmsSubModuleResponse;
+import com.lms.lms.domain.LmsCodelab;
 import com.lms.lms.domain.LmsModule;
 import com.lms.lms.domain.LmsSubModule;
 import com.lms.lms.exception.ModuleNotFoundException;
 import com.lms.lms.exception.NotFoundException;
 import com.lms.lms.mapper.LmsSubModuleMapper;
+import com.lms.lms.repository.LmsCodelabRepository;
 import com.lms.lms.repository.LmsModuleRepository;
 import com.lms.lms.repository.LmsSubModuleRepository;
 import jakarta.validation.Valid;
@@ -24,11 +26,13 @@ public class LmsSubModuleService {
     private final LmsSubModuleRepository lmsSubModuleRepository;
     private final LmsModuleRepository lmsModuleRepository;
     private final StudentAccessService studentAccessService;
+    private final LmsCodelabRepository lmsCodelabRepository;
 
-    public LmsSubModuleService(LmsSubModuleRepository lmsSubModuleRepository, LmsModuleRepository lmsModuleRepository, StudentAccessService studentAccessService) {
+    public LmsSubModuleService(LmsSubModuleRepository lmsSubModuleRepository, LmsModuleRepository lmsModuleRepository, StudentAccessService studentAccessService, LmsCodelabRepository lmsCodelabRepository) {
         this.lmsSubModuleRepository = lmsSubModuleRepository;
         this.lmsModuleRepository = lmsModuleRepository;
         this.studentAccessService = studentAccessService;
+        this.lmsCodelabRepository = lmsCodelabRepository;
     }
 
     public void save(LmsSubModule subModule){
@@ -75,5 +79,27 @@ public class LmsSubModuleService {
     @Transactional
     public ListOverviewLmsSubModulesResponse getAllLmsSubModules() {
         return LmsSubModuleMapper.toListOverviewResponse(lmsSubModuleRepository.findAll());
+    }
+
+    @Transactional
+    public void removeSubModule(long submoduleId, long codelabId){
+        LmsSubModule subModule = lmsSubModuleRepository.findById(submoduleId)
+                .orElseThrow(() -> new NotFoundException("SubModule not found."));
+
+        LmsCodelab codelab = lmsCodelabRepository.findById(codelabId)
+                .orElseThrow(() -> new NotFoundException("Codelab not found."));
+
+        subModule.remove(codelab);
+    }
+
+    @Transactional
+    public void addCodelab(Long submoduleId, Long codelabId) {
+        LmsSubModule submodule = lmsSubModuleRepository.findById(submoduleId)
+                .orElseThrow(() -> new NotFoundException("Sub-Module not found."));
+
+        LmsCodelab codelab = lmsCodelabRepository.findById(codelabId)
+                .orElseThrow(() -> new NotFoundException("Codelab not found."));
+
+        submodule.addCodelab(codelab);
     }
 }

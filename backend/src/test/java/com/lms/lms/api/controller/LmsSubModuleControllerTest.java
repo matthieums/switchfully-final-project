@@ -1,10 +1,12 @@
 package com.lms.lms.api.controller;
 
 import com.lms.lms.api.dto.ListOverviewLmsSubModulesResponse;
+import com.lms.lms.api.dto.LmsSubModuleIncludeCodelabsResponse;
 import com.lms.lms.api.dto.OverviewLmsSubModuleResponse;
 import com.lms.lms.api.dto.UpdateLmsSubModuleRequest;
 import com.lms.lms.api.dto.UpdatedLmsSubModuleResponse;
 import com.lms.lms.domain.*;
+import com.lms.lms.mapper.LmsCodelabMapper;
 import com.lms.lms.repository.*;
 import io.restassured.http.ContentType;
 import org.assertj.core.api.Assertions;
@@ -109,6 +111,8 @@ class LmsSubModuleControllerTest extends IntegrationTestBase  {
 
     @AfterEach
     void cleanUp() {
+        // Courses must be deleted before modules (they reference them). JUnit runs the
+        // base class @AfterEach only after this one, so the call is needed here.
         super.cleanDatabase();
         // Remove join-table rows before deleting the modules and submodules.
         for (Long id : moduleIds) {
@@ -116,7 +120,13 @@ class LmsSubModuleControllerTest extends IntegrationTestBase  {
             moduleRepository.deleteById(id);
         }
         for (Long id : subModuleIds) {
+            jdbc.update("delete from lms.lms_sub_module_codelabs where sub_module_id = ?", id);
             subModuleRepository.deleteById(id);
+        }
+        // IntegrationTestBase does not delete codelabs, so remove the ones created here.
+        for (Long id : codelabIds) {
+            jdbc.update("delete from lms.lms_sub_module_codelabs where codelab_id = ?", id);
+            codelabRepository.deleteById(id);
         }
     }
 
@@ -279,7 +289,9 @@ class LmsSubModuleControllerTest extends IntegrationTestBase  {
     }
 
     @Test
-    void givenNonExistingModule_whenFetchingOverview_thenReturns404() {
+    void givenNonExistingModule_whenFetchingOverview_thenReturns403() {
+        // The access check runs before the module lookup, so a module the student
+        // has no access to (including one that does not exist) gives 403, not 404.
         String token = getTokenForRole("ROLE_STUDENT");
 
         given()
@@ -321,12 +333,15 @@ class LmsSubModuleControllerTest extends IntegrationTestBase  {
     // Helpers for the tests below
     // ---------------------------------------------------------------------
 
-    /** Finds a sub-module created through the API by its name, and registers it for clean-up. */
+    /**
+     * Finds the sub-module just created through the API by its name, and registers it for clean-up.
+     * Other test classes leave sub-modules behind, so take the newest one (highest id) with that name.
+     */
     private Long idOfSubModuleNamed(String name) {
         Long id = subModuleRepository.findAll().stream()
                 .filter(s -> name.equals(s.getName()))
                 .map(LmsSubModule::getId)
-                .findFirst()
+                .max(Long::compare)
                 .orElseThrow();
         subModuleIds.add(id);
         return id;
@@ -548,7 +563,7 @@ class LmsSubModuleControllerTest extends IntegrationTestBase  {
     }
 
     @Test
-    void givenStudentRole_whenFetchingAllSubModules_thenReturns403() {
+    void givenStudentRole_whenFetchingAllSubModules_thenReturns200() {
         String token = getTokenForRole("ROLE_STUDENT");
 
         given()
@@ -557,7 +572,7 @@ class LmsSubModuleControllerTest extends IntegrationTestBase  {
                 .when()
                 .get("/submodules")
                 .then()
-                .statusCode(403);
+                .statusCode(200);
     }
 
     @Test
@@ -566,6 +581,263 @@ class LmsSubModuleControllerTest extends IntegrationTestBase  {
                 .port(port)
                 .when()
                 .get("/submodules")
+                .then()
+                .statusCode(401);
+    }
+
+    // ---------------------------------------------------------------------
+    // Codelab links: setup, helpers and clean-up for the tests below
+    // ---------------------------------------------------------------------
+
+    @Autowired
+    private LmsCodelabRepository codelabRepository;
+
+    private final List<Long> codelabIds = new ArrayList<>();
+
+    private LmsCodelab persistCodelab(String name) {
+        LmsCodelab codelab = codelabRepository.save(new LmsCodelab(name, "Description of " + name));
+        codelabIds.add(codelab.getId());
+        return codelab;
+    }
+
+    private void linkCodelab(LmsSubModule subModule, LmsCodelab codelab) {
+        jdbc.update("insert into lms.lms_sub_module_codelabs (sub_module_id, codelab_id) values (?, ?)",
+                subModule.getId(), codelab.getId());
+    }
+
+    private int codelabLinkCount(Long subModuleId, Long codelabId) {
+        Integer count = jdbc.queryForObject(
+                "select count(*) from lms.lms_sub_module_codelabs where sub_module_id = ? and codelab_id = ?",
+                Integer.class, subModuleId, codelabId);
+        return count == null ? 0 : count;
+    }
+
+    // ---------------------------------------------------------------------
+    // GET /submodules/{submoduleId} with codelabs
+    // ---------------------------------------------------------------------
+
+    @Test
+    void givenSubModuleWithCodelabs_whenFetchingSubModule_thenReturnsItsCodelabs() {
+        LmsSubModule subModule = persistSubModule("Inheritance");
+        LmsCodelab first = persistCodelab("Extending classes");
+        LmsCodelab second = persistCodelab("Abstract classes");
+        persistCodelab("Unrelated codelab");
+        linkCodelab(subModule, first);
+        linkCodelab(subModule, second);
+        String token = getTokenForRole("ROLE_COACH");
+
+        LmsSubModuleIncludeCodelabsResponse response = given()
+                .auth().oauth2(token)
+                .port(port)
+                .when()
+                .get("/submodules/{submoduleId}", subModule.getId())
+                .then()
+                .statusCode(200)
+                .extract()
+                .as(LmsSubModuleIncludeCodelabsResponse.class);
+
+        Assertions.assertThat(response.subModuleId()).isEqualTo(subModule.getId());
+        Assertions.assertThat(response.name()).isEqualTo("Inheritance");
+        Assertions.assertThat(response.codelabs()).containsExactlyInAnyOrder(
+                LmsCodelabMapper.toResponse(first),
+                LmsCodelabMapper.toResponse(second));
+    }
+
+    // ---------------------------------------------------------------------
+    // PUT /submodules/{submoduleId}/codelabs/{codelabId}
+    // ---------------------------------------------------------------------
+
+    @Test
+    void givenCoachRole_whenAddingCodelabToSubModule_thenLinksIt() {
+        LmsSubModule subModule = persistSubModule("Inheritance");
+        LmsCodelab codelab = persistCodelab("Extending classes");
+        String token = getTokenForRole("ROLE_COACH");
+
+        given()
+                .auth().oauth2(token)
+                .port(port)
+                .when()
+                .put("/submodules/{submoduleId}/codelabs/{codelabId}", subModule.getId(), codelab.getId())
+                .then()
+                .statusCode(204);
+
+        Assertions.assertThat(codelabLinkCount(subModule.getId(), codelab.getId())).isEqualTo(1);
+    }
+
+    @Test
+    void givenAlreadyLinkedCodelab_whenAddingItAgain_thenReturns204WithoutDuplicate() {
+        LmsSubModule subModule = persistSubModule("Inheritance");
+        LmsCodelab codelab = persistCodelab("Extending classes");
+        linkCodelab(subModule, codelab);
+        String token = getTokenForRole("ROLE_COACH");
+
+        given()
+                .auth().oauth2(token)
+                .port(port)
+                .when()
+                .put("/submodules/{submoduleId}/codelabs/{codelabId}", subModule.getId(), codelab.getId())
+                .then()
+                .statusCode(204);
+
+        Assertions.assertThat(codelabLinkCount(subModule.getId(), codelab.getId())).isEqualTo(1);
+    }
+
+    @Test
+    void givenNonExistingSubModule_whenAddingCodelab_thenReturns404() {
+        LmsCodelab codelab = persistCodelab("Extending classes");
+        String token = getTokenForRole("ROLE_COACH");
+
+        given()
+                .auth().oauth2(token)
+                .port(port)
+                .when()
+                .put("/submodules/{submoduleId}/codelabs/{codelabId}", Long.MAX_VALUE, codelab.getId())
+                .then()
+                .statusCode(404);
+    }
+
+    @Test
+    void givenNonExistingCodelab_whenAddingCodelab_thenReturns404() {
+        LmsSubModule subModule = persistSubModule("Inheritance");
+        String token = getTokenForRole("ROLE_COACH");
+
+        given()
+                .auth().oauth2(token)
+                .port(port)
+                .when()
+                .put("/submodules/{submoduleId}/codelabs/{codelabId}", subModule.getId(), Long.MAX_VALUE)
+                .then()
+                .statusCode(404);
+    }
+
+    @Test
+    void givenStudentRole_whenAddingCodelab_thenReturns403AndDoesNotLink() {
+        LmsSubModule subModule = persistSubModule("Inheritance");
+        LmsCodelab codelab = persistCodelab("Extending classes");
+        String token = getTokenForRole("ROLE_STUDENT");
+
+        given()
+                .auth().oauth2(token)
+                .port(port)
+                .when()
+                .put("/submodules/{submoduleId}/codelabs/{codelabId}", subModule.getId(), codelab.getId())
+                .then()
+                .statusCode(403);
+
+        Assertions.assertThat(codelabLinkCount(subModule.getId(), codelab.getId())).isZero();
+    }
+
+    @Test
+    void givenNoToken_whenAddingCodelab_thenReturns401() {
+        LmsSubModule subModule = persistSubModule("Inheritance");
+        LmsCodelab codelab = persistCodelab("Extending classes");
+
+        given()
+                .port(port)
+                .when()
+                .put("/submodules/{submoduleId}/codelabs/{codelabId}", subModule.getId(), codelab.getId())
+                .then()
+                .statusCode(401);
+    }
+
+    // ---------------------------------------------------------------------
+    // DELETE /submodules/{submoduleId}/codelabs/{codelabId}
+    // ---------------------------------------------------------------------
+
+    @Test
+    void givenCoachRole_whenRemovingCodelabFromSubModule_thenUnlinksOnlyThatCodelab() {
+        LmsSubModule subModule = persistSubModule("Inheritance");
+        LmsCodelab toRemove = persistCodelab("Extending classes");
+        LmsCodelab toKeep = persistCodelab("Abstract classes");
+        linkCodelab(subModule, toRemove);
+        linkCodelab(subModule, toKeep);
+        String token = getTokenForRole("ROLE_COACH");
+
+        given()
+                .auth().oauth2(token)
+                .port(port)
+                .when()
+                .delete("/submodules/{submoduleId}/codelabs/{codelabId}", subModule.getId(), toRemove.getId())
+                .then()
+                .statusCode(204);
+
+        Assertions.assertThat(codelabLinkCount(subModule.getId(), toRemove.getId())).isZero();
+        Assertions.assertThat(codelabLinkCount(subModule.getId(), toKeep.getId())).isEqualTo(1);
+        Assertions.assertThat(codelabRepository.existsById(toRemove.getId())).isTrue();
+    }
+
+    @Test
+    void givenCodelabNotLinked_whenRemovingCodelab_thenReturns204() {
+        LmsSubModule subModule = persistSubModule("Inheritance");
+        LmsCodelab codelab = persistCodelab("Extending classes");
+        String token = getTokenForRole("ROLE_COACH");
+
+        given()
+                .auth().oauth2(token)
+                .port(port)
+                .when()
+                .delete("/submodules/{submoduleId}/codelabs/{codelabId}", subModule.getId(), codelab.getId())
+                .then()
+                .statusCode(204);
+
+        Assertions.assertThat(codelabLinkCount(subModule.getId(), codelab.getId())).isZero();
+    }
+
+    @Test
+    void givenNonExistingSubModule_whenRemovingCodelab_thenReturns404() {
+        LmsCodelab codelab = persistCodelab("Extending classes");
+        String token = getTokenForRole("ROLE_COACH");
+
+        given()
+                .auth().oauth2(token)
+                .port(port)
+                .when()
+                .delete("/submodules/{submoduleId}/codelabs/{codelabId}", Long.MAX_VALUE, codelab.getId())
+                .then()
+                .statusCode(404);
+    }
+
+    @Test
+    void givenNonExistingCodelab_whenRemovingCodelab_thenReturns404() {
+        LmsSubModule subModule = persistSubModule("Inheritance");
+        String token = getTokenForRole("ROLE_COACH");
+
+        given()
+                .auth().oauth2(token)
+                .port(port)
+                .when()
+                .delete("/submodules/{submoduleId}/codelabs/{codelabId}", subModule.getId(), Long.MAX_VALUE)
+                .then()
+                .statusCode(404);
+    }
+
+    @Test
+    void givenStudentRole_whenRemovingCodelab_thenReturns403AndKeepsLink() {
+        LmsSubModule subModule = persistSubModule("Inheritance");
+        LmsCodelab codelab = persistCodelab("Extending classes");
+        linkCodelab(subModule, codelab);
+        String token = getTokenForRole("ROLE_STUDENT");
+
+        given()
+                .auth().oauth2(token)
+                .port(port)
+                .when()
+                .delete("/submodules/{submoduleId}/codelabs/{codelabId}", subModule.getId(), codelab.getId())
+                .then()
+                .statusCode(403);
+
+        Assertions.assertThat(codelabLinkCount(subModule.getId(), codelab.getId())).isEqualTo(1);
+    }
+
+    @Test
+    void givenNoToken_whenRemovingCodelab_thenReturns401() {
+        LmsSubModule subModule = persistSubModule("Inheritance");
+        LmsCodelab codelab = persistCodelab("Extending classes");
+
+        given()
+                .port(port)
+                .when()
+                .delete("/submodules/{submoduleId}/codelabs/{codelabId}", subModule.getId(), codelab.getId())
                 .then()
                 .statusCode(401);
     }

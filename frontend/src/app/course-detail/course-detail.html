@@ -1,4 +1,4 @@
-@if (course.isLoading()) {
+@if (course.isLoading()  && !course.hasValue()) {
   <p>Loading…</p>
 } @else if (course.error()) {
   <div class="alert alert-danger">Could not load this course.</div>
@@ -36,13 +36,33 @@
           <small>Modules you add to this course will appear here.</small>
         </div>
       } @else {
+        @if (removeError(); as error) {
+          <div class="alert alert-danger alert-dismissible py-2">
+            {{ error }}
+            <button type="button" class="btn-close" aria-label="Close" (click)="removeError.set(null)"></button>
+          </div>
+        }
         <div class="list-group">
           @for (module of sortedModules(); track module.id) {
-            <a class="list-group-item list-group-item-action d-flex align-items-center"
-               [routerLink]="['/modules', module.id]"
-               [queryParams]="{ courseId: courseId() }">
-              <span class="ms-2">{{ module.name }}</span>
-            </a>
+            <div class="list-group-item list-group-item-action d-flex align-items-center position-relative">
+              <a class="ms-2 stretched-link text-reset text-decoration-none"
+                 [routerLink]="['/modules', module.id]"
+                 [queryParams]="{ courseId: courseId() }">
+                {{ module.name }}
+              </a>
+
+              <button
+                type="button"
+                class="btn btn-outline-danger btn-sm ms-auto position-relative"
+                style="z-index: 2"
+                title="Remove module from course"
+                [attr.aria-label]="'Remove ' + module.name"
+                [disabled]="removingId() === module.id"
+                (click)="removeModule(module.id, module.name)"
+              >
+                <i class="bi bi-trash-fill"></i>
+              </button>
+            </div>
           }
         </div>
       }

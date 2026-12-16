@@ -70,6 +70,8 @@ public class LmsCourseService {
                 .orElseThrow(() -> new NotFoundException("Course not found."));
     }
 
+
+
     public void addModule(Long courseId, Long moduleId) {
         LmsCourse course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new NotFoundException("Course not found."));
@@ -93,5 +95,15 @@ public class LmsCourseService {
     public LmsCourseDetails getDetails(Long courseId) {
         return courseDetailsMapper.toDetails(courseRepository.findById(courseId)
                 .orElseThrow(CourseNotFoundException::new));
+    }
+
+    public void removeModule(Long courseId, Long moduleId) {
+        LmsCourse course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new NotFoundException("Course not found."));
+
+        LmsModule module = lmsModuleRepository.findById(moduleId)
+                .orElseThrow(() -> new NotFoundException("Module not found."));
+
+        course.removeModule(module);
     }
 }

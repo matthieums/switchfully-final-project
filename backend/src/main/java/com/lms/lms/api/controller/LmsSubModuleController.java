@@ -36,6 +36,13 @@ public class LmsSubModuleController {
     }
 
     @PreAuthorize("hasRole('COACH')")
+    @PutMapping(RESOURCE_NAME + "/{submoduleId}/codelabs/{codelabId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void addSubModule(@PathVariable Long submoduleId, @PathVariable Long codelabId) {
+        lmsSubModuleService.addCodelab(submoduleId, codelabId);
+    }
+
+    @PreAuthorize("hasRole('COACH')")
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(
             path = RESOURCE_NAME,
@@ -56,6 +63,13 @@ public class LmsSubModuleController {
             @Valid @RequestBody UpdateLmsSubModuleRequest request
     ){
         return lmsSubModuleService.updateSubModule(subModuleId, request);
+    }
+
+    @PreAuthorize("hasRole('COACH')")
+    @DeleteMapping(RESOURCE_NAME + "/{submoduleId}/codelabs/{codelabId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removeCodelab(@PathVariable Long submoduleId, @PathVariable Long codelabId){
+        lmsSubModuleService.removeSubModule(submoduleId, codelabId);
     }
 
     @PreAuthorize("hasRole('STUDENT')")
@@ -80,7 +94,7 @@ public class LmsSubModuleController {
 
     }
 
-    @PreAuthorize("hasRole('COACH')")
+    @PreAuthorize("hasAnyRole('STUDENT', 'COACH')")
     @ResponseStatus(HttpStatus.OK)
     @GetMapping("/submodules")
     public ListOverviewLmsSubModulesResponse getAllLmsSubModules(){

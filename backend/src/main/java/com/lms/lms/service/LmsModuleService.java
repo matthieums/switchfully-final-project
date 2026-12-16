@@ -116,9 +116,19 @@ public class LmsModuleService {
                 .orElseThrow(() -> new NotFoundException("Module not found."));
 
         LmsSubModule subModule = lmsSubModuleRepository.findById(submoduleId)
-                .orElseThrow(() -> new NotFoundException("Module not found."));
+                .orElseThrow(() -> new NotFoundException("SubModule not found."));
 
         module.add(subModule);
+    }
+
+    public void removeSubModule(Long moduleId, Long submoduleId) {
+        LmsModule module = lmsModuleRepository.findById(moduleId)
+                .orElseThrow(() -> new NotFoundException("Module not found."));
+
+        LmsSubModule subModule = lmsSubModuleRepository.findById(submoduleId)
+                .orElseThrow(() -> new NotFoundException("SubModule not found."));
+
+        module.removeSubModule(subModule);
     }
 
     @PreAuthorize("hasRole('COACH')")

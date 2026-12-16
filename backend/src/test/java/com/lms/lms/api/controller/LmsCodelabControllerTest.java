@@ -5,6 +5,8 @@ import com.lms.lms.api.dto.CodelabCreatedResponse;
 import com.lms.lms.api.dto.CodelabUpdateRequest;
 import com.lms.lms.api.dto.CodelabDetailResponse;
 import com.lms.lms.api.dto.LmsSubModuleSummaryResponse;
+import com.lms.lms.api.dto.CodelabResponse;
+import com.lms.lms.mapper.LmsCodelabMapper;
 import com.lms.lms.domain.*;
 import com.lms.lms.repository.*;
 import com.lms.lms.service.LmsCoachService;
@@ -20,6 +22,7 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -208,6 +211,143 @@ class LmsCodelabControllerTest {
                 .put("/codelabs/{id}", existingCodelab.getId())
                 .then()
                 .statusCode(404);
+    }
+
+    // ---------- GET /codelabs/{codelabId} ----------
+
+    @Test
+    void shouldGetCodelabDetails() {
+        String token = JwtTestToken.getToken(jwtDecoder, clientId, keycloakId, "coach@lms.com", "ROLE_COACH");
+
+        LmsSubModule subModule1 = subModuleRepository.save(createSubModule("Submodule A"));
+        LmsSubModule subModule2 = subModuleRepository.save(createSubModule("Submodule B"));
+
+        LmsCodelab existingCodelab = new LmsCodelab("Detail codelab", "Detail description");
+        existingCodelab.addSubModule(subModule1);
+        existingCodelab.addSubModule(subModule2);
+        existingCodelab = codelabRepository.save(existingCodelab);
+
+        CodelabDetailResponse response = given()
+                .auth().oauth2(token)
+                .port(port)
+                .when()
+                .get("/codelabs/{codelabId}", existingCodelab.getId())
+                .then()
+                .statusCode(200)
+                .extract()
+                .as(CodelabDetailResponse.class);
+
+        Assertions.assertThat(response.id()).isEqualTo(existingCodelab.getId());
+        Assertions.assertThat(response.name()).isEqualTo("Detail codelab");
+        Assertions.assertThat(response.description()).isEqualTo("Detail description");
+        Assertions.assertThat(response.subModules())
+                .extracting(LmsSubModuleSummaryResponse::subModuleId)
+                .containsExactlyInAnyOrder(subModule1.getId(), subModule2.getId());
+    }
+
+    @Test
+    void shouldGetCodelabDetailsWithoutSubModules() {
+        String token = JwtTestToken.getToken(jwtDecoder, clientId, keycloakId, "coach@lms.com", "ROLE_COACH");
+        LmsCodelab existingCodelab = codelabRepository.save(new LmsCodelab("Lonely codelab", "No submodules"));
+
+        CodelabDetailResponse response = given()
+                .auth().oauth2(token)
+                .port(port)
+                .when()
+                .get("/codelabs/{codelabId}", existingCodelab.getId())
+                .then()
+                .statusCode(200)
+                .extract()
+                .as(CodelabDetailResponse.class);
+
+        Assertions.assertThat(response.id()).isEqualTo(existingCodelab.getId());
+        Assertions.assertThat(response.subModules()).isEmpty();
+    }
+
+    @Test
+    void shouldAcceptGetCodelabForStudent() {
+        String token = JwtTestToken.getToken(jwtDecoder, clientId, keycloakId, "student@lms.com", "ROLE_STUDENT");
+        LmsCodelab existingCodelab = codelabRepository.save(new LmsCodelab("Test codelab", "Description"));
+
+        given()
+                .auth().oauth2(token)
+                .port(port)
+                .when()
+                .get("/codelabs/{codelabId}", existingCodelab.getId())
+                .then()
+                .statusCode(200);
+    }
+
+    @Test
+    void shouldReturnNotFoundForUnknownCodelabId() {
+        String token = JwtTestToken.getToken(jwtDecoder, clientId, keycloakId, "coach@lms.com", "ROLE_COACH");
+
+        given()
+                .auth().oauth2(token)
+                .port(port)
+                .when()
+                .get("/codelabs/{codelabId}", 999999L)
+                .then()
+                .statusCode(404);
+    }
+
+    @Test
+    void shouldRejectGetCodelabWithoutToken() {
+        LmsCodelab existingCodelab = codelabRepository.save(new LmsCodelab("Test codelab", "Description"));
+
+        given()
+                .port(port)
+                .when()
+                .get("/codelabs/{codelabId}", existingCodelab.getId())
+                .then()
+                .statusCode(401);
+    }
+
+    // ---------- GET /codelabs ----------
+
+    @Test
+    void shouldGetAllCodelabs() {
+        String token = JwtTestToken.getToken(jwtDecoder, clientId, keycloakId, "coach@lms.com", "ROLE_COACH");
+
+        LmsCodelab codelab1 = codelabRepository.save(new LmsCodelab("List codelab 1", "First"));
+        LmsCodelab codelab2 = codelabRepository.save(new LmsCodelab("List codelab 2", "Second"));
+
+        List<CodelabResponse> response = List.of(given()
+                .auth().oauth2(token)
+                .port(port)
+                .when()
+                .get("/codelabs")
+                .then()
+                .statusCode(200)
+                .extract()
+                .as(CodelabResponse[].class));
+
+        // The database is shared with the other tests, so only check that ours are present
+        Assertions.assertThat(response)
+                .contains(LmsCodelabMapper.toResponse(codelab1), LmsCodelabMapper.toResponse(codelab2));
+    }
+
+    @Test
+    void shouldRejectGetAllCodelabsForStudent() {
+        String token = JwtTestToken.getToken(jwtDecoder, clientId, keycloakId, "student@lms.com", "ROLE_STUDENT");
+
+        given()
+                .auth().oauth2(token)
+                .port(port)
+                .when()
+                .get("/codelabs")
+                .then()
+                .statusCode(403);
+    }
+
+    @Test
+    void shouldRejectGetAllCodelabsWithoutToken() {
+        given()
+                .port(port)
+                .when()
+                .get("/codelabs")
+                .then()
+                .statusCode(401);
     }
 
     private LmsSubModule createSubModule(String name) {

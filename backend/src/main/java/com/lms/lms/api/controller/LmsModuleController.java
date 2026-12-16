@@ -33,10 +33,18 @@ public class LmsModuleController {
         return lmsModuleService.createModule(courseId, request);
     }
 
+    @PreAuthorize("hasRole('COACH')")
     @PutMapping(RESOURCE_NAME + "/{moduleId}/submodules/{submoduleId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void addSubModule(@PathVariable Long moduleId, @PathVariable Long submoduleId) {
         lmsModuleService.addModule(moduleId, submoduleId);
+    }
+
+    @PreAuthorize("hasRole('COACH')")
+    @DeleteMapping(RESOURCE_NAME + "/{moduleId}/submodules/{submoduleId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removeSubModule(@PathVariable Long moduleId, @PathVariable Long submoduleId){
+        lmsModuleService.removeSubModule(moduleId, submoduleId);
     }
 
     @PreAuthorize("hasRole('COACH')")

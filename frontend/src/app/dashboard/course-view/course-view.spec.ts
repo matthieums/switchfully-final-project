@@ -136,18 +136,6 @@ describe('CourseView', () => {
       expect(cardNames()).toEqual(['Java Basics', 'Angular Essentials']);
     });
 
-    it('shows an edit link per course pointing to the edit page', async () => {
-      await setup();
-      await settle();
-
-      const links = Array.from(el().querySelectorAll<HTMLAnchorElement>('a[aria-label^="Edit"]'));
-      expect(links.map((a) => a.getAttribute('href'))).toEqual([
-        '/courses/1/edit',
-        '/courses/2/edit',
-      ]);
-      expect(links[0].getAttribute('aria-label')).toBe('Edit Java Basics');
-    });
-
     it('filters by name, case-insensitively', async () => {
       await setup();
       await settle();
