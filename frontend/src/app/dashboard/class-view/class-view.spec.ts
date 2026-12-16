@@ -20,6 +20,7 @@ class CreateClassStub {
 @Component({ selector: 'app-class-overview', template: '<p>overview stub</p>' })
 class ClassOverviewStub {
   id = input.required<number>();
+  selectedStudentChange = output<number | null>();
 }
 
 describe('ClassView', () => {
@@ -224,6 +225,24 @@ describe('ClassView', () => {
 
       expect(el().querySelector('app-modal')).toBeNull();
       expect(serviceMock.getMyClasses).toHaveBeenCalledTimes(2);
+    });
+
+    it('switches the modal title while a student profile is open', async () => {
+      await setup(of(classes));
+      await settle();
+      await click(el().querySelector<HTMLButtonElement>('.card-title button')!);
+      const overview = fixture.debugElement.query(By.directive(ClassOverviewStub));
+      const title = () => el().querySelector('.modal-title')?.textContent;
+
+      overview.componentInstance.selectedStudentChange.emit(1);
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(title()).toContain('Student profile');
+
+      overview.componentInstance.selectedStudentChange.emit(null);
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(title()).toContain('Class overview');
     });
   });
 });

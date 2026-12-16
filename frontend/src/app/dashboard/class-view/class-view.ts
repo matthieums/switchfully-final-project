@@ -19,6 +19,7 @@ export class ClassView {
   protected readonly auth = inject(AuthService);
 
   protected readonly modal = signal<OpenModal>(null);
+  protected readonly studentOpen = signal(false);
   protected readonly search = signal('');
 
   protected readonly classes = resource({
@@ -31,15 +32,17 @@ export class ClassView {
     return term ? list.filter((c) => c.name.toLowerCase().includes(term)) : list;
   });
   protected readonly currentClassId = computed(() => this.classes.value()?.[0]?.id ?? null);
-  protected readonly currentClass = computed(() => this.classes.value()?.[0]?? null);
+  protected readonly currentClass = computed(() => this.classes.value()?.[0] ?? null);
 
   openCreate() {
     this.modal.set({ type: 'create' });
   }
   openClass(id: number) {
+    this.studentOpen.set(false);
     this.modal.set({ type: 'class', id });
   }
   closeModal() {
+    this.studentOpen.set(false);
     this.modal.set(null);
   }
   openSwitch() {
@@ -53,4 +56,5 @@ export class ClassView {
     this.closeModal();
     this.classes.reload();
   }
+
 }

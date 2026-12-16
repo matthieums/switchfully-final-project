@@ -1,20 +1,32 @@
+@if (!embedded()) {
+  <button
+    type="button"
+    (click)="goBack()"
+    class="btn btn-link back-link d-inline-block mb-2 p-0 text-decoration-none"
+  >
+    ← Back
+  </button>
+}
+
 @if (student.isLoading()) {
   <app-loading-spinner />
 } @else if (student.error()) {
   <div class="alert alert-danger" role="alert">
     <h5 class="alert-heading">Unable to load profile</h5>
-    <p class="mb-0">Something went wrong while retrieving your profile. Please try again later.</p>
+    <p class="mb-0">Something went wrong while retrieving this profile. Please try again later.</p>
   </div>
 
 } @else if (student.value(); as user) {
 
-  <div class="card shadow-sm border-0">
+  <div class="card border-0" [class.shadow-sm]="!embedded()">
 
     <!-- Profile header -->
     <div class="card-header bg-white border-bottom p-4">
       <div>
         <h2 class="h4 mb-1">{{ user.displayName }}</h2>
-        <p class="text-muted mb-0 small">My profile</p>
+        @if (!embedded()) {
+          <p class="text-muted mb-0 small">My profile</p>
+        }
       </div>
     </div>
 
@@ -64,7 +76,12 @@
         </label>
         <p class="form-control-plaintext fw-medium mb-0">
           @if (user.lmsClass; as c) {
-            <a [routerLink]="['/class', c.id]">{{ c.name }}</a>
+            @if (embedded()) {
+              <!-- already viewing this class: a link would navigate away -->
+              {{ c.name }}
+            } @else {
+              <a [routerLink]="['/class', c.id]">{{ c.name }}</a>
+            }
           } @else {
             Not assigned to a class
           }
@@ -74,12 +91,12 @@
     </div>
 
     <!-- Profile actions -->
-<!--    <div class="card-footer bg-white border-top p-3 d-flex justify-content-end">-->
-<!--      <button class="btn btn-primary" routerLink="/me/edit">-->
-<!--        <i class="bi bi-pencil me-2"></i>-->
-<!--        Edit profile-->
-<!--      </button>-->
-<!--    </div>-->
+    <!--    <div class="card-footer bg-white border-top p-3 d-flex justify-content-end">-->
+    <!--      <button class="btn btn-primary" routerLink="/me/edit">-->
+    <!--        <i class="bi bi-pencil me-2"></i>-->
+    <!--        Edit profile-->
+    <!--      </button>-->
+    <!--    </div>-->
 
   </div>
 }
