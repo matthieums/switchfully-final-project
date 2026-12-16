@@ -14,6 +14,9 @@ import com.lms.lms.mapper.StudentMapper;
 import com.lms.lms.repository.LmsClassRepository;
 import com.lms.lms.repository.LmsStudentRepository;
 import com.lms.lms.repository.LmsUserRepository;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -44,8 +47,11 @@ public class StudentService {
             lmsStudentRepository.save(new LmsStudent(user));
         }
     }
-
-    public LmsStudent update(LmsStudentUpdateRequest request) {
+    @PreAuthorize("""
+    hasRole('STUDENT') and
+    #request.id() == @userService.currentUserId()
+    """)
+    public LmsStudent update(@NotNull @Valid LmsStudentUpdateRequest request) {
         LmsStudent student = lmsStudentRepository.findById(request.id())
                 .orElseThrow(() -> new NotFoundException("Student not found."));
 
@@ -80,6 +86,10 @@ public class StudentService {
         return StudentMapper.toDetails(student);
     }
 
+    @PreAuthorize("""
+    hasRole('STUDENT') and
+    #studentId == @userService.currentUserId()
+    """)
     public LmsStudent switchClass(Long studentId, Long classId) {
         LmsStudent student = lmsStudentRepository.findById(studentId)
                 .orElseThrow(() -> new NotFoundException("Student not found."));
