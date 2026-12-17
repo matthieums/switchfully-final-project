@@ -50,15 +50,19 @@
               @for (cl of s.codelabs ?? []; track cl.id) {
                 <li class="list-group-item list-group-item-action d-flex align-items-center gap-2 position-relative">
                   <i class="bi bi-code-slash text-muted"></i>
-                  <a [routerLink]="['/codelabs', cl.id]"
-                     [queryParams]="{
-                                  courseId: course().id,
-                                  moduleId: modules()[selectedModule()]?.id,
-                                  submoduleId: s.id
-                                  }"
-                     class="flex-grow-1 stretched-link text-reset text-decoration-none">
-                    {{ cl.name }}
-                  </a>
+                  @if (auth.isCoach) {
+                    <a [routerLink]="['/codelabs', cl.id]"
+                       [queryParams]="{
+           courseId: course().id,
+           moduleId: modules()[selectedModule()]?.id,
+           submoduleId: s.id
+         }"
+                       class="flex-grow-1 stretched-link text-reset text-decoration-none">
+                      {{ cl.name }}
+                    </a>
+                  } @else {
+                    <span class="flex-grow-1">{{ cl.name }}</span>
+                  }
                   @if (auth.isStudent) {
                     <button type="button" class="btn btn-sm btn-outline-secondary position-relative"
                             style="z-index: 2"

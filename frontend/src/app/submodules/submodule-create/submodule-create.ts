@@ -5,6 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { form, FormField, FormRoot, required, validate } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
 import { optionalNumber } from '../../shared/route-params';
+import { Location } from '@angular/common';
 
 @Component({
   imports: [FormField, FormRoot, RouterLink],
@@ -15,9 +16,14 @@ import { optionalNumber } from '../../shared/route-params';
 export class SubmoduleCreate {
   private submoduleService = inject(SubmoduleService);
   private router = inject(Router);
+  private location = inject(Location);
   readonly moduleId = input(undefined, { transform: optionalNumber });
 
   newSubmodule = signal<CreateSubmoduleRequest>({ name: '' });
+
+  protected cancel(): void {
+    this.location.back();
+  }
 
   submoduleForm = form(
     this.newSubmodule,

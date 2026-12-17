@@ -60,7 +60,9 @@ export class CodelabDetail implements OnInit {
   );
 
   protected readonly breadcrumbs = computed<BreadcrumbItem[]>(() => {
-    const items: BreadcrumbItem[] = [{ label: 'Courses', link: ['/dashboard'] }];
+    const items: BreadcrumbItem[] = [
+      { label: 'Courses', link: ['/dashboard'], queryParams: { tab: 'courses' } },
+    ];
 
     const c = this.course.value();
     const cId = this.courseId();
