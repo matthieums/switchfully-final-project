@@ -62,4 +62,23 @@ public class ModuleMcpTools {
         );
     }
 
+    @McpTool(
+            name = "add_sub_module",
+            description = """
+                Coach-only. Adds an existing submodule to an existing module.
+                Use get_all_modules and get_sub_modules to find their IDs.
+                Ask for clarification if multiple results match.
+                This does not create a new submodule.
+                """
+    )
+    public String addSubModule(
+            Long moduleId,
+            Long subModuleId
+    ) {
+        lmsModuleService.addModule(moduleId, subModuleId);
+
+        return "Submodule " + subModuleId
+                + " successfully added to module " + moduleId;
+    }
+
 }

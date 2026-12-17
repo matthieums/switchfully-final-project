@@ -8,17 +8,19 @@ import com.lms.lms.exception.NotFoundException;
 import com.lms.lms.mapper.LmsCodelabMapper;
 import com.lms.lms.repository.LmsCodelabRepository;
 import com.lms.lms.repository.LmsSubModuleRepository;
-import org.springframework.security.access.prepost.PreAuthorize;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
 
 import java.util.HashSet;
-import java.util.List;
 import java.util.List;
 import java.util.Set;
 
 @Service
+@Validated
 @Transactional
 public class LmsCodelabService {
     private final LmsCodelabRepository lmsCodelabRepository;
@@ -43,21 +45,20 @@ public class LmsCodelabService {
     }
 
     @PreAuthorize("hasRole('COACH')")
-    public CodelabCreatedResponse createCodelab(CodelabCreateRequest request) {
+    public CodelabCreatedResponse createCodelab(@NotNull @Valid CodelabCreateRequest request) {
         LmsCodelab codelab = lmsCodelabRepository.save(
                 lmsCodelabMapper.toEntity(request));
         return lmsCodelabMapper.toCreatedResponse(codelab);
     }
 
     @PreAuthorize("hasRole('COACH')")
-    public CodelabDetailResponse update(Long codelabId, CodelabUpdateRequest request) {
+    public CodelabDetailResponse update(Long codelabId, @NotNull @Valid CodelabUpdateRequest request) {
         LmsCodelab codelab = lmsCodelabRepository.findById(codelabId)
                 .orElseThrow(CodelabNotFoundException::new);
 
         codelab.setName(request.name());
         codelab.setDescription(request.description());
 
-        Set<Long> ids = request.subModuleIds() != null ? request.subModuleIds() : Set.of();
         Set<LmsSubModule> newSubModules = new HashSet<>(lmsSubModuleRepository.findAllById(request.subModuleIds()));
 
         if (newSubModules.size() != request.subModuleIds().size()) {

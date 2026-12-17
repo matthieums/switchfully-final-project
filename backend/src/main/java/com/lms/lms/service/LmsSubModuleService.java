@@ -14,13 +14,16 @@ import com.lms.lms.repository.LmsCodelabRepository;
 import com.lms.lms.repository.LmsModuleRepository;
 import com.lms.lms.repository.LmsSubModuleRepository;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
 
 
 @Service
+@Validated
 public class LmsSubModuleService {
 
     private final LmsSubModuleRepository lmsSubModuleRepository;
@@ -41,7 +44,7 @@ public class LmsSubModuleService {
 
     @PreAuthorize("hasRole('COACH')")
     @Transactional
-    public UpdatedLmsSubModuleResponse updateSubModule(long subModuleId, @Valid UpdateLmsSubModuleRequest request) {
+    public UpdatedLmsSubModuleResponse updateSubModule(long subModuleId, @NotNull @Valid UpdateLmsSubModuleRequest request) {
 
         LmsSubModule subModule = lmsSubModuleRepository.findById(subModuleId).orElseThrow(ModuleNotFoundException::new);
 
@@ -81,6 +84,13 @@ public class LmsSubModuleService {
         return LmsSubModuleMapper.toListOverviewResponse(lmsSubModuleRepository.findAll());
     }
 
+    @PreAuthorize("hasRole('COACH')")
+    @Transactional(readOnly = true)
+    public ListOverviewLmsSubModulesResponse getAllSubModulesForCoach() {
+        return getAllLmsSubModules();
+    }
+
+    @PreAuthorize("hasRole('COACH')")
     @Transactional
     public void removeSubModule(long submoduleId, long codelabId){
         LmsSubModule subModule = lmsSubModuleRepository.findById(submoduleId)
@@ -92,6 +102,7 @@ public class LmsSubModuleService {
         subModule.remove(codelab);
     }
 
+    @PreAuthorize("hasRole('COACH')")
     @Transactional
     public void addCodelab(Long submoduleId, Long codelabId) {
         LmsSubModule submodule = lmsSubModuleRepository.findById(submoduleId)
