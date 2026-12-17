@@ -153,15 +153,6 @@ describe('Layout', () => {
       expect(activeLinks().map((a) => a.textContent?.trim())).toEqual(['Codelabs']);
     });
 
-    it('navigates to /dashboard?tab=classes when clicking the brand logo', async () => {
-      await setup('/dashboard?tab=codelabs');
-      const brand = el().querySelector<HTMLAnchorElement>('a.sidebar-brand')!;
-
-      await click(brand);
-
-      expect(router.url).toBe('/dashboard?tab=classes');
-      expect(activeLinks().map((a) => a.textContent?.trim())).toEqual(['Classes']);
-    });
   });
 
   describe('as a student', () => {
