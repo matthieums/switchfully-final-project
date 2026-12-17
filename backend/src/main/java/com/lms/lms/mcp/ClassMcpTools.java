@@ -1,11 +1,8 @@
 package com.lms.lms.mcp;
 
-import com.lms.lms.api.dto.ClassCreateRequest;
-import com.lms.lms.api.dto.ClassOverviewResponse;
-import com.lms.lms.api.dto.ClassResponse;
+import com.lms.lms.api.dto.*;
 import com.lms.lms.service.LmsClassService;
 import org.springframework.ai.mcp.annotation.McpTool;
-import org.springframework.ai.mcp.annotation.McpToolParam;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -22,57 +19,71 @@ public class ClassMcpTools {
     @McpTool(
             name = "create_class",
             description = """
-                    Creates a new class (a group of students following a course together).
-                    The current user is automatically added as the class's coach.
-                    A course can be linked now via courseId, or later with assign_course_to_class.
-                    Returns the created class with its generated ID. Only coaches may do this.""")
+                    Coach-only. Creates a new class.
+                    The authenticated coach is automatically attached to it.
+                    Ask whether a course should be assigned.
+                    Use get_courses to find the course ID if necessary.
+                    """
+    )
     public ClassResponse createClass(
-            @McpToolParam(description = "The class to create: a name (required, max 100 characters) and an optional courseId of an existing course.", required = true)
-            ClassCreateRequest request) {
+            ClassCreateRequest request
+    ) {
         return lmsClassService.createClass(request);
     }
 
     @McpTool(
-            name = "assign_course_to_class",
+            name = "get_my_classes",
             description = """
-                    Links an EXISTING course to an existing class. A class follows exactly one course,
-                    so this replaces any course the class was already following.
-                    Returns the class overview after the change. Only coaches may do this.""")
-    public ClassOverviewResponse assignCourse(
-            @McpToolParam(description = "ID of the class.", required = true)
-            Long classId,
-            @McpToolParam(description = "ID of the course the class should follow.", required = true)
-            Long courseId) {
-        lmsClassService.assignCourse(classId, courseId);
-        return lmsClassService.classOverview(classId);
-    }
-
-    @McpTool(
-            name = "get_class_overview",
-            description = """
-                    Gets the full overview of one class: its name, course, coaches and students.
-                    Use this to answer questions like "who is in class X?" or "who coaches class X?".""")
-    public ClassOverviewResponse getClassOverview(
-            @McpToolParam(description = "ID of the class.", required = true)
-            Long classId) {
-        return lmsClassService.classOverview(classId);
-    }
-
-    @McpTool(
-            name = "list_my_classes",
-            description = """
-                    Lists the classes of the current user: the classes they coach if they are a coach,
-                    or the class they belong to if they are a student.""")
-    public List<ClassResponse> listMyClasses() {
+                    Returns the classes belonging to the authenticated user.
+                    Available to both students and coaches.
+                    """
+    )
+    public List<ClassResponse> getMyClasses() {
         return lmsClassService.classesForCurrentUser();
     }
 
     @McpTool(
-            name = "list_all_classes",
+            name = "get_available_classes",
             description = """
-                    Lists every class in the LMS, sorted by name, with their IDs.
-                    Use this to find a class's ID from its name before calling another tool.""")
-    public List<ClassResponse> listAllClasses() {
+                    Student-only. Returns all available classes.
+                    Use this tool to find a class ID before switching classes.
+                    """
+    )
+    public List<ClassResponse> getAvailableClasses() {
         return lmsClassService.availableClasses();
+    }
+
+    @McpTool(
+            name = "get_class_details",
+            description = """
+                    Returns a class overview, including its course,
+                    students and coaches.
+                    Users can only view classes they belong to.
+                    Use get_my_classes to find the class ID.
+                    """
+    )
+    public ClassOverviewResponse getClassDetails(Long classId) {
+        return lmsClassService.classOverview(classId);
+    }
+
+    @McpTool(
+            name = "assign_course",
+            description = """
+                    Coach-only. Assigns an existing course to a class.
+                    This may replace the currently assigned course and
+                    affect the learning content of every student in that class.
+                    Use get_my_classes and get_courses to find the IDs.
+                    Explain the consequences and ask for confirmation
+                    before executing.
+                    """
+    )
+    public String assignCourse(
+            Long classId,
+            Long courseId
+    ) {
+        lmsClassService.assignCourse(classId, courseId);
+
+        return "Course " + courseId
+                + " successfully assigned to class " + classId;
     }
 }
