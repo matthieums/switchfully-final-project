@@ -1,3 +1,4 @@
+import { Component, input, output } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, Subject, throwError } from 'rxjs';
@@ -5,7 +6,17 @@ import { vi, type Mock } from 'vitest';
 import { CourseDetailModal } from './course-detail-modal';
 import { CourseService } from '../../service/courseService';
 import { AuthService } from '../../auth.service/auth.service';
-import { CourseDetails } from '../../model/CourseDetails';
+import { CodelabSummary, CourseDetails } from '../../model/CourseDetails';
+import { CodelabCommentModal } from '../../codelab-comment-modal/codelab-comment-modal';
+
+@Component({
+  selector: 'app-codelab-comment-modal',
+  template: '<div class="comment-modal-stub">{{ codelab().name }}</div>',
+})
+class CodelabCommentModalStub {
+  readonly codelab = input.required<CodelabSummary>();
+  readonly closed = output<void>();
+}
 
 describe('CourseDetailModal', () => {
   let fixture: ComponentFixture<CourseDetailModal>;
@@ -56,9 +67,14 @@ describe('CourseDetailModal', () => {
       providers: [
         provideRouter([{ path: '**', children: [] }]),
         { provide: CourseService, useValue: serviceMock },
-        { provide: AuthService, useValue: { isCoach } },
+        { provide: AuthService, useValue: { isCoach, isStudent: !isCoach } },
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(CourseDetailModal, {
+        remove: { imports: [CodelabCommentModal] },
+        add: { imports: [CodelabCommentModalStub] },
+      })
+      .compileComponents();
 
     fixture = TestBed.createComponent(CourseDetailModal);
     fixture.componentRef.setInput('course', { id: 1, name: 'Java Basics' });
@@ -74,6 +90,7 @@ describe('CourseDetailModal', () => {
     element.click();
     await settle();
   }
+
   const moduleButtons = () =>
     Array.from(
       el().querySelectorAll<HTMLButtonElement>('.modal-body button.list-group-item-action'),
@@ -176,13 +193,45 @@ describe('CourseDetailModal', () => {
     });
   });
 
+  describe('codelab links and student comments', () => {
+    it('links each codelab with course, module, and submodule query params', async () => {
+      await setup();
+      await settle();
+
+      const links = Array.from(el().querySelectorAll<HTMLAnchorElement>('.modal-body ul a'));
+      expect(links.map((a) => a.getAttribute('href'))).toEqual([
+        '/codelabs/1000?courseId=1&moduleId=10&submoduleId=100',
+        '/codelabs/1001?courseId=1&moduleId=10&submoduleId=100',
+      ]);
+    });
+
+    it('allows students to open the comment modal for a codelab', async () => {
+      await setup({ isCoach: false });
+      await settle();
+
+      const commentBtn = el().querySelector<HTMLButtonElement>(
+        'button[aria-label="Comments on Hello World"]',
+      )!;
+      await click(commentBtn);
+
+      expect(el().querySelector('.comment-modal-stub')?.textContent).toContain('Hello World');
+    });
+
+    it('hides comment buttons from coaches', async () => {
+      await setup({ isCoach: true });
+      await settle();
+
+      expect(el().querySelector('button[title="Comments"]')).toBeNull();
+    });
+  });
+
   describe('manage course link', () => {
-    it('is shown to a coach and points to the edit page', async () => {
+    it('is shown to a coach and points to the course page', async () => {
       await setup({ isCoach: true });
       await settle();
 
       const link = el().querySelector<HTMLAnchorElement>('.modal-body a.btn-primary');
-      expect(link?.getAttribute('href')).toBe('/courses/1/edit');
+      expect(link?.getAttribute('href')).toBe('/courses/1');
     });
 
     it('is hidden from a student', async () => {
