@@ -5,6 +5,8 @@ import { Router, RouterLink } from '@angular/router';
 import { ModuleCreateRequest } from '../modules/module.model';
 import { firstValueFrom } from 'rxjs';
 import { optionalNumber } from '../shared/route-params';
+import { Location } from '@angular/common';
+
 
 @Component({
   imports: [FormField, FormRoot, RouterLink],
@@ -16,8 +18,13 @@ export class CreateModule {
   private moduleService = inject(ModuleService);
   private router = inject(Router);
   protected readonly newModule = signal<ModuleCreateRequest>({ name: '' });
+  private location = inject(Location);
 
   readonly courseId = input(undefined, { transform: optionalNumber });
+
+  protected cancel(): void {
+    this.location.back();
+  }
 
   moduleForm = form(
     this.newModule,

@@ -19,16 +19,21 @@
     </div>
   }
 
-  <button class="btn btn-primary mt-2" type="submit" [disabled]="submoduleForm().submitting()">
-    Create sub-module
-  </button>
+  <div class="d-flex gap-2 mt-2">
+    <button class="btn btn-primary" type="submit" [disabled]="submoduleForm().submitting()">
+      Create sub-module
+    </button>
 
-  @if (moduleId(); as mId) {
-    <a [routerLink]="['/modules', mId]"
-       [queryParams]="{ moduleId: null }"
-       queryParamsHandling="merge"
-       class="btn btn-secondary mt-2 ms-2">Cancel</a>
-  } @else {
-    <a routerLink="/" class="btn btn-secondary mt-2 ms-2">Cancel</a>
-  }
+    @if (moduleId(); as mId) {
+      <a [routerLink]="['/modules', mId]"
+         [queryParams]="{ moduleId: null }"
+         queryParamsHandling="merge"
+         class="btn btn-secondary">Cancel</a>
+    } @else {
+      <!--    <a routerLink="/" class="btn btn-secondary mt-2 ms-2">Cancel</a>-->
+      <button type="button" (click)="cancel()" class="btn btn-secondary">
+        Cancel
+      </button>
+    }
+  </div>
 </form>

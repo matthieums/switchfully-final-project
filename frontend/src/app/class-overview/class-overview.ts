@@ -1,16 +1,17 @@
-import { Component, resource, input, computed, inject, signal } from '@angular/core';
+import { Component, resource, input, computed, inject, signal, linkedSignal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { ClassDetails } from '../model/ClassDetails';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ClassService } from '../service/classService';
 import { LoadingSpinner } from '../loading-spinner/loading-spinner';
 import { AuthService } from '../auth.service/auth.service';
-import { RouterLink } from '@angular/router';
 import { AddExistingModal } from '../shared/add-existing-modal/add-existing-modal';
 import { CourseService } from '../service/courseService';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { outputFromObservable, rxResource, toObservable } from '@angular/core/rxjs-interop';
+import { StudentProfileDetails } from '../student-details/student-details';
+
 @Component({
-  imports: [LoadingSpinner, RouterLink, AddExistingModal],
+  imports: [LoadingSpinner, AddExistingModal, StudentProfileDetails],
   selector: 'app-class-overview',
   styleUrl: './class-overview.scss',
   templateUrl: './class-overview.html',
@@ -23,10 +24,7 @@ export class ClassOverview {
 
   classInfo = resource<ClassDetails, number>({
     params: () => this.id(),
-    loader: ({ params }) => {
-      console.log('Resource loader triggered:', params);
-      return firstValueFrom(this.classService.get(params));
-    },
+    loader: ({ params }) => firstValueFrom(this.classService.get(params)),
   });
 
   protected readonly errorMessage = computed(() => {
@@ -43,6 +41,15 @@ export class ClassOverview {
         return 'Something went wrong. Please try again.';
     }
   });
+
+  /** Student whose profile is shown in place of the overview; resets to null when the class id changes. */
+  protected readonly selectedStudentId = linkedSignal<number, number | null>({
+    source: this.id,
+    computation: () => null,
+  });
+
+  /** Emits the open student's id, or null when the overview is shown. */
+  readonly selectedStudentChange = outputFromObservable(toObservable(this.selectedStudentId));
 
   protected readonly showCourseModal = signal(false);
 

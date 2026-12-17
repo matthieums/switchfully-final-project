@@ -79,8 +79,13 @@
         (cancelled)="closeModal()" />
     </app-modal>
   } @else if (m.type === 'class') {
-    <app-modal title="Class overview" size="modal-lg" (closed)="closeModal()">
-      <app-class-overview [id]="m.id" />
+    <app-modal
+      [title]="studentOpen() ? 'Student profile' : 'Class overview'"
+      size="modal-lg"
+      (closed)="closeModal()">
+      <app-class-overview
+        [id]="m.id"
+        (selectedStudentChange)="studentOpen.set($event !== null)" />
     </app-modal>
   } @else if (m.type === 'switch') {
     <app-modal title="Change class" (closed)="closeModal()">

@@ -1,12 +1,90 @@
-<app-header/>
-<section class="content my-4">
-  <div class="container">
-    <div class="row justify-content-center py-5">
-      <div class="col-md-8">
-        <h3 class=" h4 text-muted text-uppercase mb-3">{{ pageTitle() }}</h3>
-        <router-outlet/>
+<app-header />
+
+@if (showSidebar()) {
+  <div class="app-shell">
+    <!-- Persistent Chalkboard Sidebar -->
+    <aside class="chalkboard-sidebar p-3 d-flex flex-column" aria-label="Main navigation">
+      <a routerLink="/dashboard" [queryParams]="{ tab: 'classes' }"
+         class="sidebar-brand pb-3 mb-3 px-2 d-flex align-items-center gap-2 text-decoration-none">
+        <i class="bi bi-easel2-fill fs-4 text-warning"></i>
+        <span class="fs-5">Academy Board</span>
+      </a>
+
+      <ul class="nav flex-row flex-md-column gap-1">
+        <li class="nav-item">
+          <a class="nav-link"
+             routerLink="/dashboard"
+             [queryParams]="{ tab: 'classes' }"
+             [class.active]="activeSection() === 'classes'">
+            <i class="bi bi-people"></i>
+            <span>Classes</span>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link"
+             routerLink="/dashboard"
+             [queryParams]="{ tab: 'courses' }"
+             [class.active]="activeSection() === 'courses'">
+            <i class="bi bi-journal-bookmark"></i>
+            <span>Courses</span>
+          </a>
+        </li>
+
+        @if (auth.isCoach) {
+          <li class="nav-item mt-md-3 pt-md-2 border-top border-white border-opacity-10">
+            <small class="text-uppercase text-white-50 px-3 d-none d-md-block mb-1"
+                   style="font-size: 0.7rem; letter-spacing: 0.08em;">
+              Curriculum
+            </small>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link"
+               routerLink="/dashboard"
+               [queryParams]="{ tab: 'modules' }"
+               [class.active]="activeSection() === 'modules'">
+              <i class="bi bi-collection"></i>
+              <span>Modules</span>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link"
+               routerLink="/dashboard"
+               [queryParams]="{ tab: 'submodules' }"
+               [class.active]="activeSection() === 'submodules'">
+              <i class="bi bi-folder2-open"></i>
+              <span>Submodules</span>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link"
+               routerLink="/dashboard"
+               [queryParams]="{ tab: 'codelabs' }"
+               [class.active]="activeSection() === 'codelabs'">
+              <i class="bi bi-code-square"></i>
+              <span>Codelabs</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow-1 p-3 p-md-4 p-lg-5">
+      <div class="container-fluid px-0" style="max-width: 1200px;">
+        <router-outlet />
       </div>
-    </div>
+    </main>
   </div>
-</section>
-<app-footer/>
+} @else {
+  <!-- Full-width layout for Home page -->
+  <main class="min-vh-100">
+    <router-outlet />
+  </main>
+}
+
+<app-footer />
+

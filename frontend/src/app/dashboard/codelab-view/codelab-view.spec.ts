@@ -79,12 +79,13 @@ describe('CodelabView', () => {
   });
 
   describe('list', () => {
-    it('shows the "Codelabs" header and the search box', async () => {
+    it('shows the "Codelabs" header, search box, and new codelab button', async () => {
       await setup();
       await settle();
 
       expect(el().querySelector('h2')?.textContent).toContain('Codelabs');
       expect(el().querySelector('input[type="search"]')).not.toBeNull();
+      expect(el().querySelector('a[href="/codelabs/new"]')?.textContent).toContain('New codelab');
     });
 
     it('renders a card per codelab', async () => {
@@ -108,9 +109,9 @@ describe('CodelabView', () => {
       await settle();
 
       expect(cardLinks().map((a) => a.getAttribute('href'))).toEqual([
-        '/codelab/1',
-        '/codelab/2',
-        '/codelab/3',
+        '/codelabs/1',
+        '/codelabs/2',
+        '/codelabs/3',
       ]);
     });
 
@@ -122,7 +123,7 @@ describe('CodelabView', () => {
       cardLinks()[2].click();
       await fixture.whenStable();
 
-      expect(router.url).toBe('/codelab/3');
+      expect(router.url).toBe('/codelabs/3');
     });
 
     it('keeps the right links after filtering', async () => {
@@ -131,7 +132,18 @@ describe('CodelabView', () => {
 
       await type('primitive');
 
-      expect(cardLinks().map((a) => a.getAttribute('href'))).toEqual(['/codelab/2']);
+      expect(cardLinks().map((a) => a.getAttribute('href'))).toEqual(['/codelabs/2']);
+    });
+
+    it('navigates to /codelabs/new when clicking New codelab', async () => {
+      await setup();
+      await settle();
+      const router = TestBed.inject(Router);
+
+      el().querySelector<HTMLAnchorElement>('a[href="/codelabs/new"]')!.click();
+      await fixture.whenStable();
+
+      expect(router.url).toBe('/codelabs/new');
     });
   });
 

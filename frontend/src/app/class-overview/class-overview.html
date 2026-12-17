@@ -4,67 +4,88 @@
   <div class="alert alert-danger" role="alert">{{ message }}</div>
 } @else if (classInfo.value(); as c) {
 
-  <h2>{{ c.name }}</h2>
-  <div class="d-flex align-items-center gap-2 mb-3">
-    @if (c.course) {
-      <span class="text-muted">{{ c.course.name }}</span>
-    } @else {
-      <span class="text-muted">No course assigned</span>
-    }
-    @if (auth.isCoach) {
-      <button type="button" class="btn btn-outline-primary btn-sm" (click)="showCourseModal.set(true)">
-        {{ c.course ? 'Change course' : 'Assign course' }}
-      </button>
-    }
-  </div>
+  @if (selectedStudentId(); as studentId) {
 
-  <h3 class="h5 mt-4">Coaches ({{ c.coaches.length }})</h3>
-  @if (c.coaches.length) {
-    <ul class="list-group mb-4">
-      @for (coach of c.coaches; track coach.id) {
-        <li class="list-group-item">Coach {{ coach.displayName }}</li>
+    <!-- Student profile, shown in place of the overview -->
+    <button
+      type="button"
+      class="btn btn-link p-0 mb-3 text-decoration-none"
+      (click)="selectedStudentId.set(null)"
+    >
+      ← Back to {{ c.name }}
+    </button>
+    <app-student-profile-details [id]="studentId" [embedded]="true" />
+
+  } @else {
+
+    <h2>{{ c.name }}</h2>
+    <div class="d-flex align-items-center gap-2 mb-3">
+      @if (c.course) {
+        <span class="text-muted">{{ c.course.name }}</span>
+      } @else {
+        <span class="text-muted">No course assigned</span>
       }
-    </ul>
-  } @else {
-    <p class="text-muted">No coaches yet.</p>
-  }
+      @if (auth.isCoach) {
+        <button type="button" class="btn btn-outline-primary btn-sm" (click)="showCourseModal.set(true)">
+          {{ c.course ? 'Change course' : 'Assign course' }}
+        </button>
+      }
+    </div>
 
-  <h3 class="h5">Students ({{ c.students.length }})</h3>
-  @if (c.students.length) {
-    <table class="table table-striped">
-      <thead>
-      <tr>
-        <th>Name</th>
-      </tr>
-      </thead>
-      <tbody>
-        @for (s of c.students; track s.id) {
-          <tr>
-            <td>
-              @if (auth.isCoach) {
-                <a [routerLink]="['/students', s.id]">{{ s.displayName }}</a>
-              } @else {
-                {{ s.displayName }}
-              }
-            </td>
-          </tr>
+    <h3 class="h5 mt-4">Coach</h3>
+    @if (c.coaches.length) {
+      <ul class="list-group mb-4">
+        @for (coach of c.coaches; track coach.id) {
+          <li class="list-group-item">{{ coach.displayName }}</li>
         }
-      </tbody>
-    </table>
-  } @else {
-    <p class="text-muted">No students in this class yet.</p>
-  }
+      </ul>
+    } @else {
+      <p class="text-muted">No coaches yet.</p>
+    }
 
-  @if (showCourseModal()) {
-    <app-add-existing-modal
-      title="Assign a course"
-      label="Course"
-      [items]="availableCourses()"
-      [loading]="allCourses.isLoading()"
-      emptyMessage="There are no other courses to assign."
-      [addFn]="assignCourse"
-      (added)="classInfo.reload(); showCourseModal.set(false)"
-      (closed)="showCourseModal.set(false)" />
+    <h3 class="h5">Students ({{ c.students.length }})</h3>
+    @if (c.students.length) {
+      <table class="table table-striped">
+        <thead>
+        <tr>
+          <th>Name</th>
+        </tr>
+        </thead>
+        <tbody>
+          @for (s of c.students; track s.id) {
+            <tr>
+              <td>
+                @if (auth.isCoach) {
+                  <button
+                    type="button"
+                    class="btn btn-link p-0 align-baseline text-decoration-none"
+                    (click)="selectedStudentId.set(s.id)"
+                  >
+                    {{ s.displayName }}
+                  </button>
+                } @else {
+                  {{ s.displayName }}
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p class="text-muted">No students in this class yet.</p>
+    }
+
+    @if (showCourseModal()) {
+      <app-add-existing-modal
+        title="Assign a course"
+        label="Course"
+        [items]="availableCourses()"
+        [loading]="allCourses.isLoading()"
+        emptyMessage="There are no other courses to assign."
+        [addFn]="assignCourse"
+        (added)="classInfo.reload(); showCourseModal.set(false)"
+        (closed)="showCourseModal.set(false)" />
+    }
   }
 
 } @else {

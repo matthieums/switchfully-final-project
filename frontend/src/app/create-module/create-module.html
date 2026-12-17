@@ -17,13 +17,15 @@
     </div>
   }
 
-  <button class="btn btn-primary mt-2" type="submit" [disabled]="moduleForm().submitting()">
-    Create module
-  </button>
+  <div class="d-flex gap-2 mt-2">
+    <button class="btn btn-primary" type="submit" [disabled]="moduleForm().submitting()">
+      Create module
+    </button>
 
-  @if (courseId(); as cId) {
-    <a [routerLink]="['/courses', cId]" class="btn btn-secondary mt-2 ms-2">Cancel</a>
-  } @else {
-    <a routerLink="/" class="btn btn-secondary mt-2 ms-2">Cancel</a>
-  }
+    @if (courseId(); as cId) {
+      <a [routerLink]="['/courses', cId]" class="btn btn-secondary">Cancel</a>
+    } @else {
+      <button type="button" (click)="cancel()" class="btn btn-secondary">Cancel</button>
+    }
+  </div>
 </form>

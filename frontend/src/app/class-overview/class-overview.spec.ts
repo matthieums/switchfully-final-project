@@ -1,12 +1,21 @@
+import { Component, input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { By } from '@angular/platform-browser';
 import { HttpErrorResponse } from '@angular/common/http';
 import { of, Subject, throwError } from 'rxjs';
 import { vi, type Mock } from 'vitest';
 import { ClassOverview } from './class-overview';
 import { ClassService } from '../service/classService';
+import { CourseService } from '../service/courseService';
 import { AuthService } from '../auth.service/auth.service';
+import { StudentProfileDetails } from '../student-details/student-details';
 import { ClassDetails } from '../model/ClassDetails';
+
+@Component({ selector: 'app-student-profile-details', template: '<p>profile stub</p>' })
+class StudentProfileDetailsStub {
+  id = input<number | null>(null);
+  embedded = input(false);
+}
 
 describe('ClassOverview', () => {
   let fixture: ComponentFixture<ClassOverview>;
@@ -31,11 +40,16 @@ describe('ClassOverview', () => {
     await TestBed.configureTestingModule({
       imports: [ClassOverview],
       providers: [
-        provideRouter([]),
         { provide: ClassService, useValue: serviceMock },
+        { provide: CourseService, useValue: { getAll: vi.fn().mockReturnValue(of([])) } },
         { provide: AuthService, useValue: { isCoach } },
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(ClassOverview, {
+        remove: { imports: [StudentProfileDetails] },
+        add: { imports: [StudentProfileDetailsStub] },
+      })
+      .compileComponents();
 
     fixture = TestBed.createComponent(ClassOverview);
     fixture.componentRef.setInput('id', id);
@@ -43,6 +57,12 @@ describe('ClassOverview', () => {
 
   async function settle() {
     fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
+  async function click(element: HTMLElement) {
+    element.click();
     await fixture.whenStable();
     fixture.detectChanges();
   }
@@ -82,7 +102,7 @@ describe('ClassOverview', () => {
       await setup(of(details));
       await settle();
 
-      expect(el().textContent).toContain('Coaches (1)');
+      expect(el().textContent).toContain('Coach');
       expect(el().querySelectorAll('ul.list-group li').length).toBe(1);
     });
 
@@ -106,22 +126,69 @@ describe('ClassOverview', () => {
     });
   });
 
-  describe('student links', () => {
-    it('links to each student profile for a coach', async () => {
+  describe('student profile', () => {
+    const studentButtons = () =>
+      Array.from(el().querySelectorAll<HTMLButtonElement>('tbody button'));
+    const profile = () => fixture.debugElement.query(By.directive(StudentProfileDetailsStub));
+    const backButton = () =>
+      Array.from(el().querySelectorAll<HTMLButtonElement>('button')).find((b) =>
+        b.textContent?.includes('Back to'),
+      )!;
+
+    it('opens the profile in place when a coach clicks a student', async () => {
       await setup(of(details), true);
       await settle();
 
-      const links = Array.from(el().querySelectorAll<HTMLAnchorElement>('tbody a'));
-      expect(links.map((a) => a.getAttribute('href'))).toEqual(['/students/1', '/students/2']);
-      expect(links[0].textContent).toContain('Annie');
+      await click(studentButtons()[1]);
+
+      expect(profile()).not.toBeNull();
+      expect(profile().componentInstance.id()).toBe(2);
+      expect(profile().componentInstance.embedded()).toBe(true);
+      expect(el().querySelector('table')).toBeNull();
+      expect(backButton().textContent).toContain('Java 2027');
     });
 
-    it('shows plain names without links for a non-coach', async () => {
+    it('returns to the overview with the back button', async () => {
+      await setup(of(details), true);
+      await settle();
+      await click(studentButtons()[0]);
+
+      await click(backButton());
+
+      expect(profile()).toBeNull();
+      expect(el().querySelectorAll('tbody tr').length).toBe(2);
+    });
+
+    it('closes the profile when the class id changes', async () => {
+      await setup(of(details), true, 5);
+      await settle();
+      await click(studentButtons()[0]);
+
+      fixture.componentRef.setInput('id', 6);
+      await settle();
+
+      expect(profile()).toBeNull();
+    });
+
+    it('shows plain names without buttons for a non-coach', async () => {
       await setup(of(details), false);
       await settle();
 
-      expect(el().querySelector('tbody a')).toBeNull();
+      expect(el().querySelector('tbody button')).toBeNull();
       expect(el().textContent).toContain('Annie');
+    });
+
+    it('emits the selected student id, then null on back', async () => {
+      await setup(of(details), true);
+      await settle();
+      const emitted: (number | null)[] = [];
+      fixture.componentInstance.selectedStudentChange.subscribe((v) => emitted.push(v));
+
+      await click(studentButtons()[1]);
+      await click(backButton());
+
+      expect(emitted).toContain(2);
+      expect(emitted.at(-1)).toBeNull();
     });
   });
 

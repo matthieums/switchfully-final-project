@@ -4,6 +4,10 @@
   <div class="alert alert-danger">Could not load this course.</div>
 } @else if (course.value(); as c) {
 
+  <a routerLink="/dashboard" [queryParams]="{ tab: 'courses' }" class="btn btn-link back-link d-inline-block mb-2 p-0 text-decoration-none">
+    ← Back
+  </a>
+
   <!-- Page header: title + edit -->
   <div class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="mb-0">{{ c.name }}</h1>

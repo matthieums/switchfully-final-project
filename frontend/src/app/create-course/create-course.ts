@@ -3,6 +3,7 @@ import { required, form, validate, FormField, FormRoot } from '@angular/forms/si
 import { firstValueFrom } from 'rxjs';
 import { CourseService, CourseRequest, CourseResponse } from '../service/courseService';
 import { Router } from '@angular/router';
+import { Location } from '@angular/common';
 
 @Component({
   imports: [FormField, FormRoot],
@@ -13,6 +14,7 @@ import { Router } from '@angular/router';
 export class CreateCourse {
   private courseService = inject(CourseService);
   private router = inject(Router);
+  private location = inject(Location);
 
   redirectAfterCreate = input(true, {
     transform: (v: boolean | undefined) => v ?? true,
@@ -21,6 +23,10 @@ export class CreateCourse {
   cancelled = output<void>();
 
   protected readonly newCourse = signal<CourseRequest>({ name: '' });
+
+  protected cancel(): void {
+    this.location.back();
+  }
 
   courseForm = form(
     this.newCourse,

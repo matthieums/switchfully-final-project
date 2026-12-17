@@ -1,6 +1,6 @@
 import { Component, inject, signal, computed, OnInit, input } from '@angular/core';
 import { Location } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { required, maxLength, form, FormField, FormRoot } from '@angular/forms/signals';
 import { firstValueFrom, of } from 'rxjs';
@@ -18,7 +18,7 @@ import { Breadcrumb, BreadcrumbItem } from '../breadcrumb/breadcrumb';
 
 @Component({
   selector: 'app-codelab-detail',
-  imports: [FormField, FormRoot, Breadcrumb],
+  imports: [FormField, FormRoot, Breadcrumb, RouterLink],
   templateUrl: './codelab-detail.html',
   styleUrl: './codelab-detail.scss',
 })
@@ -60,7 +60,9 @@ export class CodelabDetail implements OnInit {
   );
 
   protected readonly breadcrumbs = computed<BreadcrumbItem[]>(() => {
-    const items: BreadcrumbItem[] = [{ label: 'Courses', link: ['/dashboard'] }];
+    const items: BreadcrumbItem[] = [
+      { label: 'Courses', link: ['/dashboard'], queryParams: { tab: 'courses' } },
+    ];
 
     const c = this.course.value();
     const cId = this.courseId();

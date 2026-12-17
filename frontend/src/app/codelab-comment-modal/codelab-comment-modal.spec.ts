@@ -138,7 +138,7 @@ describe('CodelabCommentModal', () => {
       await setup({ comments: of([]) });
       await settle();
 
-      expect(el().textContent).toContain('No comments yet. Be the first to add one!');
+      expect(el().textContent).toContain('No comments yet. Add your first comment!');
       expect(commentTexts()).toEqual([]);
     });
   });
