@@ -47,11 +47,11 @@ public class DiscoveryMcpTools {
     @McpTool(
             name = "get_courses",
             description = """
-                    Coach-only. Returns all existing courses with their IDs and names.
-                    Use this tool to find a course ID by name before updating a
-                    course or attaching a module. Ask for clarification if multiple
-                    courses match.
-                    """
+                Coach-only. Returns all existing courses with their IDs and names.
+                Use this tool to find a course ID by name before updating a
+                course or attaching a module. Ask for clarification if multiple
+                courses match.
+                """
     )
     public List<LmsCourseResponse> getCourses() {
         return lmsCourseMapper.toResponse(lmsCourseService.getAll());
@@ -60,11 +60,11 @@ public class DiscoveryMcpTools {
     @McpTool(
             name = "get_all_modules",
             description = """
-                    Coach-only. Returns all existing modules with their IDs and names,
-                    including standalone modules. Use this tool to find a module ID
-                    by name before updating or attaching a module or creating a
-                    submodule. Ask for clarification if multiple modules match.
-                    """
+                Coach-only. Returns all existing modules with their IDs and names,
+                including standalone modules. Use this tool to find a module ID
+                by name before updating or attaching a module or creating a
+                submodule. Ask for clarification if multiple modules match.
+                """
     )
     public List<LmsModuleResponse> getAllModules() {
         return lmsModuleMapper.moduleListToResponse(lmsModuleService.getAll());
@@ -73,10 +73,10 @@ public class DiscoveryMcpTools {
     @McpTool(
             name = "get_sub_modules",
             description = """
-                    Coach-only. Returns all existing submodules with their IDs and
-                    names, including standalone submodules. Use this tool to find a
-                    submodule ID by name. Ask for clarification if multiple match.
-                    """
+                Coach-only. Returns all existing submodules with their IDs and
+                names, including standalone submodules. Use this tool to find a
+                submodule ID by name. Ask for clarification if multiple match.
+                """
     )
     public ListOverviewLmsSubModulesResponse getSubModules() {
         return lmsSubModuleService.getAllLmsSubModules();
@@ -85,11 +85,11 @@ public class DiscoveryMcpTools {
     @McpTool(
             name = "get_codelabs",
             description = """
-                    Coach-only. Returns all existing codelabs with their IDs and names,
-                    including standalone codelabs. Use this tool to find a codelab ID
-                    by name. Use get_codelab_details to retrieve its content.
-                    Ask for clarification if multiple codelabs match.
-                    """
+                Coach-only. Returns all existing codelabs with their IDs and names,
+                including standalone codelabs. Use this tool to find a codelab ID
+                by name. Use get_codelab_details to retrieve its content.
+                Ask for clarification if multiple codelabs match.
+                """
     )
     public List<CodelabResponse> getCodelabs() {
         return lmsCodelabService.getAllCodelabs();
@@ -98,11 +98,11 @@ public class DiscoveryMcpTools {
     @McpTool(
             name = "get_course_details",
             description = """
-                    Returns a course's complete hierarchy of modules, submodules and
-                    codelabs with IDs and names. Coaches may view any course. Students
-                    may view only their assigned course and should normally use
-                    get_my_course instead.
-                    """
+                Returns a course's complete hierarchy of modules, submodules and
+                codelabs with IDs and names. Coaches may view any course. Students
+                may view only their assigned course and should normally use
+                get_my_course instead.
+                """
     )
     public LmsCourseDetails getCourseDetails(
             @McpToolParam(description = "ID of the course to retrieve.")
@@ -114,10 +114,10 @@ public class DiscoveryMcpTools {
     @McpTool(
             name = "get_module_details",
             description = """
-                    Coach-only. Returns a module's ID, name and its submodules with their
-                    IDs and names. If only a module name is known, use get_all_modules
-                    to find the ID. Students can find their modules via get_my_course.
-                    """
+                Coach-only. Returns a module's ID, name and its submodules with their
+                IDs and names. If only a module name is known, use get_all_modules
+                to find the ID. Students can find their modules via get_my_course.
+                """
     )
     public LmsModuleResponse getModuleDetails(
             @McpToolParam(description = "ID of the module to retrieve.")
@@ -129,10 +129,10 @@ public class DiscoveryMcpTools {
     @McpTool(
             name = "get_sub_module_details",
             description = """
-                    Coach-only. Returns a submodule's ID, name and its codelabs with
-                    their IDs and names. Use get_sub_modules to find an unknown
-                    submodule ID. Students can find their submodules via get_my_course.
-                    """
+                Coach-only. Returns a submodule's ID, name and its codelabs with
+                their IDs and names. Use get_sub_modules to find an unknown
+                submodule ID. Students can find their submodules via get_my_course.
+                """
     )
     public LmsSubModuleIncludeCodelabsResponse getSubModuleDetails(
             @McpToolParam(description = "ID of the submodule to retrieve.")
@@ -144,11 +144,11 @@ public class DiscoveryMcpTools {
     @McpTool(
             name = "get_codelab_details",
             description = """
-                    Returns an accessible codelab's ID, name, description and permitted
-                    parent submodules. Coaches may view any codelab. Students may view
-                    only codelabs in their assigned course. Use get_my_course for
-                    student discovery, or get_codelabs for coach discovery.
-                    """
+                Returns an accessible codelab's ID, name, description and permitted
+                parent submodules. Coaches may view any codelab. Students may view
+                only codelabs in their assigned course. Use get_my_course for
+                student discovery, or get_codelabs for coach discovery.
+                """
     )
     public CodelabDetailResponse getCodelabDetails(
             @McpToolParam(description = "ID of the codelab to retrieve.")
@@ -160,12 +160,12 @@ public class DiscoveryMcpTools {
     @McpTool(
             name = "get_my_course",
             description = """
-                    Student-only. Returns the authenticated student's assigned course
-                    with its modules, submodules and codelabs, including IDs and names.
-                    Use this tool first for questions about the student's course, and
-                    get_codelab_details for exercise content. No student or course ID
-                    is required because the backend identifies the authenticated user.
-                    """
+                Student-only. Returns the authenticated student's assigned course
+                with its modules, submodules and codelabs, including IDs and names.
+                Use this tool first for questions about the student's course, and
+                get_codelab_details for exercise content. No student or course ID
+                is required because the backend identifies the authenticated user.
+                """
     )
     public LmsCourseDetails getMyCourse() {
         return lmsCourseService.getCourseOfCurrentStudent();

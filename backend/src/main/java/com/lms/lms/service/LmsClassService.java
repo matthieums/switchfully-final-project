@@ -10,13 +10,18 @@ import com.lms.lms.exception.NotFoundException;
 import com.lms.lms.mapper.LmsClassMapper;
 import com.lms.lms.repository.LmsClassRepository;
 import com.lms.lms.repository.LmsCourseRepository;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
 
 import java.util.Comparator;
 import java.util.List;
 
 @Service
+@Validated
 public class LmsClassService {
     private final LmsClassRepository classRepository;
     private final LmsCourseService courseService;
@@ -37,8 +42,9 @@ public class LmsClassService {
         this.lmsCourseRepository = lmsCourseRepository;
     }
 
-    @Transactional()
-    public ClassResponse createClass(ClassCreateRequest dto) {
+    @PreAuthorize("hasRole('COACH')")
+    @Transactional
+    public ClassResponse createClass(@NotNull @Valid ClassCreateRequest dto) {
         LmsCourse course = dto.courseId() == null
             ? null
             : courseService.findById(dto.courseId());
@@ -58,6 +64,8 @@ public class LmsClassService {
         return LmsClassMapper.toResponse(savedClass);
     }
 
+    @PreAuthorize("hasAnyRole('STUDENT', 'COACH')")
+    @Transactional(readOnly = true)
     public ClassOverviewResponse classOverview(Long id) {
         LmsClass lmsClass = getClassById(id);
         authorizationService.assertCanViewClassDetails(lmsClass);
@@ -73,6 +81,7 @@ public class LmsClassService {
                 .orElseThrow(LmsClassNotFoundException::new);
     }
 
+    @PreAuthorize("hasAnyRole('STUDENT', 'COACH')")
     @Transactional(readOnly = true)
     public List<ClassResponse> classesForCurrentUser() {
         Long userId = userService.currentUserId();
@@ -82,6 +91,7 @@ public class LmsClassService {
         return classes.stream().map(LmsClassMapper::toResponse).toList();
     }
 
+    @PreAuthorize("hasRole('STUDENT')")
     @Transactional(readOnly = true)
     public List<ClassResponse> availableClasses() {
         return classRepository.findAll().stream()
@@ -90,6 +100,7 @@ public class LmsClassService {
                 .toList();
     }
 
+    @PreAuthorize("hasRole('COACH')")
     @Transactional
     public void assignCourse(Long classId, Long courseId) {
         LmsClass lmsClass = classRepository.findById(classId)

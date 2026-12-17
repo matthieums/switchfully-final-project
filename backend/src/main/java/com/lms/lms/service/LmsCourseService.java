@@ -13,13 +13,17 @@ import com.lms.lms.mapper.LmsCourseDetailsMapper;
 import com.lms.lms.repository.LmsCourseRepository;
 import com.lms.lms.repository.LmsModuleRepository;
 import com.lms.lms.repository.LmsStudentRepository;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
 
 @Service
+@Validated
 @Transactional
 public class LmsCourseService {
     private final LmsCourseRepository courseRepository;
@@ -41,12 +45,14 @@ public class LmsCourseService {
                 .orElseThrow(CourseNotFoundException::new);
     }
 
-    public LmsCourse createCourse(LmsCourseCreateRequest request) {
+    @PreAuthorize("hasRole('COACH')")
+    public LmsCourse createCourse(@NotNull @Valid LmsCourseCreateRequest request) {
         LmsCourse course = new LmsCourse(request.name());
         return courseRepository.save(course);
     }
 
-    public LmsCourse updateCourse(Long id, LmsCourseUpdateRequest request) {
+    @PreAuthorize("hasRole('COACH')")
+    public LmsCourse updateCourse(Long id, @NotNull @Valid LmsCourseUpdateRequest request) {
         LmsCourse course = courseRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Course not found."));
 
@@ -55,6 +61,7 @@ public class LmsCourseService {
         return course;
     }
 
+    @PreAuthorize("hasRole('STUDENT')")
     public LmsCourseDetails getCourseOfCurrentStudent() {
         LmsStudent student = lmsStudentRepository.findById(userService.currentUserId())
                 .orElseThrow(() -> new NotFoundException("Student not found."));
@@ -71,7 +78,7 @@ public class LmsCourseService {
     }
 
 
-
+    @PreAuthorize("hasRole('COACH')")
     public void addModule(Long courseId, Long moduleId) {
         LmsCourse course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new NotFoundException("Course not found."));
@@ -82,6 +89,7 @@ public class LmsCourseService {
         course.addModule(module);
     }
 
+    @PreAuthorize("hasRole('COACH')")
     public List<LmsCourse> getAll() {
         return courseRepository.findAll();
     }
@@ -97,6 +105,7 @@ public class LmsCourseService {
                 .orElseThrow(CourseNotFoundException::new));
     }
 
+    @PreAuthorize("hasRole('COACH')")
     public void removeModule(Long courseId, Long moduleId) {
         LmsCourse course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new NotFoundException("Course not found."));
